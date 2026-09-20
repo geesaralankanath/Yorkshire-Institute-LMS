@@ -1,0 +1,642 @@
+:root {
+    --navy: #002d52;
+    --blue: #0068c9;
+    --gold: #d59400;
+    --page: #f6f7f9;
+    --text: #17191d;
+    --muted: #6f747b;
+    --border: #cfd3d8;
+    --green-outline: #19a95b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    min-width: 320px;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    background: #ffffff;
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-size: 12px;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.login-shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    border: 0;
+    background: var(--page);
+}
+
+.visual-panel {
+    position: relative;
+    min-height: 614px;
+    overflow: hidden;
+    color: #ffffff;
+    isolation: isolate;
+}
+
+.visual-panel::before {
+    position: absolute;
+    z-index: -2;
+    top: -2.84%;
+    left: -3.33%;
+    width: 106.67%;
+    height: 110.53%;
+    background-image: url("../Yorkshire-Institute-LMS/student/img/york_bg_image.png");
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    content: "";
+    animation: campusReveal 1400ms ease-out both;
+}
+
+.visual-panel::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(0, 27, 48, 0.13) 0%, rgba(0, 25, 45, 0.23) 43%, rgba(0, 24, 44, 0.79) 100%),
+        rgba(0, 31, 55, 0.17);
+    content: "";
+}
+
+.brand {
+    position: absolute;
+    top: 34px;
+    left: 34px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: fadeDown 650ms 100ms ease-out both;
+}
+
+.brand-mark {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--gold);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.23);
+}
+
+.brand-mark svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #172635;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.brand-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+.brand-copy strong {
+    font-size: 16px;
+    font-weight: 600;
+    margin-left: -3px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.brand-copy small {
+    margin-top: 5px;
+    color: #002d52;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.welcome-copy {
+    position: absolute;
+    top: 40%;
+    left: 7%;
+    width: 78%;
+    animation: fadeUp 1000ms 300ms ease-out both;
+}
+
+.welcome-copy h1 {
+    margin: 0;
+    font-size: clamp(22px, 2.35vw, 27px);
+    font-weight: 650;
+    letter-spacing: -0.65px;
+    line-height: 1.18;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.42);
+}
+
+.welcome-copy p {
+    margin: 17px 0 0;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: clamp(12px, 1.25vw, 15px);
+    font-weight: 400;
+    line-height: 1.35;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.visual-footer {
+    position: absolute;
+    right: 34px;
+    bottom: 35px;
+    left: 34px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    color: rgba(255, 255, 255, 0.46);
+    font-size: 10px;
+}
+
+.visual-footer a:hover,
+.visual-footer a:focus-visible {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.signin-panel {
+    display: flex;
+    min-height: 614px;
+    align-items: flex-start;
+    justify-content: center;
+    background: var(--page);
+}
+
+.signin-card {
+    width: min(60%, 420px);
+    margin-right: auto;
+    margin-left: auto;
+    margin-top: 123px;
+    animation: fadeUp 700ms 120ms ease-out both;
+}
+
+.signin-heading h2 {
+    margin-top: 10px;
+    font-size: clamp(23px, 2.2vw, 27px);
+    font-weight: 600;
+    letter-spacing: -0.55px;
+    line-height: 1.15;
+}
+
+.signin-heading p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#signinForm {
+    margin-top: 30px;
+}
+
+.form-field {
+    margin-bottom: 13px;
+}
+
+.form-field label,
+.label-row a {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.form-field>label {
+    display: inline-block;
+    margin-bottom: 7px;
+}
+
+.label-row {
+    display: flex;
+    margin-bottom: 7px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.label-row a {
+    color: var(--blue);
+    font-weight: 600;
+}
+
+.input-wrap {
+    position: relative;
+}
+
+.input-wrap input {
+    width: 100%;
+    height: 44px;
+    padding: 0 46px 0 42px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    outline: none;
+    background: transparent;
+    color: #34383d;
+    font-size: 13px;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.input-wrap input::placeholder {
+    color: #777c82;
+    opacity: 1;
+}
+
+.input-wrap input:focus {
+    border-color: #7e9bb4;
+    box-shadow: 0 0 0 2px rgba(0, 72, 127, 0.11);
+}
+
+.input-wrap input:focus {
+    border-color: #7e9bb4;
+    box-shadow: 0 0 0 2px rgba(0, 72, 127, 0.11);
+}
+
+.input-icon {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 13px;
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    transform: translateY(-50%);
+}
+
+.password-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    width: 43px;
+    height: 44px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: #7c858c;
+}
+
+.password-toggle img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.eye-closed,
+.password-toggle[aria-pressed="true"] .eye-open {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .eye-closed {
+    display: block;
+}
+
+.remember-option {
+    display: inline-flex;
+    margin-top: 4px;
+    align-items: center;
+    gap: 7px;
+    color: #71767c;
+    font-size: 13px;
+}
+
+.remember-option input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--navy);
+}
+
+.signin-button {
+    display: flex;
+    width: 100%;
+    height: 46px;
+    margin-top: 17px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--navy);
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 23, 42, 0.24);
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.signin-button:hover {
+    background: #003761;
+    box-shadow: 0 4px 10px rgba(0, 23, 42, 0.22);
+    transform: translateY(-1px);
+}
+
+.signin-button:active {
+    box-shadow: 0 1px 2px rgba(0, 23, 42, 0.2);
+    transform: translateY(0);
+}
+
+.signin-button:focus-visible,
+.password-toggle:focus-visible,
+.assistance-actions a:focus-visible,
+a:focus-visible {
+    outline: 2px solid #77a7cc;
+    outline-offset: 2px;
+}
+
+.signin-button svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+}
+
+.assistance-divider {
+    display: flex;
+    margin-top: 32px;
+    align-items: center;
+    color: #74797f;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.15px;
+}
+
+.assistance-divider::before,
+.assistance-divider::after {
+    height: 1px;
+    flex: 1;
+    background: #d5d8dc;
+    content: "";
+}
+
+.assistance-divider span {
+    padding: 0 8px;
+}
+
+.assistance-actions {
+    display: grid;
+    margin-top: 35px;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+}
+
+.assistance-actions a {
+    display: flex;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d5d8dc;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #3c4147;
+    font-size: 10px;
+    font-weight: 500;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.assistance-actions a:hover {
+    background: #ffffff;
+    border-color: #bcc3ca;
+    transform: translateY(-1px);
+}
+
+.access-notice {
+    margin: 34px -20px 0;
+    color: #777c82;
+    font-size: 10px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+@keyframes campusReveal {
+    from {
+        opacity: 0.82;
+        transform: scale(1.025);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@media (min-width: 1920px) {
+    .signin-panel {
+        align-items: center;
+    }
+
+    .brand {
+        top: 52px;
+        left: 52px;
+    }
+
+    .brand-mark {
+        width: 52px;
+        height: 52px;
+    }
+
+    .brand-mark svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .brand-copy strong {
+        font-size: 21px;
+    }
+
+    .brand-copy small {
+        margin-top: 7px;
+        font-size: 11px;
+    }
+
+    .welcome-copy {
+        left: 9%;
+        width: 74%;
+    }
+
+    .welcome-copy h1 {
+        font-size: clamp(28px, 2.1vw, 40px);
+    }
+
+    .welcome-copy p {
+        font-size: clamp(15px, 1.1vw, 21px);
+    }
+
+    .visual-footer {
+        right: 52px;
+        bottom: 52px;
+        left: 52px;
+        font-size: 13px;
+    }
+
+    .signin-card {
+        width: min(62%, 560px);
+        margin-top: 0;
+    }
+
+    .signin-heading h2 {
+        font-size: clamp(28px, 2vw, 36px);
+    }
+
+    .signin-heading p,
+    .form-field label,
+    .label-row a,
+    .remember-option {
+        font-size: 15px;
+    }
+
+    .input-wrap input {
+        height: 56px;
+        font-size: 15px;
+    }
+
+    .password-toggle {
+        width: 54px;
+        height: 56px;
+    }
+
+    .signin-button {
+        height: 56px;
+        font-size: 15px;
+    }
+
+    .assistance-actions a {
+        height: 40px;
+        font-size: 13px;
+    }
+
+    .access-notice {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 900px) {
+    .login-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .visual-panel {
+        min-height: 330px;
+    }
+
+    .welcome-copy {
+        top: 42%;
+    }
+
+    .welcome-copy h1 {
+        font-size: 24px;
+    }
+
+    .welcome-copy p {
+        font-size: 13px;
+    }
+
+    .visual-footer {
+        bottom: 20px;
+    }
+
+    .signin-panel {
+        min-height: 560px;
+    }
+
+    .signin-card {
+        width: min(82%, 420px);
+        margin: 62px auto;
+    }
+
+    .input-wrap input,
+    .password-toggle {
+        height: 42px;
+    }
+
+    .signin-button {
+        height: 44px;
+    }
+
+    .assistance-actions a {
+        height: 42px;
+    }
+}
+
+@media (max-width: 470px) {
+    .visual-panel {
+        min-height: 290px;
+    }
+
+    .brand {
+        top: 24px;
+        left: 24px;
+    }
+
+    .welcome-copy {
+        top: 43%;
+        left: 24px;
+        width: calc(100% - 48px);
+    }
+
+    .welcome-copy p,
+    .visual-footer,
+    .desktop-break {
+        display: none;
+    }
+
+    .signin-card {
+        width: calc(100% - 48px);
+        margin-top: 48px;
+    }
+}
