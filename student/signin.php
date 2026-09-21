@@ -60,7 +60,7 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                     <div class="form-field password-field">
                         <div class="label-row">
                             <label for="password">Password</label>
-                            <a href="forgotPassword.php">Forgot Password?</a>
+                            <a href="transition.php?to=forgot">Forgot Password?</a>
                         </div>
                         <div class="input-wrap">
                             <img class="input-icon" src="icons/password.png" alt="" aria-hidden="true" width="50" height="50">
