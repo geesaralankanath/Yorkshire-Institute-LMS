@@ -18,9 +18,9 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
     <main class="login-shell">
         <section class="visual-panel" aria-label="Yorkshire Institute campus">
             <div class="brand">
-                
-                    <img src="icons/Yorkshire-logo.png" alt="" width="70" height="70">
-                
+
+                <img src="icons/Yorkshire-logo.png" alt="" width="70" height="70">
+
                 <span class="brand-copy">
                     <strong>Yorkshire Institute</strong>
                     <small>Institute Of Management</small>
@@ -64,7 +64,7 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                         </div>
                         <div class="input-wrap">
                             <img class="input-icon" src="icons/password.png" alt="" aria-hidden="true" width="50" height="50">
-                            <input  type="password"
+                            <input type="password"
                                 name="password"
                                 id="password"
                                 placeholder="*************"
@@ -72,7 +72,7 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                                 required>
                             <button class="password-toggle" type="button" id="passwordToggle" aria-label="Show password" aria-pressed="false">
                                 <img class="eye-open" src="icons/show.png" alt="" aria-hidden="true" width="20" height="20">
-                                
+
                                 <img class="eye-closed" src="icons/hide.png" alt="" aria-hidden="true" width="20" height="20">
                             </button>
                         </div>
@@ -101,7 +101,7 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
         </section>
     </main>
 
-    <script src="../script.js"></script>
+    <script src="student.js"></script>
 </body>
 
 </html>
