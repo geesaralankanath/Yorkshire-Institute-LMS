@@ -67,7 +67,7 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                             <input type="password"
                                 name="password"
                                 id="password"
-                                placeholder="*************"
+                                placeholder="••••••••"
                                 autocomplete="current-password"
                                 required>
                             <button class="password-toggle" type="button" id="passwordToggle" aria-label="Show password" aria-pressed="false">
