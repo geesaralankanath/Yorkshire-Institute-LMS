@@ -41,12 +41,12 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
 
         <section class="signin-panel">
             <div class="signin-card">
-                <header class="signin-heading">
+                <header class="signin-heading" style="margin-bottom: 20px;">
                     <h2>Student Portal Sign-In</h2>
-                    <p>Enter your university credentials to access your<br> dashboard.</p>
+                    <p>Enter your university credentials to access your dashboard.</p>
                 </header>
 
-                <form method="POST" id="signinForm" novalidate>
+                <div id="signinContainer" role="group" aria-label="Student sign-in form">
                     <div class="form-field">
                         <label for="email">University Email</label>
                         <div class="input-wrap">
@@ -60,7 +60,6 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                     <div class="form-field password-field">
                         <div class="label-row">
                             <label for="password">Password</label>
-                            <a href="transition.php?to=forgot">Forgot Password?</a>
                         </div>
                         <div class="input-wrap">
                             <img class="input-icon" src="icons/password.png" alt="" aria-hidden="true" width="50" height="50">
@@ -78,22 +77,20 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                         </div>
                     </div>
 
-                    <label class="remember-option" for="remember">
-                        <input type="checkbox" name="remember" id="remember">
-                        <span>Remember this device for 30 days</span>
-                    </label>
+                    <div class="signin-options">
+                        <label class="remember-option" for="remember">
+                            <input type="checkbox" name="remember" id="remember">
+                            <span>Remember this device for 30 days</span>
+                        </label>
+                        <div class="label-row forgot-password-row">
+                            <a href="transition.php?to=forgot">Forgot Password?</a>
+                        </div>
+                    </div>
 
-                    <button class="signin-button" type="submit">
+                    <button class="signin-button" type="button" id="signinButton">
                         <span>Sign In to Dashboard</span>
                         <img class="button-icon" src="icons/log-in.png" alt="" aria-hidden="true" width="20" height="20">
                     </button>
-                </form>
-
-                <div class="assistance-divider"><span>NEED ASSISTANCE?</span></div>
-
-                <div class="assistance-actions">
-                    <a href="#">IT Helpdesk</a>
-                    <a href="#">Student Hub</a>
                 </div>
 
                 <p class="access-notice">Access to this system is restricted to authorized users only.<br>Unauthorized access is strictly prohibited.</p>

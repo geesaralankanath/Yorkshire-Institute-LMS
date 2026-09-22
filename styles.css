@@ -287,6 +287,24 @@ a {
     font-weight: 600;
 }
 
+.signin-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.signin-options .remember-option {
+    margin-top: 0;
+}
+
+.forgot-password-row {
+    display: block;
+    text-align: end;
+    margin-bottom: 0;
+}
+
 .input-wrap {
     position: relative;
 }
@@ -406,11 +424,6 @@ a {
 
 .signin-button:focus-visible,
 .password-toggle:focus-visible,
-.assistance-actions a:focus-visible,
-a:focus-visible {
-    outline: 2px solid #77a7cc;
-    outline-offset: 2px;
-}
 
 .signin-button svg {
     width: 16px;
@@ -420,55 +433,6 @@ a:focus-visible {
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.6;
-}
-
-.assistance-divider {
-    display: flex;
-    margin-top: 32px;
-    align-items: center;
-    color: #74797f;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.15px;
-}
-
-.assistance-divider::before,
-.assistance-divider::after {
-    height: 1px;
-    flex: 1;
-    background: #d5d8dc;
-    content: "";
-}
-
-.assistance-divider span {
-    padding: 0 8px;
-}
-
-.assistance-actions {
-    display: grid;
-    margin-top: 35px;
-    grid-template-columns: 1fr 1fr;
-    gap: 11px;
-}
-
-.assistance-actions a {
-    display: flex;
-    height: 30px;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #d5d8dc;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.18);
-    color: #3c4147;
-    font-size: 10px;
-    font-weight: 500;
-    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
-}
-
-.assistance-actions a:hover {
-    background: #ffffff;
-    border-color: #bcc3ca;
-    transform: translateY(-1px);
 }
 
 .access-notice {

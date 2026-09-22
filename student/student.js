@@ -4,7 +4,9 @@
 document.addEventListener('DOMContentLoaded', function () {
     const password = document.getElementById('password');
     const toggle = document.getElementById('passwordToggle');
-    const form = document.getElementById('signinForm');
+    const submitButton = document.getElementById('signinButton');
+
+    if (!password || !toggle || !submitButton) return;
 
     toggle.addEventListener('click', function () {
         const showing = password.type === 'text';
@@ -14,11 +16,8 @@ document.addEventListener('DOMContentLoaded', function () {
         password.focus();
     });
 
-    form.addEventListener('submit', function (event) {
-        if (!form.checkValidity()) {
-            event.preventDefault();
-            form.reportValidity();
-        }
+    submitButton.addEventListener('click', function () {
+        signin();
     });
 });
 
@@ -30,6 +29,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const confirmation = document.getElementById('confirmPassword');
     const submit = document.getElementById('resetSubmit');
     const toggle = document.getElementById('passwordToggle');
+
+    if (!form || !password || !confirmation || !submit || !toggle) return;
 
     const rules = [
         { element: document.getElementById('ruleLength'), passes: value => value.length >= 8, active: value => value.length > 0 },
@@ -80,3 +81,47 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
+async function signin() {
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const rememberInput = document.getElementById('remember');
+    const submitButton = document.getElementById('signinButton');
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    const remember = rememberInput.checked ? '1' : '0';
+
+    if (email === '' || password === '') {
+        alert('Please enter your email and password.');
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.setAttribute('aria-busy', 'true');
+
+    try {
+        const response = await fetch('process/sign-in-process.php', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+            },
+            body: new URLSearchParams({ email, password, remember })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            alert(result.message || 'Unable to sign in. Please try again.');
+            return;
+        }
+
+        window.location.assign(result.redirect || 'index.php');
+    } catch (error) {
+        alert('Unable to sign in. Please try again.');
+        console.error('Sign-in error:', error);
+    } finally {
+        submitButton.disabled = false;
+        submitButton.removeAttribute('aria-busy');
+    }
+}
