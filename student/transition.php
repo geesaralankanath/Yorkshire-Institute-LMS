@@ -1,6 +1,7 @@
 <?php
 $destination = ($_GET['to'] ?? '') === 'signin' ? 'signin.php' : 'forgotPassword.php';
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -16,15 +17,17 @@ $destination = ($_GET['to'] ?? '') === 'signin' ? 'signin.php' : 'forgotPassword
     <main class="page-transition" aria-label="Loading page">
         <img src="icons/Yorkshire-logo.png" alt="Yorkshire Institute">
     </main>
-    
+
     <script>
         const destination = <?= json_encode($destination, JSON_THROW_ON_ERROR) ?>;
         const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500;
 
-        window.setTimeout(function () {
+        window.setTimeout(function() {
             window.location.replace(destination);
         }, delay);
+        
     </script>
 
 </body>
+
 </html>

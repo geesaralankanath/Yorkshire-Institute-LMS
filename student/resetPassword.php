@@ -3,6 +3,7 @@ $feedback = $_SERVER['REQUEST_METHOD'] === 'POST'
     ? 'Password reset is not connected to an account service yet.'
     : '';
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
     
@@ -22,7 +23,7 @@ $feedback = $_SERVER['REQUEST_METHOD'] === 'POST'
         <div class="brand">
 
                 <img src="icons/Yorkshire-logo.png" alt="" width="120" height="120">
-                
+
             </div>
 
             <div class="reset-visual-copy">
