@@ -11,7 +11,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $feedback = 'Password reset email delivery is not connected yet.';
     }
 }
+
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -27,8 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main class="recovery-layout">
         <section class="recovery-visual" aria-label="Yorkshire campus">
             <div class="brand">
-
-                <img src="icons/Yorkshire-logo.png" alt="" width="70" height="70">
+                <img src="icons/Yorkshire-logo.png" alt="" width="120" height="120">
 
                 <span class="brand-copy">
                     <strong>Yorkshire Institute</strong>

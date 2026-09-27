@@ -21,12 +21,8 @@ $feedback = $_SERVER['REQUEST_METHOD'] === 'POST'
             
         <div class="brand">
 
-                <img src="icons/Yorkshire-logo.png" alt="" width="70" height="70">
-
-                <span class="brand-copy">
-                    <strong>Yorkshire Institute</strong>
-                    <small>Institute Of Management</small>
-                </span>
+                <img src="icons/Yorkshire-logo.png" alt="" width="120" height="120">
+                
             </div>
 
             <div class="reset-visual-copy">

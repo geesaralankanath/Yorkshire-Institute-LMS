@@ -1,6 +1,7 @@
 <?php
 session_start();
 $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QUOTES, 'UTF-8') : '';
+
 ?>
 
 <!DOCTYPE html>
@@ -19,12 +20,8 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
         <section class="visual-panel" aria-label="Yorkshire Institute campus">
             <div class="brand">
 
-                <img src="icons/Yorkshire-logo.png" alt="" width="70" height="70">
+                <img src="icons/Yorkshire-logo.png" alt="" width="120" height="120">
 
-                <span class="brand-copy">
-                    <strong>Yorkshire Institute</strong>
-                    <small>Institute Of Management</small>
-                </span>
             </div>
 
             <div class="welcome-copy">
@@ -83,7 +80,7 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                             <span>Remember this device for 30 days</span>
                         </label>
                         <div class="label-row forgot-password-row">
-                            <a href="transition.php?to=forgot">Forgot Password?</a>
+                            <a href="forgotPassword.php" id="forgotPasswordLink">Forgot Password?</a>
                         </div>
                     </div>
 
@@ -97,6 +94,39 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
             </div>
         </section>
     </main>
+
+    <dialog class="forgot-modal" id="forgotPasswordModal" aria-labelledby="forgotModalTitle">
+        <div class="forgot-modal-content">
+            <button class="forgot-modal-close" id="forgotModalClose" type="button" aria-label="Close password recovery">&times;</button>
+
+            <header class="forgot-modal-header">
+                <span class="forgot-modal-icon" aria-hidden="true">
+                    <img src="icons/email.png" alt="" width="22" height="22">
+                </span>
+                <div>
+                    <h2 id="forgotModalTitle">Recover Password</h2>
+                    <p>Enter the university email linked to your student account to receive reset instructions.</p>
+                </div>
+            </header>
+
+            <form class="forgot-modal-form" id="forgotPasswordForm" novalidate>
+                <label for="forgotEmail">University Email</label>
+                <div class="forgot-modal-input">
+                    <img src="icons/email.png" alt="" aria-hidden="true" width="17" height="17">
+                    <input id="forgotEmail" name="email" type="email" autocomplete="email" placeholder="student.name@yorkshire.edu" required>
+                </div>
+
+                <button class="forgot-modal-submit" type="submit">
+                    <span>Send Reset Instructions</span>
+                    <img src="icons/right-arrow.png" alt="" aria-hidden="true" width="17" height="17">
+                </button>
+
+                <p class="forgot-modal-feedback" id="forgotModalFeedback" role="status" aria-live="polite"></p>
+            </form>
+
+            <button class="forgot-modal-return" id="forgotModalReturn" type="button">&larr;&nbsp; Return to Yorkshire Student Login</button>
+        </div>
+    </dialog>
 
     <script src="student.js"></script>
 </body>

@@ -21,6 +21,59 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
+// Responsive forgot-password dialog
+
+document.addEventListener('DOMContentLoaded', function () {
+    const link = document.getElementById('forgotPasswordLink');
+    const modal = document.getElementById('forgotPasswordModal');
+    const closeButton = document.getElementById('forgotModalClose');
+    const returnButton = document.getElementById('forgotModalReturn');
+    const form = document.getElementById('forgotPasswordForm');
+    const email = document.getElementById('forgotEmail');
+    const signinEmail = document.getElementById('email');
+    const feedback = document.getElementById('forgotModalFeedback');
+
+    if (!link || !modal || !closeButton || !returnButton || !form || !email || !feedback) return;
+
+    function openModal(event) {
+        event.preventDefault();
+        email.value = signinEmail ? signinEmail.value.trim() : '';
+        feedback.textContent = '';
+        document.body.classList.add('modal-open');
+        modal.showModal();
+        window.setTimeout(function () {
+            email.focus();
+        }, 0);
+    }
+
+    function closeModal() {
+        modal.close();
+    }
+
+    link.addEventListener('click', openModal);
+    closeButton.addEventListener('click', closeModal);
+    returnButton.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) closeModal();
+    });
+
+    modal.addEventListener('close', function () {
+        document.body.classList.remove('modal-open');
+        link.focus();
+    });
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        feedback.textContent = 'Password reset email delivery is not connected yet.';
+    });
+});
+
 //reset password form validation
 
 document.addEventListener('DOMContentLoaded', function () {
