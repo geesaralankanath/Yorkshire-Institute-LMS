@@ -95,7 +95,6 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
         </section>
     </main>
 
-    // password recovery
 
     <dialog class="forgot-modal" id="forgotPasswordModal" aria-labelledby="forgotModalTitle">
         <div class="forgot-modal-content">
