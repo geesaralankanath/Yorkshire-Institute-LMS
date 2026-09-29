@@ -15,7 +15,7 @@ $destination = ($_GET['to'] ?? '') === 'signin' ? 'signin.php' : 'forgotPassword
 
 <body class="transition-page">
     <main class="page-transition" aria-label="Loading page">
-        <img src="icons/Yorkshire-logo.png" alt="Yorkshire Institute">
+        <img src="../icons/Yorkshire-logo.png" alt="Yorkshire Institute">
     </main>
 
     <script>

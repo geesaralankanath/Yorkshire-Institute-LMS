@@ -5,8 +5,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const password = document.getElementById('password');
     const toggle = document.getElementById('passwordToggle');
     const submitButton = document.getElementById('signinButton');
+    const form = document.getElementById('signinForm');
 
-    if (!password || !toggle || !submitButton) return;
+    if (!password || !toggle || !submitButton || !form) return;
 
     toggle.addEventListener('click', function () {
         const showing = password.type === 'text';
@@ -16,7 +17,8 @@ document.addEventListener('DOMContentLoaded', function () {
         password.focus();
     });
 
-    submitButton.addEventListener('click', function () {
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
         signin();
     });
 });
@@ -139,16 +141,19 @@ async function signin() {
     const passwordInput = document.getElementById('password');
     const rememberInput = document.getElementById('remember');
     const submitButton = document.getElementById('signinButton');
+    const form = document.getElementById('signinForm');
+    const feedback = document.getElementById('signinFeedback');
 
     const email = emailInput.value.trim();
     const password = passwordInput.value;
     const remember = rememberInput.checked ? '1' : '0';
 
-    if (email === '' || password === '') {
-        alert('Please enter your email and password.');
+    if (!form.checkValidity()) {
+        form.reportValidity();
         return;
     }
 
+    feedback.textContent = '';
     submitButton.disabled = true;
     submitButton.setAttribute('aria-busy', 'true');
 
@@ -165,13 +170,13 @@ async function signin() {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-            alert(result.message || 'Unable to sign in. Please try again.');
+            feedback.textContent = result.message || 'Unable to sign in. Please try again.';
             return;
         }
 
         window.location.assign(result.redirect || 'index.php');
     } catch (error) {
-        alert('Unable to sign in. Please try again.');
+        feedback.textContent = 'Unable to sign in. Please try again.';
         console.error('Sign-in error:', error);
     } finally {
         submitButton.disabled = false;

@@ -11,8 +11,9 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Portal Sign-In | Yorkshire Institute</title>
-    <link rel="icon" type="image/png" href="icons/Yorkshire-favicon.png">
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
+    <link rel="stylesheet" href="../dist/tailwind.css">
+    <link rel="stylesheet" href="../styles.css?v=6">
 </head>
 
 <body>
@@ -20,7 +21,7 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
         <section class="visual-panel" aria-label="Yorkshire Institute campus">
             <div class="brand">
 
-                <img src="icons/Yorkshire-logo.png" alt="" width="120" height="120">
+                <img src="../icons/Yorkshire-logo.png" alt="Yorkshire Institute Logo" width="120" height="120">
 
             </div>
 
@@ -43,11 +44,11 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                     <p>Enter your university credentials to access your dashboard.</p>
                 </header>
 
-                <div id="signinContainer" role="group" aria-label="Student sign-in form">
+                <form id="signinForm" action="signin.php" method="post" aria-label="Student sign-in form">
                     <div class="form-field">
                         <label for="email">University Email</label>
                         <div class="input-wrap">
-                            <img class="input-icon" src="icons/email.png" alt="" aria-hidden="true" width="50" height="50">
+                            <img class="input-icon" src="../icons/email.png" alt="" aria-hidden="true" width="50" height="50">
                             <input type="email" name="email" id="email" value="<?= $email ?>" placeholder="student.name@yorkshire.edu"
                                 autocomplete="username"
                                 required>
@@ -59,17 +60,13 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                             <label for="password">Password</label>
                         </div>
                         <div class="input-wrap">
-                            <img class="input-icon" src="icons/password.png" alt="" aria-hidden="true" width="50" height="50">
-                            <input type="password"
-                                name="password"
-                                id="password"
-                                placeholder="••••••••"
-                                autocomplete="current-password"
+                            <img class="input-icon" src="../icons/password.png" alt="" aria-hidden="true" width="50" height="50">
+                            <input type="password" name="password" id="password" placeholder="••••••••" autocomplete="current-password"
                                 required>
                             <button class="password-toggle" type="button" id="passwordToggle" aria-label="Show password" aria-pressed="false">
-                                <img class="eye-open" src="icons/show.png" alt="" aria-hidden="true" width="20" height="20">
+                                <img class="eye-open" src="../icons/show.png" alt="" aria-hidden="true" width="20" height="20">
 
-                                <img class="eye-closed" src="icons/hide.png" alt="" aria-hidden="true" width="20" height="20">
+                                <img class="eye-closed" src="../icons/hide.png" alt="" aria-hidden="true" width="20" height="20">
                             </button>
                         </div>
                     </div>
@@ -84,10 +81,23 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                         </div>
                     </div>
 
-                    <button class="signin-button" type="button" id="signinButton">
+                    <button class="signin-button" type="submit" id="signinButton">
                         <span>Sign In to Dashboard</span>
-                        <img class="button-icon" src="icons/log-in.png" alt="" aria-hidden="true" width="20" height="20">
+                        <img class="button-icon" src="../icons/log-in.png" alt="" aria-hidden="true" width="20" height="20">
                     </button>
+                    <p class="signin-feedback" id="signinFeedback" role="status" aria-live="polite"></p>
+                </form>
+<br>
+                <div class="mt-4 flex items-center gap-2 text-[7px] font-bold tracking-[.45px] text-[#7a8087] before:h-px before:flex-1 before:bg-[#d7dbe0] after:h-px after:flex-1 after:bg-[#d7dbe0]">
+                    <span>STUDENT SUPPORT</span>
+                </div>
+
+                <div class="mt-8 grid grid-cols-2 gap-3">
+                    <a href="#" class="admin-support-link flex h-8 items-center justify-center gap-2 rounded-md border border-[#d6dae0] text-[9px] font-semibold text-[#40464d] transition hover:-translate-y-px hover:bg-white">
+                        <img class="admin-support-icon" src="../icons/verified.png" alt="" aria-hidden="true" width="14" height="14">
+                        IT Helpdesk
+                    </a>
+                    
                 </div>
 
                 <p class="access-notice">Access to this system is restricted to authorized users only.<br>Unauthorized access is strictly prohibited.</p>
@@ -102,7 +112,7 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
 
             <header class="forgot-modal-header">
                 <span class="forgot-modal-icon" aria-hidden="true">
-                    <img src="icons/email.png" alt="" width="22" height="22">
+                    <img src="../icons/email.png" alt="" width="22" height="22">
                 </span>
                 <div>
                     <h2 id="forgotModalTitle">Recover Password</h2>
@@ -113,13 +123,13 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
             <form class="forgot-modal-form" id="forgotPasswordForm" novalidate>
                 <label for="forgotEmail">University Email</label>
                 <div class="forgot-modal-input">
-                    <img src="icons/email.png" alt="" aria-hidden="true" width="17" height="17">
+                    <img src="../icons/email.png" alt="" aria-hidden="true" width="17" height="17">
                     <input id="forgotEmail" name="email" type="email" autocomplete="email" placeholder="student.name@yorkshire.edu" required>
                 </div>
 
                 <button class="forgot-modal-submit" type="submit">
                     <span>Send Reset Instructions</span>
-                    <img src="icons/right-arrow.png" alt="" aria-hidden="true" width="17" height="17">
+                    <img src="../icons/right-arrow.png" alt="" aria-hidden="true" width="17" height="17">
                 </button>
 
                 <p class="forgot-modal-feedback" id="forgotModalFeedback" role="status" aria-live="polite"></p>
@@ -129,7 +139,7 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
         </div>
     </dialog>
 
-    <script src="student.js"></script>
+    <script src="student.js?v=2"></script>
 </body>
 
 </html>

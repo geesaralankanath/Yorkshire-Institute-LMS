@@ -435,6 +435,15 @@ a {
     stroke-width: 1.6;
 }
 
+.signin-feedback {
+    min-height: 17px;
+    margin: 8px 0 0;
+    color: #596570;
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: center;
+}
+
 .access-notice {
     margin: 34px -20px 0;
     color: #777c82;
@@ -632,7 +641,7 @@ a {
     }
 
     .welcome-copy {
-        top: 42%;
+        top: 52%;
     }
 
     .welcome-copy h1 {
@@ -681,7 +690,7 @@ a {
     }
 
     .welcome-copy {
-        top: 43%;
+        top: 58%;
         left: 24px;
         width: calc(100% - 48px);
     }
@@ -1126,8 +1135,12 @@ body.modal-open {
 }
 
 .forgot-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
     width: min(430px, calc(100% - 32px));
     max-height: calc(100dvh - 32px);
+    margin: 0;
     padding: 0;
     overflow: auto;
     border: 0;
@@ -1135,6 +1148,7 @@ body.modal-open {
     background: #f9fafc;
     color: #252a30;
     box-shadow: 0 22px 60px rgba(0, 27, 50, .28);
+    transform: translate(-50%, -50%);
 }
 
 .forgot-modal[open] {
@@ -1329,17 +1343,23 @@ body.modal-open {
 @keyframes forgotModalIn {
     from {
         opacity: 0;
-        transform: translateY(14px) scale(.985);
+        transform: translate(-50%, calc(-50% + 14px)) scale(.985);
     }
+
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translate(-50%, -50%) scale(1);
     }
 }
 
 @keyframes forgotBackdropIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 @media (max-width: 520px) {
@@ -1427,7 +1447,7 @@ body.modal-open {
     content: "";
 }
 
-.reset-visual > .brand {
+.reset-visual>.brand {
     animation: fadeDown 650ms 100ms ease-out both;
 }
 
@@ -1747,6 +1767,7 @@ body.modal-open {
 }
 
 @media (min-width: 1920px) {
+
     .reset-visual,
     .reset-panel {
         min-height: 100vh;
@@ -1804,9 +1825,7 @@ body.modal-open {
     }
 
     .reset-visual-copy {
-        top: 42%;
-        left: 7%;
-        width: 78%;
+        top: 52%;
     }
 
     .reset-visual-copy h1 {
@@ -1831,54 +1850,235 @@ body.modal-open {
     }
 }
 
-@media (max-width: 780px) {
-    .reset-layout {
-        grid-template-columns: 1fr;
+@media (max-width: 470px) {
+    .reset-visual {
+        min-height: 290px;
     }
 
-    .reset-visual {
-        min-height: 360px;
+    .reset-visual > .brand {
+        top: 24px;
+        left: 24px;
     }
 
     .reset-visual-copy {
-        top: 38%;
-    }
-
-    .reset-visual-footer {
-        bottom: 20px;
-    }
-
-    .reset-panel {
-        min-height: 620px;
-    }
-
-    .reset-card {
-        margin-top: 32px;
-    }
-
-    .reset-footer {
-        margin-bottom: 28px;
-    }
-}
-
-@media (max-width: 410px) {
-
-    .reset-brand,
-    .reset-visual-copy,
-    .reset-visual-footer {
+        top: 58%;
         left: 24px;
+        width: calc(100% - 48px);
     }
 
     .reset-visual-copy h1 {
         font-size: 20px;
     }
 
-    .reset-visual-copy p {
-        font-size: 11px;
+    .reset-visual-copy p,
+    .reset-visual .visual-footer {
+        display: none;
     }
 
     .reset-footer nav {
         gap: 13px;
         font-size: 9px;
+    }
+}
+
+
+/* Admin sign-in */
+
+.admin-login-shell {
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    background: var(--page);
+}
+
+.admin-login-shell .admin-visual {
+    order: 2;
+    background-image: none;
+}
+
+.admin-login-shell .admin-visual::before {
+    background-image: url("../Yorkshire-Institute-LMS/admin/img/admin-background.png");
+}
+
+.admin-login-shell .admin-visual::after {
+    background:
+        linear-gradient(180deg, rgba(0, 27, 48, 0.13) 0%, rgba(0, 25, 45, 0.23) 43%, rgba(0, 24, 44, 0.79) 100%),
+        rgba(0, 31, 55, 0.17);
+}
+
+.admin-login-shell .brand {
+    right: 7%;
+    left: auto;
+}
+
+.admin-login-shell .visual-footer {
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.admin-login-shell .welcome-copy {
+    right: 7%;
+    left: auto;
+    text-align: right;
+}
+
+.admin-login-shell .welcome-copy p {
+    margin-right: 0;
+    margin-left: auto;
+}
+
+.admin-gateway-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid rgba(229, 189, 85, .62);
+    border-radius: 5px;
+    background: rgba(229, 189, 85, .12);
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .35px;
+}
+
+.admin-login-shell .admin-form-panel {
+    order: 1;
+}
+
+.admin-login-shell .admin-form-content {
+    width: min(60%, 420px);
+    max-width: none;
+}
+
+.admin-login-shell #adminSigninForm {
+    margin-top: 30px;
+}
+
+.admin-login-shell .forgot-password-row {
+    margin-left: auto;
+    flex: none;
+}
+
+.admin-login-shell .remember-option {
+    min-width: 0;
+    flex: 1;
+    line-height: 1.25;
+}
+
+.admin-login-shell .remember-option,
+.admin-login-shell .forgot-password-row a {
+    font-size: clamp(10px, 1vw, 13px);
+}
+
+.admin-signin-feedback {
+    min-height: 16px;
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    text-align: center;
+}
+
+.admin-login-shell .admin-support-link,
+.login-shell .admin-support-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    grid-column: 1 / -1;
+    width: 96%;
+    min-height: 40px;
+    justify-self: center;
+    border: 1px solid #d6dae0;
+    border-radius: 5px;
+    color: #40464d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-login-shell .admin-support-icon,
+.login-shell .admin-support-icon {
+    filter: grayscale(1) brightness(0);
+}
+
+.admin-attention-icon {
+    width: 17px !important;
+    height: 17px !important;
+    flex: none;
+    object-fit: contain;
+}
+
+@media (min-width: 1920px) {
+    .admin-login-shell .brand {
+        right: 52px;
+    }
+
+    .admin-login-shell .admin-form-content {
+        width: min(62%, 560px);
+    }
+}
+
+@media (max-width: 900px) {
+    .admin-login-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-login-shell .admin-visual {
+        order: 1;
+    }
+
+    .admin-login-shell .admin-form-panel {
+        order: 2;
+    }
+
+    .admin-login-shell .welcome-copy {
+        top: 50%;
+    }
+
+    .admin-login-shell .admin-form-content {
+        width: min(82%, 420px);
+    }
+
+    .admin-login-shell .admin-support-link,
+    .login-shell .admin-support-link {
+        min-height: 42px;
+    }
+
+    .admin-login-shell .remember-option,
+    .admin-login-shell .forgot-password-row a {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 470px) {
+    .admin-login-shell .brand {
+        top: 24px;
+        right: auto;
+        left: auto;
+        right: 24px;
+    }
+
+    .admin-login-shell .welcome-copy {
+        top: 58%;
+        right: 24px;
+        left: 24px;
+        width: calc(100% - 48px);
+    }
+
+    .admin-login-shell .welcome-copy h1 {
+        font-size: clamp(18px, 5vw, 21px);
+    }
+
+    .admin-login-shell .admin-gateway-label {
+        gap: 6px;
+        padding: 5px 8px;
+        font-size: 9px;
+    }
+
+    .admin-login-shell .admin-form-content {
+        width: calc(100% - 48px);
+    }
+
+    .admin-login-shell .remember-option,
+    .admin-login-shell .forgot-password-row a {
+        font-size: 10px;
     }
 }
