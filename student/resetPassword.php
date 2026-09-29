@@ -27,7 +27,7 @@ $feedback = $_SERVER['REQUEST_METHOD'] === 'POST'
             </div>
 
             <div class="reset-visual-copy">
-                <h1>LEARNING WITH INTEGRITY,LEADING WITH VISION</h1>
+                <h1>LEARNING WITH INTEGRITY, LEADING WITH VISION</h1>
                 <p>Welcome to the portal for students and faculty. Access your courses, schedules, and academic records in a secure environment.</p>
             </div>
 
@@ -85,7 +85,7 @@ $feedback = $_SERVER['REQUEST_METHOD'] === 'POST'
                     <?php endif; ?>
                 </form>
 
-                <a class="reset-return" href="transition.php?to=signin">&larr; &nbsp; Return to login</a>
+                <a class="reset-return" href="../transition.php?to=signin">&larr; &nbsp; Return to login</a>
             </div>
 
             <footer class="reset-footer">
