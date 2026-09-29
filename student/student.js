@@ -84,8 +84,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const confirmation = document.getElementById('confirmPassword');
     const submit = document.getElementById('resetSubmit');
     const toggle = document.getElementById('passwordToggle');
+    const successAlert = document.getElementById('resetSuccessAlert');
+    const successClose = document.getElementById('resetSuccessClose');
+    let successTimeout;
 
-    if (!form || !password || !confirmation || !submit || !toggle) return;
+    if (!form || !password || !confirmation || !submit || !toggle || !successAlert || !successClose) return;
 
     const rules = [
         { element: document.getElementById('ruleLength'), passes: value => value.length >= 8, active: value => value.length > 0 },
@@ -94,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
         { element: document.getElementById('ruleMatch'), passes: (value, confirmationValue) => value.length > 0 && value === confirmationValue, active: (value, confirmationValue) => confirmationValue.length > 0 }
     ];
 
-    // Function to check password rules and update the UI
+    // function to check password rules and update the UI
 
     function checkPasswords() {
         const value = password.value;
@@ -125,14 +128,23 @@ document.addEventListener('DOMContentLoaded', function () {
         checkPasswords();
         if (submit.disabled) return;
 
-        let feedback = form.querySelector('.reset-feedback');
-        if (!feedback) {
-            feedback = document.createElement('p');
-            feedback.className = 'reset-feedback';
-            feedback.setAttribute('role', 'status');
-            form.appendChild(feedback);
-        }
-        feedback.textContent = 'Password reset is not connected to an account service yet.';
+        password.value = '';
+        confirmation.value = '';
+        password.type = 'password';
+        toggle.setAttribute('aria-pressed', 'false');
+        toggle.setAttribute('aria-label', 'Show new password');
+        checkPasswords();
+
+        successAlert.hidden = false;
+        window.clearTimeout(successTimeout);
+        successTimeout = window.setTimeout(function () {
+            successAlert.hidden = true;
+        }, 5000);
+    });
+
+    successClose.addEventListener('click', function () {
+        successAlert.hidden = true;
+        window.clearTimeout(successTimeout);
     });
 });
 

@@ -1724,6 +1724,50 @@ body.modal-open {
     text-align: center;
 }
 
+.reset-success-alert {
+    position: fixed;
+    z-index: 10;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    min-width: 260px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 13px 14px 13px 16px;
+    border: 1px solid #b7dfc3;
+    border-radius: 6px;
+    background: #effaf2;
+    box-shadow: 0 8px 24px rgba(30, 65, 40, .16);
+    color: #216537;
+    font-size: 13px;
+    font-weight: 600;
+    animation: fadeDown 250ms ease-out both;
+}
+
+.reset-success-alert[hidden] {
+    display: none;
+}
+
+.reset-success-alert button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #216537;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+}
+
+@media (max-width: 470px) {
+    .reset-success-alert {
+        top: 16px;
+        right: 16px;
+        left: 16px;
+        min-width: 0;
+    }
+}
+
 .reset-return {
     display: block;
     margin-top: 21px;

@@ -17,6 +17,11 @@ $feedback = $_SERVER['REQUEST_METHOD'] === 'POST'
 </head>
 
 <body class="reset-page">
+    <div class="reset-success-alert" id="resetSuccessAlert" role="alert" hidden>
+        <span>Password Created Successfully</span>
+        <button type="button" id="resetSuccessClose" aria-label="Close success message">&times;</button>
+    </div>
+
     <main class="reset-layout">
         <section class="reset-visual" aria-label="Yorkshire Institute campus">
 
@@ -75,14 +80,20 @@ $feedback = $_SERVER['REQUEST_METHOD'] === 'POST'
                         </ul>
                     </div>
 
-                    <button class="reset-submit" id="resetSubmit" type="submit" disabled>Reset Password <span aria-hidden="true">
+                    <button class="reset-submit" id="resetSubmit" type="submit" disabled>Reset Password
+
+                        <span aria-hidden="true">
 
                             <img src="../icons/right-arrow.png" alt="" aria-hidden="true" width="13" height="13">
 
-                        </span></button>
+                        </span>
+
+                    </button>
+
                     <?php if ($feedback !== ''): ?>
                         <p class="reset-feedback" role="status"><?= htmlspecialchars($feedback, ENT_QUOTES, 'UTF-8') ?></p>
                     <?php endif; ?>
+
                 </form>
 
                 <a class="reset-return" href="../transition.php?to=signin">&larr; &nbsp; Return to login</a>
