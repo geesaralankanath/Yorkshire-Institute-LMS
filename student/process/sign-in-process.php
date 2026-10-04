@@ -53,4 +53,4 @@ $_SESSION['student_id'] = $student['id'];
 $_SESSION['student_email'] = $email;
 $_SESSION['remember'] = $remember;
 
-response(true, 'Sign-in successful.', 'index.php');
+response(true, 'Sign-in successful.', '../transition.php?to=student-dashboard');

@@ -2,6 +2,7 @@
 $destination = match ($_GET['to'] ?? '') {
     'signin' => 'student/signin.php',
     'admin-signin' => 'admin/signin.php',
+    'student-dashboard' => 'student/dashboard.php',
     default => 'student/signin.php',
 };
 ?>
