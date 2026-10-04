@@ -76,6 +76,38 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
+// IT Helpdesk contact dialog
+
+document.addEventListener('DOMContentLoaded', function () {
+    const link = document.getElementById('itHelpdeskLink');
+    const modal = document.getElementById('helpdeskModal');
+    const closeButton = document.getElementById('helpdeskModalClose');
+
+    if (!link || !modal || !closeButton) return;
+
+    function closeHelpdeskModal() {
+        modal.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        link.focus();
+    }
+
+    link.addEventListener('click', function (event) {
+        event.preventDefault();
+        modal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        closeButton.focus();
+    });
+
+    closeButton.addEventListener('click', closeHelpdeskModal);
+    modal.querySelectorAll('[data-helpdesk-close]').forEach(function (closeControl) {
+        closeControl.addEventListener('click', closeHelpdeskModal);
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeHelpdeskModal();
+    });
+});
+
 //reset password form validation
 
 document.addEventListener('DOMContentLoaded', function () {

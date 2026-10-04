@@ -87,17 +87,17 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                     </button>
                     <p class="signin-feedback" id="signinFeedback" role="status" aria-live="polite"></p>
                 </form>
-<br>
+                <br>
                 <div class="mt-4 flex items-center gap-2 text-[7px] font-bold tracking-[.45px] text-[#7a8087] before:h-px before:flex-1 before:bg-[#d7dbe0] after:h-px after:flex-1 after:bg-[#d7dbe0]">
                     <span>STUDENT SUPPORT</span>
                 </div>
 
                 <div class="mt-8 grid grid-cols-2 gap-3">
-                    <a href="#" class="admin-support-link flex h-8 items-center justify-center gap-2 rounded-md border border-[#d6dae0] text-[9px] font-semibold text-[#40464d] transition hover:-translate-y-px hover:bg-white">
+                    <a href="#portal-help" id="itHelpdeskLink" class="admin-support-link flex h-8 items-center justify-center gap-2 rounded-md border border-[#d6dae0] text-[9px] font-semibold text-[#40464d] transition hover:-translate-y-px hover:bg-white">
                         <img class="admin-support-icon" src="../icons/verified.png" alt="" aria-hidden="true" width="14" height="14">
                         IT Helpdesk
                     </a>
-                    
+
                 </div>
 
                 <p class="access-notice">Access to this system is restricted to authorized users only.<br>Unauthorized access is strictly prohibited.</p>
@@ -138,6 +138,27 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
             <button class="forgot-modal-return" id="forgotModalReturn" type="button">&larr;&nbsp; Return to Yorkshire Student Login</button>
         </div>
     </dialog>
+
+    <div id="helpdeskModal" class="site-modal hidden" role="presentation">
+        <div class="site-modal-backdrop" data-helpdesk-close></div>
+        <section class="site-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="helpdeskModalTitle" aria-describedby="helpdeskModalContent">
+            <button class="site-modal-close" id="helpdeskModalClose" type="button" aria-label="Close helpdesk dialog">&times;</button>
+            <p class="site-modal-label">Yorkshire Student Portal</p>
+            <h2 id="helpdeskModalTitle">IT Helpdesk</h2>
+
+            <div id="helpdeskModalContent">
+                <p>Need help with your student account or portal access? Contact the IT Helpdesk for assistance with sign-in, passwords, and technical issues.</p>
+                <div class="site-modal-contact">
+                    <strong>Email</strong>
+                    <a href="mailto:support@yorkshire-institute.example">support@yorkshire-institute.example</a>
+                    <strong>Phone</strong>
+                    <a href="tel:+94721234567">+94 72 123 4567</a>
+                    <small>Monday to Friday, 9:00 AM - 5:00 PM.</small>
+                </div>
+                
+            </div>
+        </section>
+    </div>
 
     <script src="student.js?v=2"></script>
 </body>

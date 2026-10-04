@@ -400,7 +400,7 @@ $courses = [
                             <button class="pay-now-button mt-4 h-9 w-full rounded-md text-[9px] font-semibold" type="button">
                                 <p href="#" class="flex items-center justify-center">
                                     Pay Now &nbsp;
-                                    <img src="../icons/time-white.svg" class="ml-1 mg-1 inline size-[4px] items-center" alt="time">
+                                    <img src="../icons/hand-money-outline.svg" class="ml-1 mg-1 inline size-[6px] items-center" alt="time">
                                 </p>
                             </button>
                         </div>
