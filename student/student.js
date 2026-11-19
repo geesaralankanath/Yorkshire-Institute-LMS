@@ -17,12 +17,60 @@ document.addEventListener('DOMContentLoaded', function () {
         password.focus();
     });
 
-    form.addEventListener('submit', function (event) {
+    form.addEventListener('submit', async function (event) {
         event.preventDefault();
-        signin();
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const feedback = document.getElementById('signinFeedback');
+        const remember = document.getElementById('remember');
+
+        if (!feedback || !remember) return;
+
+        feedback.textContent = '';
+        submitButton.disabled = true;
+        submitButton.setAttribute('aria-busy', 'true');
+
+        try {
+            const response = await fetch('process/sign-in-process.php', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                },
+                body: new URLSearchParams({
+                    email: form.elements.email.value.trim(),
+                    password: form.elements.password.value,
+                    remember: remember.checked ? '1' : '0'
+                })
+            });
+
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('The server returned an invalid response.');
+            }
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                feedback.textContent = result.message || 'Unable to sign in. Please try again.';
+                return;
+            }
+
+            feedback.textContent = result.message || 'Sign-in successful.';
+            window.location.assign(result.redirect || 'index.php');
+        } catch (error) {
+            feedback.textContent = 'Unable to sign in. Please try again.';
+            console.error('Student sign-in error:', error);
+        } finally {
+            submitButton.disabled = false;
+            submitButton.removeAttribute('aria-busy');
+        }
     });
 });
-
 // Responsive forgot-password dialog
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -179,51 +227,3 @@ document.addEventListener('DOMContentLoaded', function () {
         window.clearTimeout(successTimeout);
     });
 });
-
-async function signin() {
-    const emailInput = document.getElementById('email');
-    const passwordInput = document.getElementById('password');
-    const rememberInput = document.getElementById('remember');
-    const submitButton = document.getElementById('signinButton');
-    const form = document.getElementById('signinForm');
-    const feedback = document.getElementById('signinFeedback');
-
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-    const remember = rememberInput.checked ? '1' : '0';
-
-    if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-    }
-
-    feedback.textContent = '';
-    submitButton.disabled = true;
-    submitButton.setAttribute('aria-busy', 'true');
-
-    try {
-        const response = await fetch('process/sign-in-process.php', {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-            },
-            body: new URLSearchParams({ email, password, remember })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            feedback.textContent = result.message || 'Unable to sign in. Please try again.';
-            return;
-        }
-
-        window.location.assign(result.redirect || 'index.php');
-    } catch (error) {
-        feedback.textContent = 'Unable to sign in. Please try again.';
-        console.error('Sign-in error:', error);
-    } finally {
-        submitButton.disabled = false;
-        submitButton.removeAttribute('aria-busy');
-    }
-}

@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const forgotForm = document.getElementById('adminForgotPasswordForm');
     const forgotEmail = document.getElementById('adminForgotEmail');
     const forgotFeedback = document.getElementById('adminForgotModalFeedback');
+    const submitButton = form ? form.querySelector('button[type="submit"]') : null;
 
     if (toggle && password) toggle.addEventListener('click', function () {
         const visible = password.type === 'text';
@@ -19,7 +20,7 @@ document.addEventListener('DOMContentLoaded', function () {
         password.focus();
     });
 
-    if (form && feedback) form.addEventListener('submit', function (event) {
+    if (form && feedback && submitButton) form.addEventListener('submit', async function (event) {
         event.preventDefault();
 
         if (!form.checkValidity()) {
@@ -27,7 +28,45 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        feedback.textContent = 'Administrator authentication is not connected yet.';
+        feedback.textContent = '';
+        submitButton.disabled = true;
+        submitButton.setAttribute('aria-busy', 'true');
+
+        try {
+            const response = await fetch('process/signin-process.php', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                },
+                body: new URLSearchParams({
+                    email: form.elements.email.value.trim(),
+                    password: form.elements.password.value,
+                    remember: form.elements.remember.checked ? '1' : '0'
+                })
+            });
+
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('The server returned an invalid response.');
+            }
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                feedback.textContent = result.message || 'Unable to sign in. Please try again.';
+                return;
+            }
+
+            feedback.textContent = result.message || 'Sign-in successful.';
+            window.location.assign(result.redirect || 'index.php');
+        } catch (error) {
+            feedback.textContent = 'Unable to sign in. Please try again.';
+            console.error('Administrator sign-in error:', error);
+        } finally {
+            submitButton.disabled = false;
+            submitButton.removeAttribute('aria-busy');
+        }
     });
 
     if (!forgotLink || !forgotModal || !forgotClose || !forgotReturn || !forgotForm || !forgotEmail || !forgotFeedback) return;

@@ -31,8 +31,8 @@ $courses = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Dashboard | Yorkshire Student Portal</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
-    <link rel="stylesheet" href="../dist/tailwind.css?v=2">
-<link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
     <script src="dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
