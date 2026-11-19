@@ -2776,3 +2776,382 @@ body.modal-open {
         font-size: 10px;
     }
 }
+
+/* Admin sign-in page */
+.admin-signin-page .admin-login-shell {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+}
+
+.admin-signin-page .admin-login-shell .admin-visual {
+    order: 2;
+    min-height: 100vh;
+    min-height: 100svh;
+    background-position: center;
+}
+
+.admin-signin-page .admin-brand {
+    top: clamp(24px, 4vw, 48px);
+}
+
+.admin-signin-page .admin-brand img {
+    width: clamp(72px, 8vw, 104px);
+    height: auto;
+    object-fit: contain;
+}
+
+.admin-signin-page .admin-welcome-copy {
+    top: auto;
+    right: 7%;
+    bottom: 17%;
+    width: min(78%, 580px);
+}
+
+.admin-signin-page .admin-welcome-copy .admin-gateway-label {
+    margin-bottom: 20px;
+}
+
+.admin-signin-page .admin-welcome-copy h1 {
+    max-width: 590px;
+    font-size: clamp(32px, 3.8vw, 54px);
+    letter-spacing: -1.5px;
+    line-height: 1.08;
+}
+
+.admin-signin-page .admin-welcome-copy p {
+    max-width: 540px;
+    margin-top: 18px;
+    font-size: clamp(14px, 1.2vw, 17px);
+    line-height: 1.65;
+}
+
+.admin-signin-page .admin-login-shell .visual-footer {
+    right: 7%;
+    bottom: 32px;
+    left: 7%;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    font-size: 11px;
+}
+
+.admin-signin-page .admin-form-panel {
+    order: 1;
+    min-height: 100vh;
+    min-height: 100svh;
+    align-items: center;
+    padding: 48px clamp(28px, 5vw, 76px);
+    background:
+        radial-gradient(ellipse at 10% 0%, rgba(218, 231, 240, .52), transparent 40%),
+        #f7f9fb;
+}
+
+.admin-signin-page .admin-form-content {
+    width: min(100%, 460px);
+    margin: 0;
+    padding: clamp(28px, 3.2vw, 42px);
+    border: 1px solid #e1e7ec;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 20px 55px rgba(20, 45, 64, .09), 0 2px 8px rgba(20, 45, 64, .04);
+}
+
+.admin-signin-page .admin-form-eyebrow {
+    display: block;
+    color: #647988;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.admin-signin-page .signin-heading h2 {
+    margin: 9px 0 0;
+    color: #1c2a35;
+    font-size: clamp(25px, 2.2vw, 31px);
+    letter-spacing: -.7px;
+    line-height: 1.2;
+}
+
+.admin-signin-page .signin-heading p {
+    margin-top: 10px;
+    color: #6d7982;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.admin-signin-page #adminSigninForm {
+    margin-top: 28px;
+}
+
+.admin-signin-page #adminSigninForm .form-field {
+    margin-bottom: 19px;
+}
+
+.admin-signin-page #adminSigninForm .form-field label {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: #34434e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-signin-page #adminSigninForm .input-wrap input {
+    height: 50px;
+    padding-right: 48px;
+    padding-left: 44px;
+    border-color: #d7e0e6;
+    border-radius: 10px;
+    background: #fbfcfd;
+    color: #263640;
+    font-size: 14px;
+}
+
+.admin-signin-page #adminSigninForm .input-wrap input::placeholder {
+    color: #9aa5ac;
+}
+
+.admin-signin-page #adminSigninForm .input-wrap input:focus {
+    border-color: #527b96;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(47, 105, 143, .12);
+}
+
+.admin-signin-page #adminSigninForm .password-toggle {
+    width: 48px;
+    height: 50px;
+    border-radius: 0 10px 10px 0;
+    cursor: pointer;
+}
+
+.admin-signin-page #adminSigninForm .input-wrap input:focus-visible,
+.admin-signin-page #adminSigninForm .password-toggle:focus-visible,
+.admin-signin-page #adminSigninForm .signin-button:focus-visible,
+.admin-signin-page .admin-support-link:focus-visible {
+    outline: 3px solid rgba(47, 105, 143, .35);
+    outline-offset: 2px;
+}
+
+.admin-signin-page .signin-options {
+    margin-top: 2px;
+    gap: 14px;
+}
+
+.admin-signin-page .remember-option {
+    color: #65727c;
+    font-size: 12px;
+}
+
+.admin-signin-page .remember-option input {
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+.admin-signin-page .forgot-password-row a {
+    color: #245c7d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-signin-page .forgot-password-row a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.admin-signin-page .signin-button {
+    height: 52px;
+    margin-top: 22px;
+    border-radius: 10px;
+    background: #063b60;
+    font-size: 14px;
+}
+
+.admin-signin-page .signin-button:hover {
+    background: #052f4d;
+}
+
+.admin-signin-page .signin-button:disabled {
+    cursor: wait;
+    opacity: .75;
+    transform: none;
+}
+
+.admin-signin-page .admin-signin-feedback {
+    min-height: 20px;
+    margin-top: 10px;
+    color: #a13d42;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.admin-signin-page .admin-support-divider {
+    margin-top: 22px;
+    color: #73818a;
+    font-size: 10px;
+    letter-spacing: .8px;
+}
+
+.admin-signin-page .admin-support-actions {
+    display: block;
+    margin-top: 14px;
+}
+
+.admin-signin-page .admin-support-link {
+    width: 100%;
+    min-height: 44px;
+    border-color: #dbe2e7;
+    border-radius: 9px;
+    background: #fff;
+    color: #3b4a54;
+    font-size: 13px;
+}
+
+.admin-signin-page .admin-support-link:hover {
+    border-color: #b7c8d3;
+    background: #f7fafc;
+}
+
+.admin-signin-page .admin-security-notice {
+    margin-top: 20px;
+    gap: 11px;
+    padding: 12px 13px;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.admin-signin-page .admin-security-notice p {
+    margin: 0;
+}
+
+.admin-signin-page .admin-security-notice strong {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.admin-signin-page .admin-form-footer {
+    margin-top: 16px;
+    color: #89949b;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+@media (max-width: 900px) {
+    .admin-signin-page .admin-login-shell {
+        grid-template-columns: minmax(0, 1fr);
+        overflow: visible;
+    }
+
+    .admin-signin-page .admin-login-shell .admin-visual {
+        order: 2;
+        min-height: 320px;
+    }
+
+    .admin-signin-page .admin-form-panel {
+        order: 1;
+        min-height: auto;
+        padding: 48px 24px;
+    }
+
+    .admin-signin-page .admin-form-content {
+        width: min(100%, 480px);
+    }
+
+    .admin-signin-page .admin-welcome-copy {
+        top: auto;
+        right: 24px;
+        bottom: 72px;
+        left: 24px;
+        width: auto;
+        text-align: left;
+    }
+
+    .admin-signin-page .admin-welcome-copy h1 {
+        max-width: 600px;
+        font-size: clamp(27px, 5vw, 40px);
+    }
+
+    .admin-signin-page .admin-welcome-copy p {
+        max-width: 650px;
+        margin-right: 0;
+        margin-left: 0;
+        font-size: 14px;
+    }
+
+    .admin-signin-page .admin-login-shell .visual-footer {
+        right: 24px;
+        bottom: 20px;
+        left: 24px;
+        justify-content: flex-start;
+        text-align: left;
+    }
+}
+
+@media (max-width: 470px) {
+    .admin-signin-page .admin-login-shell .admin-visual {
+        min-height: 340px;
+    }
+
+    .admin-signin-page .admin-brand {
+        top: 20px;
+        right: auto;
+        left: 24px;
+    }
+
+    .admin-signin-page .admin-brand img {
+        width: 76px;
+    }
+
+    .admin-signin-page .admin-welcome-copy {
+        right: 22px;
+        bottom: 78px;
+        left: 22px;
+    }
+
+    .admin-signin-page .admin-welcome-copy .admin-gateway-label {
+        margin-bottom: 14px;
+        font-size: 9px;
+    }
+
+    .admin-signin-page .admin-welcome-copy h1 {
+        font-size: 27px;
+    }
+
+    .admin-signin-page .admin-welcome-copy p {
+        margin-top: 10px;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .admin-signin-page .admin-form-panel {
+        padding: 28px 16px;
+    }
+
+    .admin-signin-page .admin-form-content {
+        padding: 26px 22px;
+        border-radius: 15px;
+    }
+
+    .admin-signin-page .signin-options {
+        flex-wrap: wrap;
+    }
+
+    .admin-signin-page .remember-option,
+    .admin-signin-page .forgot-password-row a {
+        font-size: 11px;
+    }
+
+    .admin-signin-page .admin-security-notice {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .admin-signin-page .signin-options {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+}

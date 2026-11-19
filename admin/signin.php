@@ -9,28 +9,23 @@ $email = htmlspecialchars(trim((string) ($_POST['email'] ?? '')), ENT_QUOTES, 'U
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Sign In | Yorkshire Institute</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
-    <link rel="stylesheet" href="../dist/tailwind.css">
-    <link rel="stylesheet" href="../styles.css?v=6">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
 </head>
 
-<body class="m-0 min-w-80 bg-[#f6f7f9] font-sans text-[#24282d] antialiased">
+<body class="admin-signin-page m-0 min-w-80 bg-[#f6f7f9] font-sans text-[#24282d] antialiased">
     <main class="admin-login-shell grid min-h-screen grid-cols-1 overflow-hidden min-[760px]:grid-cols-2">
         <section class="visual-panel admin-visual" aria-label="Yorkshire Institute administration building">
-            <div class="brand">
-
-                <img src="../icons/Yorkshire-logo.png" alt="" width="120" height="120">
-
+            <div class="brand admin-brand">
+                <img src="../icons/Yorkshire-logo.png" alt="Yorkshire Institute of Management" width="120" height="120">
             </div>
 
-            <div class="welcome-copy">
+            <div class="welcome-copy admin-welcome-copy">
                 <span class="admin-gateway-label">
                     <img src="../icons/shield-exclamation.png" alt="" aria-hidden="true" width="14" height="14">
                     SECURE ADMIN GATEWAY
                 </span>
-                <br><br>
-                <h1>
-                    Managing Institutional<br>Excellence with Precision.
-                </h1>
+                <h1>Managing Institutional Excellence with Precision.</h1>
                 <p>
                     Welcome to the centralized management system. Access faculty records, course scheduling, financial audits, and institutional analytics in a highly secure environment.
                 </p>
@@ -44,24 +39,25 @@ $email = htmlspecialchars(trim((string) ($_POST['email'] ?? '')), ENT_QUOTES, 'U
 
         </section>
 
-        <section class="signin-panel admin-form-panel">
+        <section class="signin-panel admin-form-panel" aria-labelledby="adminSigninTitle">
             <div class="signin-card admin-form-content">
 
-                <header class="signin-heading" style="margin-bottom: 20px;">
-                    <h2>Administrator Sign In</h2>
+                <header class="signin-heading">
+                    <span class="admin-form-eyebrow">YORKSHIRE INSTITUTE</span>
+                    <h2 id="adminSigninTitle">Administrator Sign In</h2>
 
                     <p>Enter your professional credentials to access the management dashboard.</p>
 
                 </header>
 
-                <form id="adminSigninForm" method="POST" action="signin.php" novalidate>
+                <form id="adminSigninForm" method="POST" action="signin.php" aria-label="Administrator sign-in form" novalidate>
                     <div class="form-field">
                         <label for="adminEmail">Administrator Email</label>
 
                         <div class="input-wrap">
                             <img class="input-icon" src="../icons/email.png" alt="" aria-hidden="true" width="50" height="50">
 
-                            <input id="adminEmail" name="email" type="email" autocomplete="username" value="<?= $email ?>" placeholder="admin.name@yorkshire.edu" required>
+                            <input id="adminEmail" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="<?= $email ?>" placeholder="admin.name@yorkshire.edu" required>
                         </div>
                     </div>
 
@@ -101,11 +97,11 @@ $email = htmlspecialchars(trim((string) ($_POST['email'] ?? '')), ENT_QUOTES, 'U
                     <p id="adminSigninFeedback" class="admin-signin-feedback" role="status" aria-live="polite"></p>
                 </form>
 
-                <div class="mt-4 flex items-center gap-2 text-[7px] font-bold tracking-[.45px] text-[#7a8087] before:h-px before:flex-1 before:bg-[#d7dbe0] after:h-px after:flex-1 after:bg-[#d7dbe0]">
+                <div class="admin-support-divider mt-4 flex items-center gap-2 text-[7px] font-bold tracking-[.45px] text-[#7a8087] before:h-px before:flex-1 before:bg-[#d7dbe0] after:h-px after:flex-1 after:bg-[#d7dbe0]">
                     <span>ADMINISTRATIVE SUPPORT</span>
                 </div>
 
-                <div class="mt-8 grid grid-cols-2 gap-3">
+                <div class="admin-support-actions mt-8 grid grid-cols-2 gap-3">
                     <a href="#" class="admin-support-link flex h-8 items-center justify-center gap-2 rounded-md border border-[#d6dae0] text-[9px] font-semibold text-[#40464d] transition hover:-translate-y-px hover:bg-white">
                         <img class="admin-support-icon" src="../icons/verified.png" alt="" aria-hidden="true" width="14" height="14">
                         IT Helpdesk
@@ -113,15 +109,14 @@ $email = htmlspecialchars(trim((string) ($_POST['email'] ?? '')), ENT_QUOTES, 'U
                     
                 </div>
 
-                <aside class="mt-9 flex gap-2.5 rounded-md border border-[#ead6ac] bg-[#fff9ed] px-3 py-2.5 text-[8px] leading-[1.35] text-[#514939]">
+                <aside class="admin-security-notice mt-9 flex gap-2.5 rounded-md border border-[#ead6ac] bg-[#fff9ed] px-3 py-2.5 text-[8px] leading-[1.35] text-[#514939]">
                     <img class="admin-attention-icon" src="../icons/shield-exclamation.png" alt="" aria-hidden="true" width="17" height="17">
                     <p>
-                        <strong>Attention:</strong> 
-                    Unauthorized access to the administrative portal is strictly monitored and prosecuted under institutional governance policies.
-                </p>
+                        <strong>Authorized users only.</strong> Unauthorized access to this administrative portal is monitored and may be subject to institutional and legal action.
+                    </p>
                 </aside>
 
-                <p class="mt-3 text-center text-[7px] leading-[1.5] tracking-[.65px] text-[#a2a7ad]">YORKSHIRE INSTITUTE OF MANAGEMENT</p>
+                <p class="admin-form-footer mt-3 text-center text-[7px] leading-[1.5] tracking-[.65px] text-[#a2a7ad]">YORKSHIRE INSTITUTE OF MANAGEMENT</p>
             </div>
         </section>
     </main>
