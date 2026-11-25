@@ -1,4 +1,12 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if (empty($_SESSION['admin_reset_csrf'])) {
+    $_SESSION['admin_reset_csrf'] = bin2hex(random_bytes(32));
+}
+
 $email = htmlspecialchars(trim((string) ($_POST['email'] ?? '')), ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -86,7 +94,7 @@ $email = htmlspecialchars(trim((string) ($_POST['email'] ?? '')), ENT_QUOTES, 'U
                             <span>Remember this device for 30 days</span>
                         </label>
                         <div class="label-row forgot-password-row">
-                            <a href="../student/forgotPassword.php" id="adminForgotPasswordLink">Forgot Password?</a>
+                            <a href="#adminForgotPasswordModal" id="adminForgotPasswordLink">Forgot Password?</a>
                         </div>
                     </div>
 
@@ -131,11 +139,12 @@ $email = htmlspecialchars(trim((string) ($_POST['email'] ?? '')), ENT_QUOTES, 'U
                 </span>
                 <div>
                     <h2 id="adminForgotModalTitle">Recover Password</h2>
-                    <p>Enter the administrator email linked to your account to receive reset instructions.</p>
+                    <p>Enter the administrator email linked to your account to receive a secure password reset link.</p>
                 </div>
             </header>
 
             <form class="forgot-modal-form" id="adminForgotPasswordForm" novalidate>
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['admin_reset_csrf'], ENT_QUOTES, 'UTF-8') ?>">
                 <label for="adminForgotEmail">Administrator Email</label>
                 <div class="forgot-modal-input">
                     <img src="../icons/email.png" alt="" aria-hidden="true" width="17" height="17">
@@ -143,7 +152,7 @@ $email = htmlspecialchars(trim((string) ($_POST['email'] ?? '')), ENT_QUOTES, 'U
                 </div>
 
                 <button class="forgot-modal-submit" type="submit">
-                    <span>Send Reset Instructions</span>
+                    <span>Send Reset Link</span>
                     <img src="../icons/right-arrow.png" alt="" aria-hidden="true" width="17" height="17">
                 </button>
 
@@ -154,7 +163,7 @@ $email = htmlspecialchars(trim((string) ($_POST['email'] ?? '')), ENT_QUOTES, 'U
         </div>
     </dialog>
 
-    <script src="admin_signin.js?v=2"></script>
+    <script src="admin_signin.js?v=3"></script>
 </body>
 
 </html>
