@@ -18,14 +18,7 @@ if ($adminEmail !== '') {
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
 
-$transactions = [
-    ['reference' => 'PAY-2026-1842', 'student' => 'Amaya Mitchell', 'initials' => 'AM', 'id' => 'ST-2846', 'description' => 'Semester Tuition', 'date' => 'Nov 19, 2026', 'method' => 'Bank Transfer', 'amount' => '$1,450.00', 'status' => 'Paid'],
-    ['reference' => 'PAY-2026-1841', 'student' => 'Daniel Roberts', 'initials' => 'DR', 'id' => 'ST-2845', 'description' => 'Examination Fee', 'date' => 'Nov 18, 2026', 'method' => 'Credit Card', 'amount' => '$180.00', 'status' => 'Paid'],
-    ['reference' => 'INV-2026-0918', 'student' => 'Sophie Nguyen', 'initials' => 'SN', 'id' => 'ST-2844', 'description' => 'Semester Tuition', 'date' => 'Nov 18, 2026', 'method' => 'Invoice', 'amount' => '$1,450.00', 'status' => 'Pending'],
-    ['reference' => 'PAY-2026-1840', 'student' => 'James Lewis', 'initials' => 'JL', 'id' => 'ST-2843', 'description' => 'Course Materials', 'date' => 'Nov 17, 2026', 'method' => 'Debit Card', 'amount' => '$245.00', 'status' => 'Paid'],
-    ['reference' => 'REF-2026-0048', 'student' => 'Olivia Parker', 'initials' => 'OP', 'id' => 'ST-2842', 'description' => 'Late Fee Refund', 'date' => 'Nov 16, 2026', 'method' => 'Bank Transfer', 'amount' => '-$75.00', 'status' => 'Refunded'],
-    ['reference' => 'INV-2026-0917', 'student' => 'Ethan Williams', 'initials' => 'EW', 'id' => 'ST-2841', 'description' => 'Semester Tuition', 'date' => 'Nov 15, 2026', 'method' => 'Invoice', 'amount' => '$1,450.00', 'status' => 'Overdue'],
-];
+$transactions = [];
 ?>
 
 <!DOCTYPE html>
@@ -36,7 +29,9 @@ $transactions = [
     <title>Finance | Yorkshire Administration</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>(function(){var t='light';try{t=localStorage.getItem('yorkshire-admin-theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t})()</script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
@@ -56,6 +51,7 @@ $transactions = [
             <a href="students.php" class="admin-nav-link"><img src="../icons/user.svg" alt="" aria-hidden="true">Students</a>
             <a href="faculty.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">Faculty</a>
             <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">Courses</a>
+            <a href="class_schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
             <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="examinations.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Examinations</a>
             <a href="finance.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/payment-16-regular.svg" alt="" aria-hidden="true">Finance</a>
@@ -133,17 +129,17 @@ $transactions = [
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Finance summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL COLLECTED</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">$284,650</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/payment-16-regular.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 flex justify-between border-t border-[#e6ecef] pt-3 text-[9px]"><span class="text-[#87939a]">November 2026</span><strong class="text-[#397050]">+12.4%</strong></div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">OUTSTANDING</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">$25,350</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">38 overdue student accounts</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">COLLECTION RATE</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">92%</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/progress-check.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Target 95% by month end</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">REFUNDS ISSUED</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">$4,820</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/hand-money-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">14 approved refunds</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL COLLECTED</p><strong id="totalCollectedStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">$0</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/payment-16-regular.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 flex justify-between border-t border-[#e6ecef] pt-3 text-[9px]"><span id="financeReportingMonth" class="text-[#87939a]">November 2026</span><strong class="text-[#397050]">Collected</strong></div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">OUTSTANDING</p><strong id="outstandingFinanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">$0</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div id="outstandingFinanceText" class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">0 outstanding invoices</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">COLLECTION RATE</p><strong id="collectionRateStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0%</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/progress-check.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Target 95% by month end</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">REFUNDS ISSUED</p><strong id="refundsFinanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">$0</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/hand-money-outline.svg" alt="" aria-hidden="true"></span></div><div id="refundsFinanceText" class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">0 approved refunds</div></article>
             </section>
 
             <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
                 <section class="admin-panel overflow-hidden">
                     <header class="flex items-center justify-between px-4 py-3.5">
                         <div><h3 class="text-[15px] font-semibold">Recent Transactions</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Payments, invoices, and refunds</p></div>
-                        <button class="admin-outline-button px-4" type="button">Export Statement</button>
+                        <div class="flex gap-2"><button id="createFinanceInvoice" class="admin-outline-button px-4" type="button">Create Invoice</button><button id="exportFinanceStatement" class="admin-outline-button px-4" type="button">Export Statement</button></div>
                     </header>
 
                     <div class="admin-student-toolbar border-t border-[#e2e8ec]">
@@ -167,24 +163,12 @@ $transactions = [
                         <table class="admin-student-table admin-directory-table">
                             <thead><tr><th>Student</th><th>Reference</th><th>Description</th><th>Date</th><th>Method</th><th>Amount</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
                             <tbody id="transactionTableBody">
-                                <?php foreach ($transactions as $transaction): ?>
-                                    <tr data-search="<?= htmlspecialchars(strtolower($transaction['student'] . ' ' . $transaction['id'] . ' ' . $transaction['reference'] . ' ' . $transaction['description']), ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($transaction['status'], ENT_QUOTES, 'UTF-8') ?>">
-                                        <td><div class="flex items-center gap-2.5"><span class="admin-avatar"><?= htmlspecialchars($transaction['initials'], ENT_QUOTES, 'UTF-8') ?></span><span><strong><?= htmlspecialchars($transaction['student'], ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($transaction['id'], ENT_QUOTES, 'UTF-8') ?></small></span></div></td>
-                                        <td><strong class="admin-id"><?= htmlspecialchars($transaction['reference'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                                        <td><?= htmlspecialchars($transaction['description'], ENT_QUOTES, 'UTF-8') ?></td>
-                                        <td><?= htmlspecialchars($transaction['date'], ENT_QUOTES, 'UTF-8') ?></td>
-                                        <td><?= htmlspecialchars($transaction['method'], ENT_QUOTES, 'UTF-8') ?></td>
-                                        <td><strong class="<?= str_starts_with($transaction['amount'], '-') ? 'text-[#b25e62]' : 'text-[#397050]' ?>"><?= htmlspecialchars($transaction['amount'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                                        <td><span class="admin-status status-<?= strtolower($transaction['status']) ?>"><?= htmlspecialchars($transaction['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                        <td><button class="admin-row-action" type="button" aria-label="Actions for <?= htmlspecialchars($transaction['reference'], ENT_QUOTES, 'UTF-8') ?>">•••</button></td>
-                                    </tr>
-                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                     <div class="flex items-center justify-between border-t border-[#e2e8ec] px-4 py-3">
-                        <p id="transactionResultCount" class="text-[9px] text-[#89949b]">Showing 6 recent transactions</p>
-                        <nav class="admin-pagination" aria-label="Transaction table pages"><button type="button" disabled>&larr;</button><button type="button" class="is-active">1</button><button type="button">2</button><button type="button">3</button><button type="button">&rarr;</button></nav>
+                        <p id="transactionResultCount" class="text-[9px] text-[#89949b]"></p>
+                        <nav id="transactionPagination" class="admin-pagination" aria-label="Transaction table pages"></nav>
                     </div>
                 </section>
 
@@ -192,24 +176,24 @@ $transactions = [
                     <section class="admin-panel overflow-hidden">
                         <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">November Collection</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Monthly tuition target</p></header>
                         <div class="border-t border-[#e2e8ec] p-4">
-                            <div class="flex items-end justify-between"><div><small class="text-[8px] font-bold tracking-[.45px] text-[#89949b]">COLLECTED</small><strong class="mt-1 block text-[22px]">$284,650</strong></div><span class="rounded-full bg-[#edf7f1] px-2 py-1 text-[9px] font-bold text-[#397050]">92%</span></div>
-                            <div class="mt-4 h-2 overflow-hidden rounded-full bg-[#e7ecef]"><div class="h-full w-[92%] rounded-full bg-[#315d78]"></div></div>
-                            <div class="mt-3 flex justify-between text-[9px] text-[#89949b]"><span>Target: $310,000</span><strong class="text-[#65737d]">$25,350 remaining</strong></div>
+                            <div class="flex items-end justify-between"><div><small id="collectionMonthLabel" class="text-[8px] font-bold tracking-[.45px] text-[#89949b]">COLLECTED</small><strong id="monthlyCollectedAmount" class="mt-1 block text-[22px]">$0</strong></div><span id="monthlyCollectionPercent" class="rounded-full bg-[#edf7f1] px-2 py-1 text-[9px] font-bold text-[#397050]">0%</span></div>
+                            <div class="mt-4 h-2 overflow-hidden rounded-full bg-[#e7ecef]"><div id="monthlyCollectionProgress" class="h-full rounded-full bg-[#315d78]" style="width:0%"></div></div>
+                            <div class="mt-3 flex justify-between text-[9px] text-[#89949b]"><span id="monthlyCollectionTarget">Target: $310,000</span><strong id="monthlyCollectionRemaining" class="text-[#65737d]">$310,000 remaining</strong></div>
                         </div>
                     </section>
 
                     <section class="admin-panel overflow-hidden">
                         <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Payment Methods</h3><p class="mt-0.5 text-[10px] text-[#89949b]">November distribution</p></header>
                         <div class="border-t border-[#e2e8ec] p-4 space-y-3">
-                            <div class="admin-payment-method"><div class="flex justify-between"><span>Bank Transfer</span><strong>48%</strong></div><span><i class="w-[48%]"></i></span></div>
-                            <div class="admin-payment-method"><div class="flex justify-between"><span>Credit / Debit Card</span><strong>36%</strong></div><span><i class="w-[36%]"></i></span></div>
-                            <div class="admin-payment-method"><div class="flex justify-between"><span>Cash / Invoice</span><strong>16%</strong></div><span><i class="w-[16%]"></i></span></div>
+                            <div class="admin-payment-method" id="bankTransferMethod"><div class="flex justify-between"><span>Bank Transfer</span><strong>0%</strong></div><span><i style="width:0%"></i></span></div>
+                            <div class="admin-payment-method" id="cardPaymentMethod"><div class="flex justify-between"><span>Credit / Debit Card</span><strong>0%</strong></div><span><i style="width:0%"></i></span></div>
+                            <div class="admin-payment-method" id="cashPaymentMethod"><div class="flex justify-between"><span>Cash</span><strong>0%</strong></div><span><i style="width:0%"></i></span></div>
                         </div>
                     </section>
 
                     <section class="admin-attention-panel admin-attendance-alert">
                         <span class="admin-attention-icon"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span>
-                        <div><strong>Reconciliation Due</strong><p>November bank reconciliation is due on Nov 30.</p></div>
+                        <div><strong>Reconciliation Due</strong><p id="reconciliationDueText">November bank reconciliation is due on Nov 30.</p></div>
                     </section>
                 </aside>
             </div>
@@ -221,5 +205,86 @@ $transactions = [
             <span>System Version: v1.0</span>
         </footer>
     </div>
+
+    <dialog class="schedule-modal" id="financePaymentModal" aria-labelledby="financePaymentModalTitle">
+        <div class="schedule-modal-content">
+            <button class="schedule-modal-close" type="button" id="financePaymentModalClose" aria-label="Close">&times;</button>
+            <header><span class="schedule-modal-icon"><img src="../icons/payment-16-regular.svg" alt="" width="22" height="22"></span><div><h2 id="financePaymentModalTitle">Record Payment</h2><p id="financePaymentModalSubtitle">Record or update a student transaction.</p></div></header>
+            <form id="financePaymentForm" novalidate>
+                <input type="hidden" name="transaction_id">
+                <div class="schedule-form-grid">
+                    <label><span>Student Name / ID *</span><select name="student" required><option value="">Select student</option><option value="Amaya Mitchell|ST-2846|AM">Amaya Mitchell • ST-2846</option><option value="Daniel Roberts|ST-2845|DR">Daniel Roberts • ST-2845</option><option value="Sophie Nguyen|ST-2844|SN">Sophie Nguyen • ST-2844</option><option value="James Lewis|ST-2843|JL">James Lewis • ST-2843</option><option value="Olivia Parker|ST-2842|OP">Olivia Parker • ST-2842</option><option value="Ethan Williams|ST-2841|EW">Ethan Williams • ST-2841</option></select></label>
+                    <label><span>Payment Reference *</span><input name="reference" type="text" maxlength="30" required></label>
+                    <label><span>Payment Type *</span><select name="type" required><option value="">Select type</option><option>Tuition Fee</option><option>Examination Fee</option><option>Course Materials</option><option>Registration Fee</option><option>Other</option></select></label>
+                    <label><span>Description *</span><input name="description" type="text" maxlength="120" required></label>
+                    <label><span>Amount *</span><input name="amount" type="number" min="0.01" step="0.01" required></label>
+                    <label><span>Payment Date *</span><input name="date" type="date" required></label>
+                    <label><span>Payment Method *</span><select name="method" required><option value="">Select method</option><option>Bank Transfer</option><option>Credit Card</option><option>Debit Card</option><option>Cash</option></select></label>
+                    <label><span>Status *</span><select name="status" required><option>Paid</option><option>Pending</option><option>Overdue</option></select></label>
+                    <label class="schedule-grid-full"><span>Notes</span><textarea name="notes" maxlength="500" rows="3"></textarea></label>
+                </div>
+                <p id="financePaymentFeedback" class="schedule-feedback" role="status" aria-live="polite"></p>
+                <div class="schedule-actions"><button id="cancelFinancePayment" class="schedule-cancel" type="button">Cancel</button><button id="saveFinancePayment" class="schedule-save" type="submit">Save Payment</button></div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="schedule-modal" id="financeDetailsModal" aria-labelledby="financeDetailsTitle">
+        <div class="schedule-modal-content">
+            <button class="schedule-modal-close" type="button" id="financeDetailsClose" aria-label="Close">&times;</button>
+            <header><span class="schedule-modal-icon"><img src="../icons/payment-16-regular.svg" alt="" width="22" height="22"></span><div><h2 id="financeDetailsTitle">Transaction Details</h2><p>Read-only financial transaction information.</p></div></header>
+            <div id="financeDetails" class="schedule-details-grid"></div>
+            <div class="schedule-actions"><button id="closeFinanceDetails" class="schedule-cancel" type="button">Close</button></div>
+        </div>
+    </dialog>
+
+    <dialog class="schedule-modal" id="financeRefundModal" aria-labelledby="financeRefundTitle">
+        <div class="schedule-modal-content">
+            <button class="schedule-modal-close" type="button" id="financeRefundClose" aria-label="Close">&times;</button>
+            <header><span class="schedule-modal-icon"><img src="../icons/hand-money-outline.svg" alt="" width="22" height="22"></span><div><h2 id="financeRefundTitle">Record Refund</h2><p>Demo refund record only.</p></div></header>
+            <form id="financeRefundForm" novalidate>
+                <input type="hidden" name="original_id">
+                <div class="schedule-form-grid">
+                    <label><span>Student *</span><input name="student" type="text" readonly required></label>
+                    <label><span>Original Payment *</span><input name="original" type="text" readonly required></label>
+                    <label><span>Refund Amount *</span><input name="amount" type="number" min="0.01" step="0.01" required></label>
+                    <label><span>Refund Date *</span><input name="date" type="date" required></label>
+                    <label class="schedule-grid-full"><span>Reason *</span><textarea name="reason" maxlength="300" rows="3" required></textarea></label>
+                    <label><span>Status *</span><select name="status" required><option>Refunded</option><option>Pending</option></select></label>
+                </div>
+                <p id="financeRefundFeedback" class="schedule-feedback" role="status" aria-live="polite"></p>
+                <div class="schedule-actions"><button id="cancelFinanceRefund" class="schedule-cancel" type="button">Cancel</button><button id="saveFinanceRefund" class="schedule-save" type="submit">Record Refund</button></div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="schedule-modal" id="financeInvoiceModal" aria-labelledby="financeInvoiceTitle">
+        <div class="schedule-modal-content">
+            <button class="schedule-modal-close" type="button" id="financeInvoiceClose" aria-label="Close">&times;</button>
+            <header><span class="schedule-modal-icon"><img src="../icons/assignment-outline.svg" alt="" width="22" height="22"></span><div><h2 id="financeInvoiceTitle">Create Invoice</h2><p>Create or edit a sample student invoice.</p></div></header>
+            <form id="financeInvoiceForm" novalidate>
+                <input type="hidden" name="invoice_id">
+                <div class="schedule-form-grid">
+                    <label><span>Student *</span><select name="student" required><option value="">Select student</option><option value="Amaya Mitchell|ST-2846|AM">Amaya Mitchell • ST-2846</option><option value="Daniel Roberts|ST-2845|DR">Daniel Roberts • ST-2845</option><option value="Sophie Nguyen|ST-2844|SN">Sophie Nguyen • ST-2844</option><option value="James Lewis|ST-2843|JL">James Lewis • ST-2843</option><option value="Olivia Parker|ST-2842|OP">Olivia Parker • ST-2842</option><option value="Ethan Williams|ST-2841|EW">Ethan Williams • ST-2841</option></select></label>
+                    <label><span>Invoice Number *</span><input name="reference" type="text" maxlength="30" required></label>
+                    <label><span>Description *</span><input name="description" type="text" maxlength="120" required></label>
+                    <label><span>Due Date *</span><input name="date" type="date" required></label>
+                    <label><span>Amount *</span><input name="amount" type="number" min="0.01" step="0.01" required></label>
+                    <label><span>Status *</span><select name="status" required><option>Pending</option><option>Overdue</option><option>Paid</option></select></label>
+                </div>
+                <p id="financeInvoiceFeedback" class="schedule-feedback" role="status" aria-live="polite"></p>
+                <div class="schedule-actions"><button id="cancelFinanceInvoice" class="schedule-cancel" type="button">Cancel</button><button id="printFinanceInvoice" class="schedule-secondary" type="button">Print Invoice</button><button id="saveFinanceInvoice" class="schedule-save" type="submit">Save Invoice</button></div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="schedule-modal" id="financeDeleteModal" aria-labelledby="financeDeleteTitle">
+        <div class="schedule-modal-content">
+            <button class="schedule-modal-close" type="button" id="financeDeleteClose" aria-label="Close">&times;</button>
+            <header><span class="schedule-modal-icon schedule-danger-icon">&times;</span><div><h2 id="financeDeleteTitle">Delete Transaction</h2><p id="financeDeleteMessage">Remove this transaction?</p></div></header>
+            <div class="schedule-actions"><button id="cancelDeleteFinance" class="schedule-cancel" type="button">Cancel</button><button id="confirmDeleteFinance" class="schedule-delete" type="button">Delete Transaction</button></div>
+        </div>
+    </dialog>
+    <div id="financeToast" class="schedule-toast hidden" role="status" aria-live="polite"></div>
 </body>
 </html>

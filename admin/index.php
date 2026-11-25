@@ -48,7 +48,9 @@ $events = [
     <title>Admin Dashboard | Yorkshire Institute</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>(function(){var t='light';try{t=localStorage.getItem('yorkshire-admin-theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t})()</script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
@@ -79,6 +81,10 @@ $events = [
             <a href="courses.php" class="admin-nav-link">
                 <img src="../icons/book-outline.svg" alt="" aria-hidden="true">
                 Courses
+            </a>
+            <a href="class_schedule.php" class="admin-nav-link">
+                <img src="../icons/schedule.svg" alt="" aria-hidden="true">
+                Class Schedule
             </a>
             <a href="attendance.php" class="admin-nav-link">
                 <img src="../icons/check-correct.svg" alt="" aria-hidden="true">
@@ -116,9 +122,10 @@ $events = [
             <h1 class="text-[14px] font-semibold text-[#273139]">Administration Dashboard</h1>
 
             <div class="ml-auto flex items-center gap-2 sm:gap-3">
-                <label class="relative hidden lg:block">
+                <label class="relative hidden lg:block" id="dashboardGlobalSearchWrap">
                     <img src="../icons/search-rounded.svg" class="absolute left-3 top-1/2 size-4 -translate-y-1/2" alt="" aria-hidden="true">
-                    <input type="search" placeholder="Search students, faculty, courses..." class="h-9 w-72 rounded-lg border border-[#d6dee4] bg-white/75 pr-3 pl-9 text-[11px] outline-none transition placeholder:text-[#8b959d] focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10">
+                    <input id="dashboardGlobalSearch" type="search" placeholder="Search students, faculty, courses..." autocomplete="off" class="h-9 w-72 rounded-lg border border-[#d6dee4] bg-white/75 pr-3 pl-9 text-[11px] outline-none transition placeholder:text-[#8b959d] focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10">
+                    <div id="dashboardSearchResults" class="hidden"></div>
                 </label>
 
                 <div class="relative">
@@ -171,14 +178,25 @@ $events = [
         <main class="admin-dashboard-content px-4 py-5 sm:px-6 lg:px-7">
             <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">THURSDAY, NOVEMBER 19, 2026</p>
-                    <h2 class="mt-1 text-[25px] font-semibold leading-tight tracking-[-.7px] text-[#25313a]">Good morning, <?= htmlspecialchars(explode(' ', $adminName)[0], ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p id="dashboardDateGreeting" class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]"></p>
+                    <h2 id="dashboardGreeting" class="mt-1 text-[25px] font-semibold leading-tight tracking-[-.7px] text-[#25313a]"></h2>
                     <p class="mt-1 text-[11px] text-[#75818a]">Here is today's institutional overview.</p>
                 </div>
-                <button class="quick-action-button" type="button" id="adminQuickAction">
-                    <span class="text-[16px] leading-none" aria-hidden="true">+</span>
-                    Add New
-                </button>
+                <div class="relative">
+                    <button class="quick-action-button" type="button" id="adminQuickAction" aria-expanded="false" aria-controls="dashboardQuickActions">
+                        <span class="text-[16px] leading-none" aria-hidden="true">+</span>
+                        Add New
+                    </button>
+                    <div id="dashboardQuickActions" class="admin-popover dashboard-quick-actions hidden" role="menu">
+                        <button type="button" data-action="student" role="menuitem">Add Student</button>
+                        <button type="button" data-action="faculty" role="menuitem">Add Faculty</button>
+                        <button type="button" data-action="course" role="menuitem">Add Course</button>
+                        <button type="button" data-action="schedule" role="menuitem">Schedule Class</button>
+                        <button type="button" data-action="exam" role="menuitem">Schedule Exam</button>
+                        <button type="button" data-action="payment" role="menuitem">Record Payment</button>
+                        <button type="button" data-action="announcement" role="menuitem">New Announcement</button>
+                    </div>
+                </div>
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Institution summary">
@@ -217,10 +235,10 @@ $events = [
                                 <h3 class="text-[15px] font-semibold">Institution Growth</h3>
                                 <p class="mt-0.5 text-[10px] text-[#89949b]">Student enrollment over the last 12 months</p>
                             </div>
-                            <select class="admin-select" aria-label="Institution growth period">
-                                <option>Last 12 months</option>
-                                <option>Last 6 months</option>
-                                <option>This year</option>
+                            <select id="growthRange" class="admin-select" aria-label="Institution growth period">
+                                <option value="12">Last 12 months</option>
+                                <option value="6">Last 6 months</option>
+                                <option value="3">Last 3 months</option>
                             </select>
                         </header>
                         <div class="border-t border-[#e2e8ec] px-4 pb-4 pt-3">
@@ -236,18 +254,18 @@ $events = [
                             </div>
                             <div class="admin-chart" role="img" aria-label="Enrollment trend chart">
                                 <div class="admin-chart-grid"></div>
-                                <svg viewBox="0 0 720 210" preserveAspectRatio="none" aria-hidden="true">
+                                <svg id="growthChartSvg" viewBox="0 0 720 210" preserveAspectRatio="none" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="adminChartFill" x1="0" x2="0" y1="0" y2="1">
                                             <stop offset="0%" stop-color="#315d78" stop-opacity=".20"/>
                                             <stop offset="100%" stop-color="#315d78" stop-opacity=".02"/>
                                         </linearGradient>
                                     </defs>
-                                    <path d="M0 176 C55 168 85 150 120 154 C165 158 180 118 240 128 C300 138 315 108 360 112 C405 116 430 84 480 92 C530 100 555 72 600 78 C650 84 675 48 720 54 L720 210 L0 210 Z" fill="url(#adminChartFill)"/>
-                                    <path d="M0 176 C55 168 85 150 120 154 C165 158 180 118 240 128 C300 138 315 108 360 112 C405 116 430 84 480 92 C530 100 555 72 600 78 C650 84 675 48 720 54" fill="none" stroke="#315d78" stroke-width="3" stroke-linecap="round"/>
-                                    <path d="M0 190 C70 184 100 170 150 174 C210 178 250 146 310 154 C370 162 410 138 470 142 C530 146 580 126 630 132 C675 136 700 118 720 120" fill="none" stroke="#d8ae4a" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round"/>
+                                    <path id="growthStudentFill" d="M0 176 C55 168 85 150 120 154 C165 158 180 118 240 128 C300 138 315 108 360 112 C405 116 430 84 480 92 C530 100 555 72 600 78 C650 84 675 48 720 54 L720 210 L0 210 Z" fill="url(#adminChartFill)"/>
+                                    <path id="growthStudentLine" d="M0 176 C55 168 85 150 120 154 C165 158 180 118 240 128 C300 138 315 108 360 112 C405 116 430 84 480 92 C530 100 555 72 600 78 C650 84 675 48 720 54" fill="none" stroke="#315d78" stroke-width="3" stroke-linecap="round"/>
+                                    <path id="growthRetentionLine" d="M0 190 C70 184 100 170 150 174 C210 178 250 146 310 154 C370 162 410 138 470 142 C530 146 580 126 630 132 C675 136 700 118 720 120" fill="none" stroke="#d8ae4a" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round"/>
                                 </svg>
-                                <div class="admin-chart-labels">
+                                <div id="growthChartLabels" class="admin-chart-labels">
                                     <span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span>
                                 </div>
                             </div>
@@ -260,7 +278,7 @@ $events = [
                                 <h3 class="text-[15px] font-semibold">Recent Student Admissions</h3>
                                 <p class="mt-0.5 text-[10px] text-[#89949b]">Latest applications and registration activity</p>
                             </div>
-                            <a href="#" class="text-[9px] font-semibold text-[#35536a] hover:underline">View All Students</a>
+                            <a href="students.php" class="text-[9px] font-semibold text-[#35536a] hover:underline">View All Students</a>
                         </header>
                         <div class="overflow-x-auto border-t border-[#e2e8ec]">
                             <table class="admin-student-table">
@@ -285,7 +303,15 @@ $events = [
                                             <td><?= htmlspecialchars($student['program'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><?= htmlspecialchars($student['date'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><span class="admin-status status-<?= strtolower($student['status']) ?>"><?= htmlspecialchars($student['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                            <td><button class="admin-row-action" type="button" aria-label="Actions for <?= htmlspecialchars($student['name'], ENT_QUOTES, 'UTF-8') ?>">•••</button></td>
+                                            <td>
+                                                <div class="dashboard-admission-action">
+                                                    <button class="admin-row-action dashboard-admission-menu-button" type="button" data-student-id="<?= htmlspecialchars($student['id'], ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-label="Actions for <?= htmlspecialchars($student['name'], ENT_QUOTES, 'UTF-8') ?>">•••</button>
+                                                    <div class="dashboard-admission-menu hidden" role="menu">
+                                                        <button type="button" data-action="view" role="menuitem">View Student</button>
+                                                        <button type="button" data-action="edit" role="menuitem">Edit Student</button>
+                                                    </div>
+                                                </div>
+                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
@@ -294,18 +320,18 @@ $events = [
                     </section>
 
                     <section class="grid gap-4 md:grid-cols-3">
-                        <article class="admin-quick-card">
+                        <button class="admin-quick-card text-left" type="button" data-dashboard-card="student">
                             <span class="admin-quick-icon"><img src="../icons/user.svg" alt="" aria-hidden="true"></span>
                             <div><strong>Add Student</strong><p>Register a new student</p></div>
-                        </article>
-                        <article class="admin-quick-card">
+                        </button>
+                        <button class="admin-quick-card text-left" type="button" data-dashboard-card="faculty">
                             <span class="admin-quick-icon"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true"></span>
                             <div><strong>Add Faculty</strong><p>Create a faculty account</p></div>
-                        </article>
-                        <article class="admin-quick-card">
+                        </button>
+                        <button class="admin-quick-card text-left" type="button" data-dashboard-card="announcement">
                             <span class="admin-quick-icon"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true"></span>
                             <div><strong>New Announcement</strong><p>Publish an institute update</p></div>
-                        </article>
+                        </button>
                     </section>
                 </div>
 
@@ -316,39 +342,39 @@ $events = [
                                 <h3 class="text-[15px] font-semibold">Upcoming Schedule</h3>
                                 <p class="mt-0.5 text-[10px] text-[#89949b]">Important institutional events</p>
                             </div>
-                            <a href="#" class="text-[9px] font-semibold text-[#35536a] hover:underline">View Calendar</a>
+                            <a href="class_schedule.php" class="text-[9px] font-semibold text-[#35536a] hover:underline">View Calendar</a>
                         </header>
                         <div class="divide-y divide-[#e2e8ec] border-t border-[#e2e8ec]">
                             <?php foreach ($events as $event): ?>
-                                <article class="flex items-center gap-3 px-4 py-3.5">
+                                <a href="class_schedule.php" class="dashboard-schedule-item flex items-center gap-3 px-4 py-3.5">
                                     <div class="admin-event-date"><small><?= htmlspecialchars($event['month'], ENT_QUOTES, 'UTF-8') ?></small><strong><?= htmlspecialchars($event['day'], ENT_QUOTES, 'UTF-8') ?></strong></div>
                                     <div class="min-w-0">
                                         <h4 class="truncate text-[11px] font-semibold"><?= htmlspecialchars($event['title'], ENT_QUOTES, 'UTF-8') ?></h4>
                                         <p class="mt-1 text-[9px] leading-[1.4] text-[#89949b]"><?= htmlspecialchars($event['meta'], ENT_QUOTES, 'UTF-8') ?></p>
                                     </div>
-                                </article>
+                                </a>
                             <?php endforeach; ?>
                         </div>
                     </section>
 
-                    <section class="admin-panel overflow-hidden">
+                    <section class="admin-panel overflow-hidden" id="dashboardFeeCollection">
                         <header class="px-4 py-3.5">
                             <h3 class="text-[15px] font-semibold">Fee Collection</h3>
-                            <p class="mt-0.5 text-[10px] text-[#89949b]">November 2026</p>
+                            <p id="dashboardFeeMonth" class="mt-0.5 text-[10px] text-[#89949b]">November 2026</p>
                         </header>
                         <div class="border-t border-[#e2e8ec] p-4">
                             <div class="flex items-end justify-between">
-                                <div><small class="block text-[8px] font-bold tracking-[.45px] text-[#89949b]">COLLECTED</small><strong class="mt-1 block text-[22px]">$284,650</strong></div>
-                                <span class="rounded-full bg-[#edf7f1] px-2 py-1 text-[9px] font-bold text-[#397050]">92%</span>
+                                <div><small class="block text-[8px] font-bold tracking-[.45px] text-[#89949b]">COLLECTED</small><strong id="dashboardFeeCollected" class="mt-1 block text-[22px]">$284,650</strong></div>
+                                <span id="dashboardFeePercent" class="rounded-full bg-[#edf7f1] px-2 py-1 text-[9px] font-bold text-[#397050]">92%</span>
                             </div>
                             <div class="mt-4 h-2 overflow-hidden rounded-full bg-[#e7ecef]">
-                                <div class="h-full w-[92%] rounded-full bg-[#315d78]"></div>
+                                <div id="dashboardFeeProgress" class="h-full rounded-full bg-[#315d78]" style="width:92%"></div>
                             </div>
                             <div class="mt-3 flex justify-between text-[9px] text-[#89949b]">
-                                <span>Target: $310,000</span>
-                                <strong class="text-[#65737d]">$25,350 remaining</strong>
+                                <span id="dashboardFeeTarget">Target: $310,000</span>
+                                <strong id="dashboardFeeRemaining" class="text-[#65737d]">$25,350 remaining</strong>
                             </div>
-                            <button class="admin-outline-button mt-4 w-full" type="button">View Financial Reports</button>
+                            <a class="admin-outline-button mt-4 w-full" href="finance.php" role="button">View Financial Reports</a>
                         </div>
                     </section>
 

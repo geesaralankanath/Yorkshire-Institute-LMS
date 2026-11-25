@@ -18,15 +18,12 @@ if ($adminEmail !== '') {
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
 
-$students = [
-    ['initials' => 'AM', 'name' => 'Amaya Mitchell', 'id' => 'ST-2846', 'email' => 'amaya.mitchell@yorkshire.edu', 'program' => 'Business Management', 'year' => 'Year 3', 'date' => 'Nov 19, 2026', 'status' => 'Active'],
-    ['initials' => 'DR', 'name' => 'Daniel Roberts', 'id' => 'ST-2845', 'email' => 'daniel.roberts@yorkshire.edu', 'program' => 'Computer Science', 'year' => 'Year 2', 'date' => 'Nov 18, 2026', 'status' => 'Pending'],
-    ['initials' => 'SN', 'name' => 'Sophie Nguyen', 'id' => 'ST-2844', 'email' => 'sophie.nguyen@yorkshire.edu', 'program' => 'Economics', 'year' => 'Year 4', 'date' => 'Nov 18, 2026', 'status' => 'Active'],
-    ['initials' => 'JL', 'name' => 'James Lewis', 'id' => 'ST-2843', 'email' => 'james.lewis@yorkshire.edu', 'program' => 'Leadership Studies', 'year' => 'Year 1', 'date' => 'Nov 17, 2026', 'status' => 'Review'],
-    ['initials' => 'OP', 'name' => 'Olivia Parker', 'id' => 'ST-2842', 'email' => 'olivia.parker@yorkshire.edu', 'program' => 'Business Management', 'year' => 'Year 2', 'date' => 'Nov 16, 2026', 'status' => 'Active'],
-    ['initials' => 'EW', 'name' => 'Ethan Williams', 'id' => 'ST-2841', 'email' => 'ethan.williams@yorkshire.edu', 'program' => 'Computer Science', 'year' => 'Year 3', 'date' => 'Nov 15, 2026', 'status' => 'Inactive'],
-    ['initials' => 'IC', 'name' => 'Isabella Chen', 'id' => 'ST-2840', 'email' => 'isabella.chen@yorkshire.edu', 'program' => 'Economics', 'year' => 'Year 1', 'date' => 'Nov 14, 2026', 'status' => 'Active'],
-    ['initials' => 'NB', 'name' => 'Noah Bennett', 'id' => 'ST-2839', 'email' => 'noah.bennett@yorkshire.edu', 'program' => 'Leadership Studies', 'year' => 'Year 2', 'date' => 'Nov 13, 2026', 'status' => 'Pending'],
+$students = [];
+$programmes = [
+    ['programme' => 'Business Management'],
+    ['programme' => 'Computer Science'],
+    ['programme' => 'Economics'],
+    ['programme' => 'Leadership Studies'],
 ];
 
 $studentDirectoryError = '';
@@ -115,7 +112,9 @@ try {
     <title>Students | Yorkshire Administration</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>(function(){var t='light';try{t=localStorage.getItem('yorkshire-admin-theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t})()</script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
@@ -135,6 +134,7 @@ try {
             <a href="students.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/user.svg" alt="" aria-hidden="true">Students</a>
             <a href="faculty.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">Faculty</a>
             <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">Courses</a>
+            <a href="class_schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
             <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="examinations.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Examinations</a>
             <a href="finance.php" class="admin-nav-link"><img src="../icons/payment-16-regular.svg" alt="" aria-hidden="true">Finance</a>
@@ -222,10 +222,10 @@ try {
             <?php endif; ?>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Student summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL STUDENTS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">2,846</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">All registered students</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">2,612</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">91.8% of all students</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PENDING REVIEW</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">148</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/list-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Applications and changes</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEW THIS MONTH</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">86</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">November admissions</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL STUDENTS</p><strong id="totalStudentsStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">12</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">All registered students</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE</p><strong id="activeStudentsStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">8</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Active student accounts</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PENDING REVIEW</p><strong id="pendingStudentsStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">2</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/list-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Applications and changes</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEW THIS MONTH</p><strong id="newStudentsStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">4</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">November admissions</div></article>
             </section>
 
             <section class="admin-panel mt-5 overflow-hidden">
@@ -241,18 +241,13 @@ try {
                             <option>Computer Science</option>
                             <option>Economics</option>
                             <option>Leadership Studies</option>
-                            <?php foreach ($programmes as $programme): ?>
-                                <?php if (!in_array($programme['programme'], ['Business Management', 'Computer Science', 'Economics', 'Leadership Studies'], true)): ?>
-                                    <option><?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?></option>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
                         </select>
                         <select id="statusFilter" aria-label="Filter by status">
                             <option value="">All statuses</option>
-                            <option>Active</option>
-                            <option>Pending</option>
-                            <option>Review</option>
-                            <option>Inactive</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                            <option value="review">Review</option>
                         </select>
                         <button class="admin-filter-button" type="button" id="clearStudentFilters">Clear</button>
                     </div>
@@ -267,20 +262,14 @@ try {
                         </thead>
                         <tbody id="studentTableBody">
                             <?php foreach ($students as $student): ?>
-                                <tr data-student-id="<?= (int) ($student['student_profile_id'] ?? 0) ?>" data-search="<?= htmlspecialchars(strtolower($student['name'] . ' ' . $student['id'] . ' ' . $student['email'] . ' ' . $student['program']), ENT_QUOTES, 'UTF-8') ?>" data-program="<?= htmlspecialchars($student['program'], ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($student['status'], ENT_QUOTES, 'UTF-8') ?>">
+                                <tr data-search="<?= htmlspecialchars(strtolower($student['name'] . ' ' . $student['id'] . ' ' . $student['email'] . ' ' . $student['program']), ENT_QUOTES, 'UTF-8') ?>" data-program="<?= htmlspecialchars($student['program'], ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($student['status'], ENT_QUOTES, 'UTF-8') ?>">
                                     <td><div class="flex items-center gap-2.5"><span class="admin-avatar"><?= htmlspecialchars($student['initials'], ENT_QUOTES, 'UTF-8') ?></span><span><strong><?= htmlspecialchars($student['name'], ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($student['email'], ENT_QUOTES, 'UTF-8') ?></small></span></div></td>
                                     <td><strong class="admin-id"><?= htmlspecialchars($student['id'], ENT_QUOTES, 'UTF-8') ?></strong></td>
                                     <td><?= htmlspecialchars($student['program'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($student['year'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($student['date'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><span class="admin-status status-<?= strtolower($student['status']) ?>"><?= htmlspecialchars($student['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                    <td>
-                                        <?php if (!empty($student['student_profile_id'])): ?>
-                                            <button class="admin-row-action view-student-details" type="button" data-student-id="<?= (int) $student['student_profile_id'] ?>" aria-label="View details for <?= htmlspecialchars($student['name'], ENT_QUOTES, 'UTF-8') ?>">•••</button>
-                                        <?php else: ?>
-                                            <button class="admin-row-action opacity-40" type="button" disabled title="Sample record" aria-label="Actions unavailable for sample record">•••</button>
-                                        <?php endif; ?>
-                                    </td>
+                                    <td><button class="admin-row-action" type="button" aria-label="Actions for <?= htmlspecialchars($student['name'], ENT_QUOTES, 'UTF-8') ?>">•••</button></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -288,7 +277,7 @@ try {
                 </div>
 
                 <div class="flex flex-col gap-3 border-t border-[#e2e8ec] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p id="studentResultCount" class="text-[9px] text-[#89949b]">Showing <?= count($students) ?> listed student records</p>
+                    <p id="studentResultCount" class="text-[9px] text-[#89949b]">Showing 1–8 of 2,846 students</p>
                     <nav class="admin-pagination" aria-label="Student table pages">
                         <button type="button" aria-label="Previous page" disabled>&larr;</button>
                         <button type="button" class="is-active" aria-current="page">1</button>
@@ -308,178 +297,5 @@ try {
             <span>System Version: v1.0</span>
         </footer>
     </div>
-
-    <dialog id="addStudentDialog" data-open="<?= $openAddStudentDialog ? 'true' : 'false' ?>" class="m-auto max-h-[92vh] w-[min(94vw,680px)] overflow-y-auto rounded-2xl border border-[#dce4e9] bg-white p-0 text-[#26323a] shadow-2xl backdrop:bg-[#071f32]/55 backdrop:backdrop-blur-sm" aria-labelledby="addStudentDialogTitle">
-        <form method="post" action="process/add-student-process.php" class="p-5 sm:p-7">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-            <div class="flex items-start justify-between gap-4 border-b border-[#e5eaee] pb-4">
-                <div>
-                    <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">STUDENT DIRECTORY</p>
-                    <h2 id="addStudentDialogTitle" class="mt-1 text-[20px] font-semibold text-[#25313a]">Add a new student</h2>
-                    <p class="mt-1 text-[10px] text-[#75818a]">Create the student profile and portal login credentials.</p>
-                </div>
-                <button id="closeAddStudentDialog" class="grid size-9 shrink-0 place-items-center rounded-lg text-[22px] text-[#63717c] hover:bg-[#eef2f4]" type="button" aria-label="Close add student form">&times;</button>
-            </div>
-
-            <?php if ($studentFeedbackIsError && $studentFeedback !== ''): ?>
-                <p class="mt-4 rounded-lg border border-[#f0c9cc] bg-[#fff4f4] px-3 py-2.5 text-[10px] text-[#9a3e45]" role="alert">
-                    <?= htmlspecialchars($studentFeedback, ENT_QUOTES, 'UTF-8') ?>
-                </p>
-            <?php endif; ?>
-            <?php if ($studentDirectoryError !== ''): ?>
-                <p class="mt-4 rounded-lg border border-[#f0c9cc] bg-[#fff4f4] px-3 py-2.5 text-[10px] text-[#9a3e45]" role="alert">
-                    <?= htmlspecialchars($studentDirectoryError, ENT_QUOTES, 'UTF-8') ?>
-                </p>
-            <?php endif; ?>
-
-            <?php $formUnavailable = $studentDirectoryError !== '' || !$programmes || !$intakes || !$academicStatuses || !$accountStatuses; ?>
-            <?php if ($formUnavailable): ?>
-                <p class="mt-4 text-[10px] text-[#89949b]">The student form is unavailable until programme, intake, academic status, and account status options are loaded.</p>
-            <?php else: ?>
-                <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">First name</span>
-                        <input name="first_name" type="text" maxlength="50" autocomplete="given-name" required value="<?= htmlspecialchars((string) ($studentFormValues['first_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10">
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">Last name</span>
-                        <input name="last_name" type="text" maxlength="50" autocomplete="family-name" required value="<?= htmlspecialchars((string) ($studentFormValues['last_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10">
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">University email</span>
-                        <input name="email" type="email" maxlength="150" autocomplete="email" required value="<?= htmlspecialchars((string) ($studentFormValues['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10">
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">Phone number</span>
-                        <input name="phone" type="tel" maxlength="20" autocomplete="tel" required value="<?= htmlspecialchars((string) ($studentFormValues['phone'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10">
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">Date of birth</span>
-                        <input name="dob" type="date" autocomplete="bday" required value="<?= htmlspecialchars((string) ($studentFormValues['dob'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10">
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">Emergency contact</span>
-                        <input name="emergency_contact" type="tel" maxlength="20" required value="<?= htmlspecialchars((string) ($studentFormValues['emergency_contact'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10">
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">Programme</span>
-                        <select name="programme_id" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2]">
-                            <option value="">Select programme</option>
-                            <?php foreach ($programmes as $programme): ?>
-                                <option value="<?= (int) $programme['id'] ?>" <?= (string) ($studentFormValues['programme_id'] ?? '') === (string) $programme['id'] ? 'selected' : '' ?>><?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">Intake</span>
-                        <select name="intake_id" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2]">
-                            <option value="">Select intake</option>
-                            <?php foreach ($intakes as $intake): ?>
-                                <option value="<?= (int) $intake['id'] ?>" <?= (string) ($studentFormValues['intake_id'] ?? '') === (string) $intake['id'] ? 'selected' : '' ?>><?= htmlspecialchars($intake['intake'], ENT_QUOTES, 'UTF-8') ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">Academic status</span>
-                        <select name="academic_status_id" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2]">
-                            <option value="">Select academic status</option>
-                            <?php foreach ($academicStatuses as $academicStatus): ?>
-                                <option value="<?= (int) $academicStatus['id'] ?>" <?= (string) ($studentFormValues['academic_status_id'] ?? '') === (string) $academicStatus['id'] ? 'selected' : '' ?>><?= htmlspecialchars($academicStatus['academic_status'], ENT_QUOTES, 'UTF-8') ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">Expected completion year</span>
-                        <input name="expected_completion_year" type="number" min="<?= (int) date('Y') ?>" max="<?= (int) date('Y') + 10 ?>" required value="<?= htmlspecialchars((string) ($studentFormValues['expected_completion_year'] ?? date('Y') + 3), ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10">
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">Portal account</span>
-                        <select name="account_status" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2]">
-                            <?php foreach ($accountStatuses as $accountStatus): ?>
-                                <option value="<?= htmlspecialchars($accountStatus['status'], ENT_QUOTES, 'UTF-8') ?>" <?= strtolower($accountStatus['status']) === 'active' ? 'selected' : '' ?>><?= htmlspecialchars(ucfirst($accountStatus['status']), ENT_QUOTES, 'UTF-8') ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                    <label class="block sm:col-span-2">
-                        <span class="mb-1.5 block text-[10px] font-semibold text-[#52616a]">Temporary password</span>
-                        <input name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[11px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10">
-                        <small class="mt-1.5 block text-[9px] text-[#89949b]">Use at least 10 characters and share it with the student securely.</small>
-                    </label>
-                </div>
-                <div class="mt-6 flex flex-col-reverse gap-2 border-t border-[#e5eaee] pt-4 sm:flex-row sm:justify-end">
-                    <button id="cancelAddStudentDialog" class="h-10 rounded-lg border border-[#d6dee4] px-4 text-[10px] font-semibold text-[#5b6972] hover:bg-[#f4f6f7]" type="button">Cancel</button>
-                    <button class="quick-action-button h-10" type="submit">Create student account</button>
-                </div>
-            <?php endif; ?>
-        </form>
-    </dialog>
-
-    <dialog id="studentDetailsDialog" class="m-auto max-h-[92vh] w-[min(94vw,720px)] overflow-y-auto rounded-2xl border border-[#dce4e9] bg-white p-0 text-[#26323a] shadow-2xl backdrop:bg-[#071f32]/55 backdrop:backdrop-blur-sm" aria-labelledby="studentDetailsTitle">
-        <div class="p-5 sm:p-7">
-            <div class="flex items-start justify-between gap-4 border-b border-[#e5eaee] pb-4">
-                <div>
-                    <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">STUDENT RECORD</p>
-                    <h2 id="studentDetailsTitle" class="mt-1 text-[20px] font-semibold text-[#25313a]">Student details</h2>
-                    <p id="studentDetailsSubtitle" class="mt-1 text-[10px] text-[#75818a]">Loading student information...</p>
-                </div>
-                <button id="closeStudentDetailsDialog" class="grid size-9 shrink-0 place-items-center rounded-lg text-[22px] text-[#63717c] hover:bg-[#eef2f4]" type="button" aria-label="Close student details">&times;</button>
-            </div>
-
-            <p id="studentDetailsFeedback" class="mt-4 text-[10px] text-[#456778]" role="status" aria-live="polite"></p>
-
-            <section id="studentDetailsView" class="mt-5">
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <div class="rounded-lg bg-[#f7f9fa] p-3"><span class="text-[8px] font-bold tracking-[.4px] text-[#89949b]">STUDENT ID</span><strong id="detailStudentNumber" class="mt-1 block text-[11px]"></strong></div>
-                    <div class="rounded-lg bg-[#f7f9fa] p-3"><span class="text-[8px] font-bold tracking-[.4px] text-[#89949b]">PORTAL STATUS</span><strong id="detailAccountStatus" class="mt-1 block text-[11px]"></strong></div>
-                    <div class="rounded-lg bg-[#f7f9fa] p-3"><span class="text-[8px] font-bold tracking-[.4px] text-[#89949b]">EMAIL</span><strong id="detailEmail" class="mt-1 block break-all text-[11px]"></strong></div>
-                    <div class="rounded-lg bg-[#f7f9fa] p-3"><span class="text-[8px] font-bold tracking-[.4px] text-[#89949b]">PHONE</span><strong id="detailPhone" class="mt-1 block text-[11px]"></strong></div>
-                    <div class="rounded-lg bg-[#f7f9fa] p-3"><span class="text-[8px] font-bold tracking-[.4px] text-[#89949b]">DATE OF BIRTH</span><strong id="detailDob" class="mt-1 block text-[11px]"></strong></div>
-                    <div class="rounded-lg bg-[#f7f9fa] p-3"><span class="text-[8px] font-bold tracking-[.4px] text-[#89949b]">EMERGENCY CONTACT</span><strong id="detailEmergencyContact" class="mt-1 block text-[11px]"></strong></div>
-                    <div class="rounded-lg bg-[#f7f9fa] p-3"><span class="text-[8px] font-bold tracking-[.4px] text-[#89949b]">PROGRAMME</span><strong id="detailProgramme" class="mt-1 block text-[11px]"></strong></div>
-                    <div class="rounded-lg bg-[#f7f9fa] p-3"><span class="text-[8px] font-bold tracking-[.4px] text-[#89949b]">INTAKE</span><strong id="detailIntake" class="mt-1 block text-[11px]"></strong></div>
-                    <div class="rounded-lg bg-[#f7f9fa] p-3"><span class="text-[8px] font-bold tracking-[.4px] text-[#89949b]">ACADEMIC STATUS</span><strong id="detailAcademicStatus" class="mt-1 block text-[11px]"></strong></div>
-                    <div class="rounded-lg bg-[#f7f9fa] p-3"><span class="text-[8px] font-bold tracking-[.4px] text-[#89949b]">EXPECTED COMPLETION</span><strong id="detailCompletionYear" class="mt-1 block text-[11px]"></strong></div>
-                </div>
-            </section>
-
-            <form id="editStudentForm" class="mt-5 hidden">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">First name</span><input id="editStudentFirstName" name="first_name" type="text" maxlength="50" required class="h-10 w-full rounded-lg border border-[#d6dee4] px-3 text-[10px] outline-none focus:border-[#7e9cb2]"></label>
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Last name</span><input id="editStudentLastName" name="last_name" type="text" maxlength="50" required class="h-10 w-full rounded-lg border border-[#d6dee4] px-3 text-[10px] outline-none focus:border-[#7e9cb2]"></label>
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">University email</span><input id="editStudentEmail" name="email" type="email" maxlength="150" required class="h-10 w-full rounded-lg border border-[#d6dee4] px-3 text-[10px] outline-none focus:border-[#7e9cb2]"></label>
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Phone number</span><input id="editStudentPhone" name="phone" type="tel" maxlength="20" required class="h-10 w-full rounded-lg border border-[#d6dee4] px-3 text-[10px] outline-none focus:border-[#7e9cb2]"></label>
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Date of birth</span><input id="editStudentDob" name="dob" type="date" required class="h-10 w-full rounded-lg border border-[#d6dee4] px-3 text-[10px] outline-none focus:border-[#7e9cb2]"></label>
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Emergency contact</span><input id="editStudentEmergencyContact" name="emergency_contact" type="tel" maxlength="20" required class="h-10 w-full rounded-lg border border-[#d6dee4] px-3 text-[10px] outline-none focus:border-[#7e9cb2]"></label>
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Programme</span><select id="editStudentProgramme" name="programme_id" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2]"><option value="">Select programme</option><?php foreach ($programmes as $programme): ?><option value="<?= (int) $programme['id'] ?>"><?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></label>
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Intake</span><select id="editStudentIntake" name="intake_id" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2]"><option value="">Select intake</option><?php foreach ($intakes as $intake): ?><option value="<?= (int) $intake['id'] ?>"><?= htmlspecialchars($intake['intake'], ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></label>
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Academic status</span><select id="editStudentAcademicStatus" name="academic_status_id" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2]"><option value="">Select status</option><?php foreach ($academicStatuses as $academicStatus): ?><option value="<?= (int) $academicStatus['id'] ?>"><?= htmlspecialchars($academicStatus['academic_status'], ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></label>
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Expected completion year</span><input id="editStudentCompletionYear" name="expected_completion_year" type="number" min="<?= (int) date('Y') ?>" max="<?= (int) date('Y') + 10 ?>" required class="h-10 w-full rounded-lg border border-[#d6dee4] px-3 text-[10px] outline-none focus:border-[#7e9cb2]"></label>
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Portal status</span><select id="editStudentAccountStatus" name="account_status" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2]"><?php foreach ($accountStatuses as $accountStatus): ?><option value="<?= htmlspecialchars($accountStatus['status'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(ucfirst($accountStatus['status']), ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></label>
-                </div>
-                <div class="mt-5 flex justify-end gap-2">
-                    <button id="cancelEditStudent" class="h-9 rounded-lg border border-[#d6dee4] px-4 text-[9px] font-semibold text-[#5b6972] hover:bg-[#f4f6f7]" type="button">Cancel</button>
-                    <button id="saveStudentDetails" class="quick-action-button h-9" type="submit">Save changes</button>
-                </div>
-            </form>
-
-            <section id="generatedPasswordPanel" class="mt-4 hidden rounded-lg border border-[#eadba8] bg-[#fff9e8] p-4" aria-live="polite">
-                <p class="text-[9px] font-bold tracking-[.4px] text-[#8a6c1b]">NEW TEMPORARY PASSWORD</p>
-                <p class="mt-1 text-[9px] text-[#6e6038]">This password is shown only once. Share it with the student securely.</p>
-                <div class="mt-3 flex items-center gap-2">
-                    <code id="generatedStudentPassword" class="min-w-0 flex-1 select-all break-all rounded-md bg-white px-3 py-2 text-[11px] font-semibold text-[#374953]"></code>
-                    <button id="copyGeneratedStudentPassword" class="h-9 shrink-0 rounded-lg border border-[#ddcf9f] bg-white px-3 text-[9px] font-semibold text-[#67551e] hover:bg-[#fffdf5]" type="button">Copy</button>
-                </div>
-            </section>
-
-            <div id="studentDetailsActions" class="mt-6 flex flex-col-reverse gap-2 border-t border-[#e5eaee] pt-4 sm:flex-row sm:justify-between">
-                <button id="resetStudentPassword" class="h-10 rounded-lg border border-[#e8d4a0] px-4 text-[10px] font-semibold text-[#87691a] hover:bg-[#fff9e8]" type="button">Generate new password</button>
-                <div class="flex justify-end gap-2">
-                    <button id="editStudentDetails" class="h-10 rounded-lg border border-[#d6dee4] px-4 text-[10px] font-semibold text-[#52616a] hover:bg-[#f4f6f7]" type="button">Edit details</button>
-                    <button id="doneStudentDetails" class="quick-action-button h-10" type="button">Done</button>
-                </div>
-            </div>
-        </div>
-    </dialog>
 </body>
 </html>
