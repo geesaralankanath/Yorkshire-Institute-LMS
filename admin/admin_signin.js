@@ -98,13 +98,54 @@ document.addEventListener('DOMContentLoaded', function () {
         forgotLink.focus();
     });
 
-    forgotForm.addEventListener('submit', function (event) {
+    const forgotSubmitButton = forgotForm.querySelector('button[type="submit"]');
+
+    forgotForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         if (!forgotForm.checkValidity()) {
             forgotForm.reportValidity();
             return;
         }
 
-        forgotFeedback.textContent = 'Password reset email delivery is not connected yet.';
+        forgotFeedback.textContent = '';
+        if (forgotSubmitButton) {
+            forgotSubmitButton.disabled = true;
+            forgotSubmitButton.setAttribute('aria-busy', 'true');
+        }
+
+        try {
+            const response = await fetch('process/forgot-password-process.php', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                },
+                body: new URLSearchParams({
+                    email: forgotEmail.value.trim(),
+                    csrf_token: forgotForm.elements.csrf_token.value
+                })
+            });
+
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('The server returned an invalid response.');
+            }
+
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                forgotFeedback.textContent = result.message || 'Unable to send reset instructions. Please try again later.';
+                return;
+            }
+
+            forgotFeedback.textContent = result.message;
+        } catch (error) {
+            forgotFeedback.textContent = 'Unable to send reset instructions. Please try again later.';
+            console.error('Administrator password reset request failed:', error);
+        } finally {
+            if (forgotSubmitButton) {
+                forgotSubmitButton.disabled = false;
+                forgotSubmitButton.removeAttribute('aria-busy');
+            }
+        }
     });
 });

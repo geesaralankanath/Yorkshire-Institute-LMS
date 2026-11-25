@@ -133,8 +133,9 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                     </div>
 
                     <button class="forgot-modal-submit" type="submit">
-                        <span>Send Reset Link</span>
-                        <img src="../icons/right-arrow.png" alt="" aria-hidden="true" width="17" height="17">
+                        <span data-reset-link-label>Send Reset Link</span>
+                        <span class="forgot-modal-loader" data-reset-link-loader aria-hidden="true" hidden></span>
+                        <img data-reset-link-icon src="../icons/right-arrow.png" alt="" aria-hidden="true" width="17" height="17">
                     </button>
                 </form>
             </section>

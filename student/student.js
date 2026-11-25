@@ -121,8 +121,18 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const submitButton = form.querySelector('button[type="submit"]');
+        const submitLabel = submitButton && submitButton.querySelector('[data-reset-link-label]');
+        const loader = submitButton && submitButton.querySelector('[data-reset-link-loader]');
+        const submitIcon = submitButton && submitButton.querySelector('[data-reset-link-icon]');
         feedback.textContent = '';
-        if (submitButton) submitButton.disabled = true;
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.setAttribute('aria-busy', 'true');
+        }
+        if (submitLabel) submitLabel.textContent = 'Sending...';
+        if (loader) loader.hidden = false;
+        if (submitIcon) submitIcon.hidden = true;
+        feedback.textContent = 'Sending reset link...';
 
         try {
             const response = await fetch('process/forgot-password-process.php', {
@@ -133,7 +143,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 body: new URLSearchParams(new FormData(form))
             });
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('The server returned an invalid response.');
+            }
+
             const result = await response.json();
+            if (!response.ok || !result.success) {
+                feedback.textContent = result.message || 'Unable to send reset instructions. Please try again later.';
+                return;
+            }
+
             feedback.textContent = result.message || 'If the account exists, reset instructions were sent.';
             if (result.success) {
                 form.reset();
@@ -141,8 +161,15 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         } catch (error) {
             feedback.textContent = 'Unable to send reset instructions right now. Please try again.';
+            console.error('Student password recovery request failed:', error);
         } finally {
-            if (submitButton) submitButton.disabled = false;
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.removeAttribute('aria-busy');
+            }
+            if (submitLabel) submitLabel.textContent = 'Send Reset Link';
+            if (loader) loader.hidden = true;
+            if (submitIcon) submitIcon.hidden = false;
         }
     });
 });
