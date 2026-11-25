@@ -1,0 +1,707 @@
+.student-announcement-student-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 11px;
+    border: 1px solid #d9e1e6;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .7);
+    color: #71808a;
+    font-size: 9px;
+    box-shadow: 0 5px 16px rgba(37, 61, 77, .05);
+}
+
+.student-announcement-student-chip strong {
+    color: #405666;
+    font-weight: 700;
+}
+
+.student-announcement-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+}
+
+.student-announcement-panel-heading h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.student-announcement-panel-heading p {
+    margin: 3px 0 0;
+    color: #89949b;
+    font-size: 10px;
+}
+
+.student-announcement-demo-badge,
+.student-announcement-priority-label {
+    flex: none;
+    border: 1px solid #dbe5e9;
+    border-radius: 999px;
+    background: #f3f7f8;
+    color: #587182;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 5px 9px;
+}
+
+.student-announcement-priority-label {
+    border-color: #e8dfbf;
+    background: #fbf7e9;
+    color: #816d35;
+}
+
+.student-announcement-priority-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    border-top: 1px solid #e2e8ec;
+    padding: 13px;
+}
+
+.student-announcement-priority-card {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid #e0e7eb;
+    border-radius: 10px;
+    background: #fff;
+    padding: 12px;
+    text-align: left;
+    transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+.student-announcement-priority-card:hover,
+.student-announcement-priority-card:focus-visible {
+    border-color: #b7cbd7;
+    box-shadow: 0 7px 17px rgba(35, 67, 87, .08);
+    outline: none;
+    transform: translateY(-1px);
+}
+
+.student-announcement-priority-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border-radius: 9px;
+    background: #edf3f7;
+}
+
+.student-announcement-priority-icon img {
+    width: 17px;
+    height: 17px;
+}
+
+.student-announcement-priority-copy {
+    display: block;
+    min-width: 0;
+    flex: 1;
+}
+
+.student-announcement-priority-copy > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.student-announcement-priority-copy strong {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #30404b;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.student-announcement-priority-copy em {
+    flex: none;
+    border-radius: 999px;
+    background: #edf3f7;
+    color: #557184;
+    font-size: 7px;
+    font-style: normal;
+    font-weight: 700;
+    padding: 3px 6px;
+}
+
+.student-announcement-priority-copy small {
+    display: block;
+    overflow: hidden;
+    margin-top: 6px;
+    color: #87939b;
+    font-size: 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.student-announcement-priority-state {
+    flex: none;
+    color: #829098;
+    font-size: 8px;
+    font-weight: 650;
+}
+
+.student-announcement-priority-state.is-unread {
+    color: #27628a;
+}
+
+.student-announcement-filter-bar {
+    display: grid;
+    grid-template-columns: minmax(190px, 1.7fr) repeat(3, minmax(112px, 1fr)) auto;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #e2e8ec;
+    padding: 12px 14px;
+}
+
+.student-announcement-filter-bar label {
+    min-width: 0;
+}
+
+.student-announcement-search {
+    position: relative;
+}
+
+.student-announcement-search img {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    width: 15px;
+    height: 15px;
+    transform: translateY(-50%);
+}
+
+.student-announcement-search input,
+.student-announcement-filter-bar select {
+    width: 100%;
+    height: 36px;
+    border: 1px solid #d7e0e6;
+    border-radius: 8px;
+    background: #fff;
+    color: #344854;
+    font-size: 9px;
+    outline: none;
+}
+
+.student-announcement-search input {
+    padding: 0 10px 0 32px;
+}
+
+.student-announcement-filter-bar select {
+    padding: 0 24px 0 9px;
+}
+
+.student-announcement-search input:focus,
+.student-announcement-filter-bar select:focus {
+    border-color: #7e9bb4;
+    box-shadow: 0 0 0 3px rgba(47, 105, 143, .1);
+}
+
+.student-announcement-row {
+    gap: 11px;
+    min-height: 94px;
+    padding: 12px 14px;
+}
+
+.student-announcement-row.is-unread {
+    background: #f9fbfc;
+}
+
+.student-announcement-row.is-unread .student-announcement-title-line strong {
+    color: #263d4d;
+}
+
+.student-announcement-main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: 11px;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+}
+
+.student-announcement-main:focus-visible {
+    border-radius: 8px;
+    outline: 2px solid #7e9bb4;
+    outline-offset: 3px;
+}
+
+.student-announcement-copy {
+    display: block;
+    min-width: 0;
+}
+
+.student-announcement-title-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.student-announcement-title-line strong {
+    color: #34434c;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.student-announcement-pin,
+.student-announcement-important-tag {
+    border-radius: 999px;
+    background: #edf3f7;
+    color: #4b6c81;
+    font-size: 7px;
+    font-style: normal;
+    font-weight: 700;
+    padding: 3px 6px;
+}
+
+.student-announcement-important-tag {
+    background: #fbf5e4;
+    color: #8a7130;
+}
+
+.student-announcement-copy > small {
+    display: block;
+    margin-top: 4px;
+    color: #89949b;
+    font-size: 8px;
+}
+
+.student-announcement-excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 5px;
+    color: #7d8991;
+    font-size: 9px;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.student-announcement-row .admin-announcement-meta {
+    min-width: 110px;
+    font-size: 8px;
+}
+
+.student-announcement-category {
+    color: #536d7d;
+    font-weight: 700;
+}
+
+.student-announcement-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.student-announcement-state::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #aab4ba;
+    content: "";
+}
+
+.student-announcement-state.is-unread::before {
+    background: #2f7196;
+}
+
+.student-announcement-expired-tag {
+    color: #977052;
+    font-weight: 700;
+}
+
+.student-announcement-read-toggle {
+    flex: none;
+    border: 1px solid #d9e2e7;
+    border-radius: 7px;
+    background: #fff;
+    color: #4c687a;
+    cursor: pointer;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 7px 9px;
+    transition: background .15s ease, border-color .15s ease;
+}
+
+.student-announcement-read-toggle:hover {
+    border-color: #b6c9d4;
+    background: #f3f7f9;
+}
+
+.student-announcement-empty,
+.student-announcement-upcoming-empty {
+    display: grid;
+    gap: 5px;
+    padding: 28px 16px;
+    color: #7d8991;
+    font-size: 10px;
+    text-align: center;
+}
+
+.student-announcement-empty strong {
+    color: #465761;
+    font-size: 11px;
+}
+
+.student-announcement-upcoming-list {
+    padding: 0 13px;
+}
+
+.student-announcement-upcoming-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-bottom: 1px solid #e7ecef;
+    background: transparent;
+    padding: 12px 0;
+    text-align: left;
+}
+
+.student-announcement-upcoming-item:last-child {
+    border-bottom: 0;
+}
+
+.student-announcement-upcoming-item:hover .student-announcement-upcoming-copy > strong {
+    color: #205a7d;
+}
+
+.student-announcement-upcoming-date {
+    display: grid;
+    width: 40px;
+    height: 42px;
+    flex: none;
+    align-content: center;
+    justify-items: center;
+    border: 1px solid #dce5e9;
+    border-radius: 8px;
+    background: #f7fafb;
+}
+
+.student-announcement-upcoming-date strong {
+    color: #31566d;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.student-announcement-upcoming-date small {
+    margin-top: 4px;
+    color: #829099;
+    font-size: 7px;
+    text-transform: uppercase;
+}
+
+.student-announcement-upcoming-copy {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: 4px;
+}
+
+.student-announcement-upcoming-copy > strong {
+    color: #364751;
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+.student-announcement-upcoming-copy > small {
+    overflow: hidden;
+    color: #87939b;
+    font-size: 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.student-announcement-upcoming-arrow {
+    color: #9aa6ad;
+    font-size: 19px;
+}
+
+.student-announcement-demo-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    border: 1px solid #dce5e9;
+    border-radius: 10px;
+    background: #f8fafb;
+    padding: 12px;
+    color: #7b8991;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.student-announcement-demo-note > span {
+    display: grid;
+    width: 17px;
+    height: 17px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: #eaf1f5;
+    color: #42677e;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.student-announcement-demo-note p {
+    margin: 0;
+}
+
+.student-announcement-dialog {
+    width: min(620px, calc(100% - 24px));
+    max-height: min(88vh, 760px);
+    overflow-y: auto;
+}
+
+.student-announcement-details {
+    margin-top: 20px;
+}
+
+.student-announcement-detail-content,
+.student-announcement-detail-attachments {
+    grid-column: 1 / -1;
+}
+
+.student-announcement-detail-content p {
+    margin: 7px 0 0;
+    color: #5f6e77;
+    font-size: 11px;
+    line-height: 1.65;
+    white-space: pre-line;
+}
+
+.student-announcement-detail-attachments > div {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.student-announcement-attachment {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid #dfe6ea;
+    border-radius: 8px;
+    background: #f8fafb;
+    color: #3e5868;
+    padding: 9px 10px;
+    text-align: left;
+}
+
+.student-announcement-file-type {
+    display: grid;
+    width: 32px;
+    height: 28px;
+    flex: none;
+    place-items: center;
+    border-radius: 5px;
+    background: #eaf1f5;
+    color: #426b83;
+    font-size: 7px;
+    font-weight: 800;
+}
+
+.student-announcement-attachment > span:nth-child(2) {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+    font-size: 9px;
+    font-weight: 650;
+}
+
+.student-announcement-attachment small {
+    color: #87939b;
+    font-size: 7px;
+}
+
+.student-announcement-no-attachments {
+    display: block;
+    margin-top: 8px;
+    color: #87939b;
+    font-size: 9px;
+}
+
+.student-announcement-attachment-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #87939b;
+    font-size: 8px;
+}
+
+@media (max-width: 1100px) {
+    .student-announcement-filter-bar {
+        grid-template-columns: minmax(180px, 1.5fr) repeat(2, minmax(120px, 1fr));
+    }
+
+    .student-announcement-filter-bar .admin-filter-button {
+        min-height: 36px;
+    }
+}
+
+@media (max-width: 900px) {
+    .student-announcement-priority-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .student-announcement-row {
+        align-items: flex-start;
+    }
+
+    .student-announcement-main {
+        min-width: 100%;
+        align-items: flex-start;
+    }
+
+    .student-announcement-row .admin-announcement-meta {
+        width: calc(100% - 5px);
+        margin-left: 5px;
+        grid-template-columns: repeat(2, max-content);
+        text-align: left;
+    }
+
+    .student-announcement-read-toggle {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 520px) {
+    .student-announcement-filter-bar {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .student-announcement-search {
+        grid-column: 1 / -1;
+    }
+
+    .student-announcement-filter-bar .admin-filter-button {
+        grid-column: 1 / -1;
+    }
+
+    .student-announcement-panel-heading {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .student-announcement-dialog .schedule-modal-content {
+        width: 100%;
+        padding: 20px 14px 16px;
+    }
+
+    .student-announcement-dialog .schedule-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .student-announcement-dialog .student-announcement-detail-content,
+    .student-announcement-dialog .student-announcement-detail-attachments,
+    .student-announcement-dialog .student-announcement-attachment-note {
+        grid-column: auto;
+    }
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-student-chip {
+    border-color: var(--dark-border);
+    background: var(--dark-card);
+    color: var(--dark-muted);
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-student-chip strong,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-priority-copy strong,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-title-line strong,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-upcoming-copy > strong {
+    color: var(--dark-primary);
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-panel-heading p,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-priority-copy small,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-copy > small,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-excerpt,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-row .admin-announcement-meta,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-upcoming-copy > small,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-expired-tag {
+    color: var(--dark-muted);
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-demo-badge,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-priority-label,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-priority-card,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-read-toggle,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-upcoming-date,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-demo-note {
+    border-color: var(--dark-border);
+    background: var(--dark-card);
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-row.is-unread {
+    background: #172338;
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-priority-icon,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-file-type {
+    background: #334155;
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-pin {
+    background: #1e3a50;
+    color: #7dd3fc;
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-important-tag,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-priority-label {
+    background: #3a3218;
+    color: #fde68a;
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-attachment {
+    border-color: var(--dark-border);
+    background: #0f172a;
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-detail-content p,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-attachment-note,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-no-attachments {
+    color: var(--dark-muted);
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-priority-state.is-unread {
+    color: var(--dark-accent);
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-category {
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-priority-copy em {
+    border: 1px solid var(--dark-border);
+    background: #263449;
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .admin-announcement-icon {
+    border-color: var(--dark-border);
+    background: var(--dark-card);
+}
+
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .admin-announcement-icon img,
+html[data-theme="dark"] body.dashboard-page.student-announcements-page .student-announcement-priority-icon img {
+    filter: var(--dark-icon-filter);
+}
