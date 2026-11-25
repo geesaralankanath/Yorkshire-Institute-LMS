@@ -75,6 +75,36 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    const addStudentButton = document.getElementById('addStudentButton');
+    const addStudentDialog = document.getElementById('addStudentDialog');
+    const closeAddStudentDialog = document.getElementById('closeAddStudentDialog');
+    const cancelAddStudentDialog = document.getElementById('cancelAddStudentDialog');
+
+    function closeStudentDialog() {
+        if (addStudentDialog && addStudentDialog.open) addStudentDialog.close();
+    }
+
+    if (addStudentButton && addStudentDialog) {
+        addStudentButton.addEventListener('click', function () {
+            addStudentDialog.showModal();
+            const firstNameInput = addStudentDialog.querySelector('[name="first_name"]');
+            if (firstNameInput) firstNameInput.focus();
+        });
+
+        if (addStudentDialog.dataset.open === 'true') {
+            addStudentDialog.showModal();
+            const firstInvalidInput = addStudentDialog.querySelector(':invalid');
+            if (firstInvalidInput) firstInvalidInput.focus();
+        }
+
+        addStudentDialog.addEventListener('click', function (event) {
+            if (event.target === addStudentDialog) closeStudentDialog();
+        });
+    }
+
+    if (closeAddStudentDialog) closeAddStudentDialog.addEventListener('click', closeStudentDialog);
+    if (cancelAddStudentDialog) cancelAddStudentDialog.addEventListener('click', closeStudentDialog);
+
     const tableSearch = document.getElementById('studentTableSearch');
     const headerSearch = document.getElementById('headerStudentSearch');
     const programFilter = document.getElementById('programFilter');
@@ -101,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (resultCount) {
             resultCount.textContent = visible === tableRows.length
-                ? 'Showing 1–8 of 2,846 students'
+                ? `Showing ${visible} listed student record${visible === 1 ? '' : 's'}`
                 : `Showing ${visible} matching student${visible === 1 ? '' : 's'}`;
         }
     }
@@ -127,6 +157,272 @@ document.addEventListener('DOMContentLoaded', function () {
             if (programFilter) programFilter.value = '';
             if (statusFilter) statusFilter.value = '';
             filterStudents();
+        });
+    }
+
+    const studentDetailsDialog = document.getElementById('studentDetailsDialog');
+    const studentDetailsSubtitle = document.getElementById('studentDetailsSubtitle');
+    const studentDetailsFeedback = document.getElementById('studentDetailsFeedback');
+    const studentDetailsView = document.getElementById('studentDetailsView');
+    const studentDetailsActions = document.getElementById('studentDetailsActions');
+    const editStudentForm = document.getElementById('editStudentForm');
+    const editStudentButton = document.getElementById('editStudentDetails');
+    const resetStudentPasswordButton = document.getElementById('resetStudentPassword');
+    const generatedPasswordPanel = document.getElementById('generatedPasswordPanel');
+    const generatedStudentPassword = document.getElementById('generatedStudentPassword');
+    let activeStudentProfileId = '';
+    let activeStudentRecord = null;
+
+    function setStudentDetailsFeedback(message, isError) {
+        if (!studentDetailsFeedback) return;
+        studentDetailsFeedback.textContent = message;
+        studentDetailsFeedback.classList.toggle('text-[#9a3e45]', Boolean(isError));
+        studentDetailsFeedback.classList.toggle('text-[#456778]', !isError);
+    }
+
+    function setStudentEditMode(isEditing) {
+        if (!studentDetailsView || !studentDetailsActions || !editStudentForm) return;
+        studentDetailsView.classList.toggle('hidden', isEditing);
+        editStudentForm.classList.toggle('hidden', !isEditing);
+        studentDetailsActions.classList.toggle('hidden', isEditing);
+        if (!isEditing && activeStudentRecord) renderStudentRecord(activeStudentRecord);
+    }
+
+    function renderStudentRecord(student) {
+        activeStudentRecord = student;
+        const accountStatusLabel = student.account_status.charAt(0).toUpperCase() + student.account_status.slice(1);
+        if (studentDetailsSubtitle) {
+            studentDetailsSubtitle.textContent = `${student.first_name} ${student.last_name} · ${student.student_number}`;
+        }
+
+        const detailValues = {
+            detailStudentNumber: student.student_number,
+            detailAccountStatus: accountStatusLabel,
+            detailEmail: student.email,
+            detailPhone: student.phone,
+            detailDob: student.dob,
+            detailEmergencyContact: student.emergency_contact,
+            detailProgramme: student.programme,
+            detailIntake: student.intake,
+            detailAcademicStatus: student.academic_status,
+            detailCompletionYear: student.expected_Completion_year
+        };
+        Object.keys(detailValues).forEach(function (id) {
+            const element = document.getElementById(id);
+            if (element) element.textContent = detailValues[id] || 'Not provided';
+        });
+
+        if (editStudentForm) {
+            editStudentForm.elements.first_name.value = student.first_name;
+            editStudentForm.elements.last_name.value = student.last_name;
+            editStudentForm.elements.email.value = student.email;
+            editStudentForm.elements.phone.value = student.phone;
+            editStudentForm.elements.dob.value = student.dob;
+            editStudentForm.elements.emergency_contact.value = student.emergency_contact;
+            editStudentForm.elements.programme_id.value = student.programme_id;
+            editStudentForm.elements.intake_id.value = student.intake_id;
+            editStudentForm.elements.academic_status_id.value = student.academic_status_id;
+            editStudentForm.elements.expected_completion_year.value = student.expected_Completion_year;
+            editStudentForm.elements.account_status.value = student.account_status;
+        }
+
+        if (editStudentButton) editStudentButton.disabled = false;
+        if (resetStudentPasswordButton) resetStudentPasswordButton.disabled = false;
+    }
+
+    function updateStudentDirectoryRow(student) {
+        const row = tableRows.find(function (item) {
+            return item.dataset.studentId === String(student.student_profile_id);
+        });
+        if (!row) return;
+
+        const name = `${student.first_name} ${student.last_name}`;
+        const initials = `${student.first_name.charAt(0)}${student.last_name.charAt(0)}`.toUpperCase();
+        const studentCell = row.cells[0];
+        const avatar = studentCell.querySelector('.admin-avatar');
+        const nameElement = studentCell.querySelector('strong');
+        const emailElement = studentCell.querySelector('small');
+        const idElement = row.cells[1].querySelector('.admin-id');
+        const statusElement = row.cells[5].querySelector('.admin-status');
+
+        if (avatar) avatar.textContent = initials;
+        if (nameElement) nameElement.textContent = name;
+        if (emailElement) emailElement.textContent = student.email;
+        if (idElement) idElement.textContent = student.student_number;
+        row.cells[2].textContent = student.programme;
+        row.cells[3].textContent = `Expected ${student.expected_Completion_year}`;
+        if (statusElement) {
+            statusElement.textContent = accountStatusLabel;
+            statusElement.className = `admin-status status-${student.account_status.toLowerCase()}`;
+        }
+        row.dataset.search = `${name} ${student.student_number} ${student.email} ${student.programme}`.toLowerCase();
+        row.dataset.program = student.programme;
+        row.dataset.status = accountStatusLabel;
+        filterStudents();
+    }
+
+    async function readStudentRecordResponse(response) {
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+            throw new Error('The server returned an invalid response.');
+        }
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'The student request could not be completed.');
+        }
+        return result;
+    }
+
+    async function loadStudentRecord(studentProfileId) {
+        const response = await fetch(
+            `process/student-record-process.php?student_profile_id=${encodeURIComponent(studentProfileId)}`,
+            { headers: { Accept: 'application/json' }, cache: 'no-store' }
+        );
+        const result = await readStudentRecordResponse(response);
+        if (activeStudentProfileId === String(studentProfileId)) {
+            renderStudentRecord(result.student);
+        }
+    }
+
+    if (studentDetailsDialog) {
+        document.querySelectorAll('.view-student-details').forEach(function (button) {
+            button.addEventListener('click', async function () {
+                activeStudentProfileId = button.dataset.studentId || '';
+                activeStudentRecord = null;
+                if (studentDetailsSubtitle) studentDetailsSubtitle.textContent = 'Loading student information...';
+                if (generatedPasswordPanel) generatedPasswordPanel.classList.add('hidden');
+                if (generatedStudentPassword) generatedStudentPassword.textContent = '';
+                if (editStudentButton) editStudentButton.disabled = true;
+                if (resetStudentPasswordButton) resetStudentPasswordButton.disabled = true;
+                setStudentEditMode(false);
+                setStudentDetailsFeedback('', false);
+                if (!studentDetailsDialog.open) studentDetailsDialog.showModal();
+
+                try {
+                    await loadStudentRecord(activeStudentProfileId);
+                } catch (error) {
+                    setStudentDetailsFeedback(error.message, true);
+                }
+            });
+        });
+
+        studentDetailsDialog.addEventListener('click', function (event) {
+            if (event.target === studentDetailsDialog) studentDetailsDialog.close();
+        });
+
+        studentDetailsDialog.addEventListener('close', function () {
+            activeStudentProfileId = '';
+            activeStudentRecord = null;
+            if (generatedPasswordPanel) generatedPasswordPanel.classList.add('hidden');
+            if (generatedStudentPassword) generatedStudentPassword.textContent = '';
+            setStudentEditMode(false);
+        });
+    }
+
+    const closeStudentDetailsButton = document.getElementById('closeStudentDetailsDialog');
+    const doneStudentDetailsButton = document.getElementById('doneStudentDetails');
+    const cancelEditStudentButton = document.getElementById('cancelEditStudent');
+
+    if (closeStudentDetailsButton && studentDetailsDialog) {
+        closeStudentDetailsButton.addEventListener('click', function () {
+            studentDetailsDialog.close();
+        });
+    }
+    if (doneStudentDetailsButton && studentDetailsDialog) {
+        doneStudentDetailsButton.addEventListener('click', function () {
+            studentDetailsDialog.close();
+        });
+    }
+    if (editStudentButton) {
+        editStudentButton.addEventListener('click', function () {
+            if (activeStudentRecord) {
+                setStudentEditMode(true);
+                setStudentDetailsFeedback('', false);
+                editStudentForm.elements.first_name.focus();
+            }
+        });
+    }
+    if (cancelEditStudentButton) {
+        cancelEditStudentButton.addEventListener('click', function () {
+            setStudentEditMode(false);
+            setStudentDetailsFeedback('', false);
+        });
+    }
+
+    if (editStudentForm) {
+        editStudentForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (!editStudentForm.checkValidity()) {
+                editStudentForm.reportValidity();
+                return;
+            }
+
+            const saveButton = document.getElementById('saveStudentDetails');
+            const body = new URLSearchParams(new FormData(editStudentForm));
+            body.set('action', 'update');
+            body.set('student_profile_id', activeStudentProfileId);
+            if (saveButton) saveButton.disabled = true;
+            setStudentDetailsFeedback('Saving student details...', false);
+
+            try {
+                const response = await fetch('process/student-record-process.php', {
+                    method: 'POST',
+                    headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                    body: body
+                });
+                const result = await readStudentRecordResponse(response);
+                renderStudentRecord(result.student);
+                updateStudentDirectoryRow(result.student);
+                setStudentEditMode(false);
+                setStudentDetailsFeedback(result.message, false);
+            } catch (error) {
+                setStudentDetailsFeedback(error.message, true);
+            } finally {
+                if (saveButton) saveButton.disabled = false;
+            }
+        });
+    }
+
+    if (resetStudentPasswordButton) {
+        resetStudentPasswordButton.addEventListener('click', async function () {
+            if (!activeStudentProfileId || !window.confirm('Generate a new password and replace the student’s current password?')) return;
+
+            const formToken = editStudentForm.elements.csrf_token.value;
+            const body = new URLSearchParams({
+                action: 'reset_password',
+                student_profile_id: activeStudentProfileId,
+                csrf_token: formToken
+            });
+            resetStudentPasswordButton.disabled = true;
+            setStudentDetailsFeedback('Generating a new password...', false);
+
+            try {
+                const response = await fetch('process/student-record-process.php', {
+                    method: 'POST',
+                    headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                    body: body
+                });
+                const result = await readStudentRecordResponse(response);
+                generatedStudentPassword.textContent = result.password;
+                generatedPasswordPanel.classList.remove('hidden');
+                setStudentDetailsFeedback('Password reset successfully. Copy it now; it will not be shown again after closing this dialog.', false);
+            } catch (error) {
+                setStudentDetailsFeedback(error.message, true);
+            } finally {
+                resetStudentPasswordButton.disabled = false;
+            }
+        });
+    }
+
+    const copyGeneratedStudentPassword = document.getElementById('copyGeneratedStudentPassword');
+    if (copyGeneratedStudentPassword) {
+        copyGeneratedStudentPassword.addEventListener('click', async function () {
+            try {
+                await navigator.clipboard.writeText(generatedStudentPassword.textContent);
+                setStudentDetailsFeedback('Generated password copied to clipboard.', false);
+            } catch (error) {
+                setStudentDetailsFeedback('Clipboard access was unavailable. Select and copy the password manually.', true);
+            }
         });
     }
 

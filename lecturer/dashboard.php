@@ -4,23 +4,27 @@ date_default_timezone_set('Asia/Colombo');
 $lecturerName = 'Dr. Alice Varrow';
 $firstName = 'Alice';
 
-$summaryCards = [
-    ['label' => 'MY COURSES', 'value' => '4', 'detail' => 'Across 2 departments', 'tone' => 'navy', 'icon' => '../icons/book-outline.svg'],
-    ['label' => "TODAY'S CLASSES", 'value' => '2', 'detail' => 'Next class at 9:00 AM', 'tone' => 'blue', 'icon' => '../icons/schedule.svg'],
-    ['label' => 'TO GRADE', 'value' => '18', 'detail' => 'Across 3 assignments', 'tone' => 'gold', 'icon' => '../icons/assignment-outline.svg'],
-    ['label' => 'ATTENDANCE RATE', 'value' => '94%', 'detail' => 'This semester', 'tone' => 'green', 'icon' => '../icons/check-correct.svg'],
-];
-
 $classes = [
     ['time' => '09:00 AM', 'end' => '10:30 AM', 'code' => 'MGT401', 'course' => 'Management Theory & Organizational Behavior', 'room' => 'Lecture Hall 2', 'status' => 'Next up'],
     ['time' => '11:00 AM', 'end' => '12:30 PM', 'code' => 'ECON202', 'course' => 'Macroeconomic Analysis', 'room' => 'Room 204', 'status' => 'Upcoming'],
 ];
 
 $courses = [
-    ['code' => 'MGT401', 'title' => 'Management Theory & Organizational Behavior', 'students' => 42, 'next' => 'Today, 9:00 AM', 'color' => 'navy'],
-    ['code' => 'ECON202', 'title' => 'Macroeconomic Analysis', 'students' => 38, 'next' => 'Today, 11:00 AM', 'color' => 'gold'],
-    ['code' => 'LEAD305', 'title' => 'Leadership Development', 'students' => 31, 'next' => 'Mon, 9:00 AM', 'color' => 'green'],
-    ['code' => 'FIN201', 'title' => 'Corporate Finance & Risk', 'students' => 36, 'next' => 'Tue, 10:00 AM', 'color' => 'blue'],
+    ['code' => 'MGT401', 'title' => 'Management Theory & Organizational Behavior', 'students' => 42, 'present' => 40, 'next' => 'Today, 9:00 AM', 'color' => 'navy'],
+    ['code' => 'ECON202', 'title' => 'Macroeconomic Analysis', 'students' => 38, 'present' => 35, 'next' => 'Today, 11:00 AM', 'color' => 'gold'],
+    ['code' => 'LEAD305', 'title' => 'Leadership Development', 'students' => 31, 'present' => 29, 'next' => 'Mon, 9:00 AM', 'color' => 'green'],
+    ['code' => 'FIN201', 'title' => 'Corporate Finance & Risk', 'students' => 36, 'present' => 34, 'next' => 'Tue, 10:00 AM', 'color' => 'blue'],
+];
+
+$engagementTotal = array_sum(array_column($courses, 'students'));
+$engagementPresent = array_sum(array_column($courses, 'present'));
+$engagementRate = $engagementTotal > 0 ? (int) round($engagementPresent / $engagementTotal * 100) : 0;
+
+$summaryCards = [
+    ['label' => 'MY COURSES', 'value' => (string) count($courses), 'detail' => 'Across 2 departments', 'tone' => 'navy', 'icon' => '../icons/book-outline.svg'],
+    ['label' => "TODAY'S CLASSES", 'value' => (string) count($classes), 'detail' => 'Next class at 9:00 AM', 'tone' => 'blue', 'icon' => '../icons/schedule.svg'],
+    ['label' => 'TO GRADE', 'value' => '18', 'detail' => 'Across 3 assignments', 'tone' => 'gold', 'icon' => '../icons/assignment-outline.svg'],
+    ['label' => 'ATTENDANCE RATE', 'value' => $engagementRate . '%', 'detail' => $engagementPresent . ' of ' . $engagementTotal . ' students present', 'tone' => 'green', 'icon' => '../icons/check-correct.svg'],
 ];
 
 $assignments = [
@@ -58,9 +62,11 @@ $assignments = [
             <a href="dashboard.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/dashboard.svg" alt="" aria-hidden="true">Dashboard</a>
             <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">My Courses</a>
             <a href="schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
+            <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="assignments.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Assignments <span class="ml-auto rounded-full bg-[#fff3cd] px-2 py-0.5 text-[8px] font-bold text-[#9a710b]">18</span></a>
             <a href="students.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">My Students</a>
             <a href="announcements.php" class="admin-nav-link"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true">Announcements</a>
+            <a href="settings.php" class="admin-nav-link"><img src="../icons/dots-three-vertical-bold.svg" alt="" aria-hidden="true">Settings</a>
         </nav>
 
         <div class="mt-auto border-t border-[#dde5e9] px-2 pt-4 text-[8px] leading-[1.55] tracking-[.45px] text-[#8b959e]">
@@ -117,8 +123,7 @@ $assignments = [
                             <p class="text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></p>
                             <p class="mt-0.5 truncate text-[9px] text-[#89939b]">alice.varrow@yorkshire.edu</p>
                         </div>
-                        <a href="profile.php" class="admin-menu-item" role="menuitem">My Profile</a>
-                        <a href="#settings" class="admin-menu-item" role="menuitem">Settings</a>
+                        <a href="settings.php" class="admin-menu-item" role="menuitem">Settings</a>
                         <a href="index.php" class="admin-menu-item admin-menu-signout" role="menuitem">Sign Out</a>
                     </div>
                 </div>
@@ -132,7 +137,7 @@ $assignments = [
                     <h2 class="mt-1 text-[25px] font-semibold leading-tight tracking-[-.7px] text-[#25313a]">Good morning, <?= htmlspecialchars($firstName, ENT_QUOTES, 'UTF-8') ?></h2>
                     <p class="mt-1 text-[11px] text-[#75818a]">Here is your teaching overview for today.</p>
                 </div>
-                <a href="#schedule" class="quick-action-button"><span class="text-[15px] leading-none" aria-hidden="true">+</span>View today&rsquo;s schedule</a>
+                <a href="schedule.php" class="quick-action-button"><span class="text-[15px] leading-none" aria-hidden="true">+</span>View today&rsquo;s schedule</a>
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Teaching summary">
@@ -160,7 +165,7 @@ $assignments = [
                                 <h3 class="text-[15px] font-semibold">Today&rsquo;s Class Schedule</h3>
                                 <p class="mt-0.5 text-[10px] text-[#89949b]">Your classes and teaching sessions</p>
                             </div>
-                            <span class="rounded-full bg-[#edf3f7] px-2.5 py-1 text-[8px] font-bold text-[#456778]">3 CLASSES</span>
+                            <span class="rounded-full bg-[#edf3f7] px-2.5 py-1 text-[8px] font-bold text-[#456778]"><?= count($classes) ?> CLASSES</span>
                         </header>
                         <div class="divide-y divide-[#e2e8ec] border-t border-[#e2e8ec]">
                             <?php foreach ($classes as $class): ?>
@@ -243,41 +248,43 @@ $assignments = [
 
                 <aside class="space-y-5">
                     <section id="students" class="admin-panel overflow-hidden">
-                        <header class="px-4 py-3.5">
-                            <h3 class="text-[15px] font-semibold">Student Engagement</h3>
-                            <p class="mt-0.5 text-[10px] text-[#89949b]">Attendance across your courses</p>
+                        <header class="flex items-center justify-between gap-3 px-4 py-3.5">
+                            <div>
+                                <h3 class="text-[15px] font-semibold">Student Engagement</h3>
+                                <p class="mt-0.5 text-[10px] text-[#89949b]">Attendance across your courses</p>
+                            </div>
+                            <span class="shrink-0 rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]"><?= count($courses) ?> COURSES</span>
                         </header>
                         <div class="border-t border-[#e2e8ec] p-4">
                             <div class="flex items-end justify-between">
-                                <div><small class="block text-[8px] font-bold tracking-[.45px] text-[#89949b]">AVERAGE ATTENDANCE</small><strong class="mt-1 block text-[24px]">94%</strong></div>
-                                <span class="rounded-full bg-[#edf7f1] px-2 py-1 text-[9px] font-bold text-[#397050]">+2.4%</span>
+                                <div><small class="block text-[8px] font-bold tracking-[.45px] text-[#89949b]">AVERAGE ATTENDANCE</small><strong class="mt-1 block text-[24px]"><?= $engagementRate ?>%</strong></div>
+                                <span class="text-right text-[8px] text-[#89949b]">This semester<br><strong class="text-[#65737d]"><?= $engagementPresent ?> / <?= $engagementTotal ?> students</strong></span>
                             </div>
-                            <div class="mt-4 h-2 overflow-hidden rounded-full bg-[#e7ecef]">
-                                <div class="h-full w-[94%] rounded-full bg-[#397050]"></div>
+                            <div class="mt-4 h-2 overflow-hidden rounded-full bg-[#e7ecef]" role="progressbar" aria-label="Average student attendance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $engagementRate ?>">
+                                <div class="h-full rounded-full bg-[#397050]" style="width: <?= $engagementRate ?>%"></div>
                             </div>
-                            <div class="mt-3 flex justify-between text-[9px] text-[#89949b]"><span>This semester</span><strong class="text-[#65737d]">147 students</strong></div>
-                            <a href="#schedule" class="admin-outline-button mt-4 block w-full text-center">Review class attendance</a>
+                            <div class="mt-5 border-t border-[#e7ecef] pt-4">
+                                <h4 class="mb-3 text-[8px] font-bold tracking-[.45px] text-[#89949b]">ATTENDANCE BY COURSE</h4>
+                                <div class="space-y-4">
+                                    <?php foreach ($courses as $course): ?>
+                                        <?php $courseAttendance = $course['students'] > 0 ? (int) round($course['present'] / $course['students'] * 100) : 0; ?>
+                                        <article>
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div class="min-w-0">
+                                                    <p class="truncate text-[9px] font-semibold text-[#43545d]" title="<?= htmlspecialchars($course['title'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($course['code'], ENT_QUOTES, 'UTF-8') ?> <span class="font-normal text-[#89949b]">· <?= htmlspecialchars($course['title'], ENT_QUOTES, 'UTF-8') ?></span></p>
+                                                    <p class="mt-1 text-[8px] text-[#89949b]"><?= (int) $course['present'] ?> of <?= (int) $course['students'] ?> students present</p>
+                                                </div>
+                                                <strong class="shrink-0 text-[9px] text-[#43545d]"><?= $courseAttendance ?>%</strong>
+                                            </div>
+                                            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e7ecef]" role="progressbar" aria-label="<?= htmlspecialchars($course['code'], ENT_QUOTES, 'UTF-8') ?> attendance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $courseAttendance ?>">
+                                                <div class="h-full rounded-full bg-[#547f68]" style="width: <?= $courseAttendance ?>%"></div>
+                                            </div>
+                                        </article>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                            <a href="attendance.php" class="admin-outline-button mt-4 flex w-full items-center justify-center">Start or review attendance</a>
                         </div>
-                    </section>
-
-                    <section id="announcements" class="admin-panel overflow-hidden">
-                        <header class="flex items-center justify-between px-4 py-3.5">
-                            <div>
-                                <h3 class="text-[15px] font-semibold">Faculty Updates</h3>
-                                <p class="mt-0.5 text-[10px] text-[#89949b]">News from the institute</p>
-                            </div>
-                            <a href="announcements.php" class="text-[9px] font-semibold text-[#35536a] hover:underline">View all</a>
-                        </header>
-                        <article class="border-t border-[#e2e8ec] px-4 py-3.5">
-                            <p class="text-[8px] font-bold tracking-[.45px] text-[#86939b]">NOVEMBER 20, 2026</p>
-                            <h4 class="mt-1.5 text-[11px] font-semibold">Faculty meeting tomorrow</h4>
-                            <p class="mt-1 text-[9px] leading-[1.5] text-[#7b8790]">Join the semester planning meeting at 10:00 AM in Conference Hall A.</p>
-                        </article>
-                        <article class="border-t border-[#e2e8ec] px-4 py-3.5">
-                            <p class="text-[8px] font-bold tracking-[.45px] text-[#86939b]">NOVEMBER 17, 2026</p>
-                            <h4 class="mt-1.5 text-[11px] font-semibold">Grade submission deadline</h4>
-                            <p class="mt-1 text-[9px] leading-[1.5] text-[#7b8790]">Mid-semester assessment grades are due by November 30.</p>
-                        </article>
                     </section>
 
                     <div class="admin-attention-panel">

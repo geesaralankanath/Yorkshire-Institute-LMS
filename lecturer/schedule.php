@@ -44,9 +44,11 @@ $todayClasses = array_filter($classes, static function (array $class) use ($toda
             <a href="dashboard.php" class="admin-nav-link"><img src="../icons/dashboard.svg" alt="" aria-hidden="true">Dashboard</a>
             <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">My Courses</a>
             <a href="schedule.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
+            <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="assignments.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Assignments <span class="ml-auto rounded-full bg-[#fff3cd] px-2 py-0.5 text-[8px] font-bold text-[#9a710b]">18</span></a>
             <a href="students.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">My Students</a>
             <a href="announcements.php" class="admin-nav-link"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true">Announcements</a>
+            <a href="settings.php" class="admin-nav-link"><img src="../icons/dots-three-vertical-bold.svg" alt="" aria-hidden="true">Settings</a>
         </nav>
 
         <div class="mt-auto border-t border-[#dde5e9] px-2 pt-4 text-[8px] leading-[1.55] tracking-[.45px] text-[#8b959e]">
@@ -98,8 +100,7 @@ $todayClasses = array_filter($classes, static function (array $class) use ($toda
                             <p class="text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></p>
                             <p class="mt-0.5 truncate text-[9px] text-[#89939b]">alice.varrow@yorkshire.edu</p>
                         </div>
-                        <a href="profile.php" class="admin-menu-item" role="menuitem">My Profile</a>
-                        <a href="dashboard.php#settings" class="admin-menu-item" role="menuitem">Settings</a>
+                        <a href="settings.php" class="admin-menu-item" role="menuitem">Settings</a>
                         <a href="index.php" class="admin-menu-item admin-menu-signout" role="menuitem">Sign Out</a>
                     </div>
                 </div>
@@ -113,18 +114,21 @@ $todayClasses = array_filter($classes, static function (array $class) use ($toda
                     <h2 class="mt-1 text-[25px] font-semibold leading-tight tracking-[-.7px] text-[#25313a]">Your Class Schedule</h2>
                     <p class="mt-1 text-[11px] text-[#75818a]">A weekly view of your teaching sessions and locations.</p>
                 </div>
-                <label class="flex items-center gap-2 text-[9px] font-semibold text-[#6e7c85]">
-                    <span>Show</span>
-                    <select id="scheduleDayFilter" class="admin-select">
-                        <option value="">All weekdays</option>
-                        <option value="today">Today only</option>
-                        <option value="1">Monday</option>
-                        <option value="2">Tuesday</option>
-                        <option value="3">Wednesday</option>
-                        <option value="4">Thursday</option>
-                        <option value="5">Friday</option>
-                    </select>
-                </label>
+                <div class="flex items-center gap-2">
+                    <a href="attendance.php" class="admin-outline-button inline-flex h-9 items-center gap-2 px-3"><img src="../icons/check-correct.svg" class="size-3.5" alt="" aria-hidden="true">Start attendance</a>
+                    <label class="flex items-center gap-2 text-[9px] font-semibold text-[#6e7c85]">
+                        <span>Show</span>
+                        <select id="scheduleDayFilter" class="admin-select">
+                            <option value="">All weekdays</option>
+                            <option value="today">Today only</option>
+                            <option value="1">Monday</option>
+                            <option value="2">Tuesday</option>
+                            <option value="3">Wednesday</option>
+                            <option value="4">Thursday</option>
+                            <option value="5">Friday</option>
+                        </select>
+                    </label>
+                </div>
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Schedule summary">

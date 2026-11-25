@@ -1,5 +1,9 @@
 <?php
 
+if (!defined('PASSWORD_RESET_SECRET')) {
+    define('PASSWORD_RESET_SECRET', getenv('PASSWORD_RESET_SECRET') ?: 'Yorkshire-Institute-Password-Reset-2026');
+}
+
 class Database
 {
 

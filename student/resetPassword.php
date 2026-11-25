@@ -1,7 +1,131 @@
 <?php
-$feedback = $_SERVER['REQUEST_METHOD'] === 'POST'
-    ? 'Password reset is not connected to an account service yet.'
+declare(strict_types=1);
+
+session_start();
+require_once __DIR__ . '/../config/connection.php';
+
+$feedback = '';
+$feedbackIsError = false;
+$resetEmail = filter_var($_GET['email'] ?? '', FILTER_VALIDATE_EMAIL)
+    ? strtolower(trim((string) $_GET['email']))
     : '';
+$expires = filter_var($_GET['expires'] ?? null, FILTER_VALIDATE_INT);
+$expires = $expires !== false && $expires !== null ? (int) $expires : 0;
+$submittedToken = trim((string) ($_GET['token'] ?? ''));
+$resetLinkValid = false;
+$codeVerified = false;
+$passwordResetComplete = false;
+
+function resetLinkToken(string $email, int $expires): string
+{
+    $payload = strtolower($email) . '|' . $expires;
+    $digest = substr(hash_hmac('sha256', $payload, PASSWORD_RESET_SECRET, true), 0, 10);
+    return rtrim(strtr(base64_encode($digest), '+/', '-_'), '=');
+}
+
+function findResetStudent(string $email): ?array
+{
+    $result = Database::search(
+        "SELECT u.id AS user_id, u.email, c.verify_code
+         FROM users AS u
+         INNER JOIN user_credential AS c ON c.users_id = u.id
+         INNER JOIN student_profiles AS sp ON sp.users_id = u.id
+         INNER JOIN status AS s ON s.id = u.status_id
+         WHERE u.email = ? AND s.status = 'active'
+         LIMIT 1",
+        's',
+        [$email]
+    );
+    return $result->fetch_assoc() ?: null;
+}
+
+if ($resetEmail !== '' && $expires > time() && $submittedToken !== '') {
+    $expectedToken = resetLinkToken($resetEmail, $expires);
+    $resetLinkValid = hash_equals($expectedToken, $submittedToken);
+}
+
+if ($resetLinkValid) {
+    $verificationKey = $resetEmail . '|' . $expires . '|' . $submittedToken;
+    $codeVerified = ($_SESSION['student_reset_verified'] ?? '') === $verificationKey;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $resetLinkValid) {
+    $action = $_POST['action'] ?? '';
+
+    if ($action === 'verify_code') {
+        $code = strtoupper(trim((string) ($_POST['verification_code'] ?? '')));
+        if (!preg_match('/^[A-Z0-9]{8}$/', $code)) {
+            $feedback = 'Enter the complete 8-character verification code.';
+            $feedbackIsError = true;
+        } else {
+            try {
+                $student = findResetStudent($resetEmail);
+            } catch (Throwable $error) {
+                error_log('Password reset code lookup failed: ' . $error->getMessage());
+                $student = null;
+            }
+
+            if (!$student || !hash_equals((string) $student['verify_code'], $code)) {
+                $feedback = 'The verification code is incorrect or expired.';
+                $feedbackIsError = true;
+            } else {
+                $_SESSION['student_reset_verified'] = $resetEmail . '|' . $expires . '|' . $submittedToken;
+                $codeVerified = true;
+                $feedback = 'Email and code verified. You can now create a new password.';
+            }
+        }
+    }
+
+    if ($action === 'reset_password') {
+        $verificationKey = $resetEmail . '|' . $expires . '|' . $submittedToken;
+        if (($_SESSION['student_reset_verified'] ?? '') !== $verificationKey) {
+            $feedback = 'Verify your email and code again before resetting the password.';
+            $feedbackIsError = true;
+            $codeVerified = false;
+        } else {
+            $password = (string) ($_POST['new_password'] ?? '');
+            $confirmation = (string) ($_POST['confirm_password'] ?? '');
+
+            if (strlen($password) < 8) {
+                $feedback = 'The new password must contain at least 8 characters.';
+                $feedbackIsError = true;
+            } elseif (!preg_match('/[A-Z]/', $password) || !preg_match('/[\d\p{P}\p{S}]/u', $password)) {
+                $feedback = 'The new password must contain a capital letter and a number or symbol.';
+                $feedbackIsError = true;
+            } elseif (!hash_equals($password, $confirmation)) {
+                $feedback = 'The passwords do not match.';
+                $feedbackIsError = true;
+            } else {
+                $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+                if ($passwordHash === false) {
+                    $feedback = 'The password could not be changed right now.';
+                    $feedbackIsError = true;
+                } else {
+                    try {
+                        $student = findResetStudent($resetEmail);
+                        if (!$student) {
+                            throw new RuntimeException('Student account not found.');
+                        }
+                        Database::iud(
+                            'UPDATE user_credential SET password_hash = ?, verify_code = NULL WHERE users_id = ?',
+                            'si',
+                            [$passwordHash, (int) $student['user_id']]
+                        );
+                        unset($_SESSION['student_reset_verified']);
+                        $codeVerified = false;
+                        $passwordResetComplete = true;
+                        $feedback = 'Password reset successfully. You can now sign in.';
+                        $feedbackIsError = false;
+                    } catch (Throwable $error) {
+                        error_log('Student password reset failed: ' . $error->getMessage());
+                        $feedback = 'The password could not be changed right now. Please try again.';
+                        $feedbackIsError = true;
+                    }
+                }
+            }
+        }
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -47,9 +171,29 @@ $feedback = $_SERVER['REQUEST_METHOD'] === 'POST'
         <section class="reset-panel">
             <div class="reset-card">
                 <h2>Student Password Reset</h2>
-                <p class="reset-intro">Please enter a new, strong password for your student account.</p>
-
-                <form id="resetForm" method="POST" action="resetPassword.php">
+                <?php if ($feedback !== ''): ?>
+                    <p class="reset-feedback <?= $feedbackIsError ? 'reset-error' : '' ?>" role="<?= $feedbackIsError ? 'alert' : 'status' ?>"><?= htmlspecialchars($feedback, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
+                <?php if ($passwordResetComplete): ?>
+                    <p class="reset-intro">Your password was changed successfully.</p>
+                    <a class="reset-submit reset-complete-button" href="../transition.php?to=signin">Return to Student Sign-In</a>
+                <?php elseif (!$resetLinkValid): ?>
+                    <p class="reset-intro">This password reset link is invalid or has expired.</p>
+                    <p class="reset-feedback reset-error" role="alert">Request a new reset link from the student sign-in page.</p>
+                <?php elseif (!$codeVerified): ?>
+                    <p class="reset-intro">Enter the 8-character verification code sent to your university email.</p>
+                    <p class="reset-account-email">Reset account: <strong><?= htmlspecialchars($resetEmail, ENT_QUOTES, 'UTF-8') ?></strong></p>
+                    <form id="resetCodeForm" method="POST" action="<?= htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="action" value="verify_code">
+                        <label for="resetVerificationCode">Verification Code</label>
+                        <input id="resetVerificationCode" name="verification_code" type="text" minlength="8" maxlength="8" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" pattern="[A-Z0-9]{8}" placeholder="A1B2C3D4" required>
+                        <button class="reset-submit" type="submit">Verify Email &amp; Code</button>
+                    </form>
+                <?php else: ?>
+                    <p class="reset-intro">Please enter a new, strong password for your student account.</p>
+                    <p class="reset-account-email">Verified account: <strong><?= htmlspecialchars($resetEmail, ENT_QUOTES, 'UTF-8') ?></strong></p>
+                    <form id="resetForm" method="POST" action="<?= htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="action" value="reset_password">
                     <label for="newPassword">New Password</label>
 
                     <span class="reset-input-wrap">
@@ -90,11 +234,8 @@ $feedback = $_SERVER['REQUEST_METHOD'] === 'POST'
 
                     </button>
 
-                    <?php if ($feedback !== ''): ?>
-                        <p class="reset-feedback" role="status"><?= htmlspecialchars($feedback, ENT_QUOTES, 'UTF-8') ?></p>
-                    <?php endif; ?>
-
-                </form>
+                    </form>
+                <?php endif; ?>
 
                 <a class="reset-return" href="../transition.php?to=signin">&larr; &nbsp; Return to login</a>
             </div>

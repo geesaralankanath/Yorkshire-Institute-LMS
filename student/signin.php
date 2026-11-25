@@ -1,5 +1,8 @@
 <?php
 session_start();
+if (empty($_SESSION['student_reset_csrf'])) {
+    $_SESSION['student_reset_csrf'] = bin2hex(random_bytes(32));
+}
 $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QUOTES, 'UTF-8') : '';
 
 ?>
@@ -116,24 +119,27 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                 </span>
                 <div>
                     <h2 id="forgotModalTitle">Recover Password</h2>
-                    <p>Enter the university email linked to your student account to receive reset instructions.</p>
+                    <p id="forgotModalDescription">Enter the university email linked to your student account.</p>
                 </div>
             </header>
 
-            <form class="forgot-modal-form" id="forgotPasswordForm" novalidate>
-                <label for="forgotEmail">University Email</label>
-                <div class="forgot-modal-input">
-                    <img src="../icons/email.png" alt="" aria-hidden="true" width="17" height="17">
-                    <input id="forgotEmail" name="email" type="email" autocomplete="email" placeholder="student.name@yorkshire.edu" required>
-                </div>
+            <section class="forgot-modal-step" data-forgot-step="email">
+                <form class="forgot-modal-form" id="forgotPasswordForm" novalidate>
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['student_reset_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                    <label for="forgotEmail">University Email</label>
+                    <div class="forgot-modal-input">
+                        <img src="../icons/email.png" alt="" aria-hidden="true" width="17" height="17">
+                        <input id="forgotEmail" name="email" type="email" autocomplete="email" placeholder="student.name@yorkshire.edu" required>
+                    </div>
 
-                <button class="forgot-modal-submit" type="submit">
-                    <span>Send Reset Instructions</span>
-                    <img src="../icons/right-arrow.png" alt="" aria-hidden="true" width="17" height="17">
-                </button>
+                    <button class="forgot-modal-submit" type="submit">
+                        <span>Send Reset Link</span>
+                        <img src="../icons/right-arrow.png" alt="" aria-hidden="true" width="17" height="17">
+                    </button>
+                </form>
+            </section>
 
-                <p class="forgot-modal-feedback" id="forgotModalFeedback" role="status" aria-live="polite"></p>
-            </form>
+            <p class="forgot-modal-feedback" id="forgotModalFeedback" role="status" aria-live="polite"></p>
 
             <button class="forgot-modal-return" id="forgotModalReturn" type="button">&larr;&nbsp; Return to Yorkshire Student Login</button>
         </div>

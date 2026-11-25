@@ -113,14 +113,37 @@ document.addEventListener('DOMContentLoaded', function () {
         link.focus();
     });
 
-    form.addEventListener('submit', function (event) {
+    form.addEventListener('submit', async function (event) {
         event.preventDefault();
         if (!form.checkValidity()) {
             form.reportValidity();
             return;
         }
 
-        feedback.textContent = 'Password reset email delivery is not connected yet.';
+        const submitButton = form.querySelector('button[type="submit"]');
+        feedback.textContent = '';
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+            const response = await fetch('process/forgot-password-process.php', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                },
+                body: new URLSearchParams(new FormData(form))
+            });
+            const result = await response.json();
+            feedback.textContent = result.message || 'If the account exists, reset instructions were sent.';
+            if (result.success) {
+                form.reset();
+                email.value = '';
+            }
+        } catch (error) {
+            feedback.textContent = 'Unable to send reset instructions right now. Please try again.';
+        } finally {
+            if (submitButton) submitButton.disabled = false;
+        }
     });
 });
 
@@ -159,6 +182,13 @@ document.addEventListener('DOMContentLoaded', function () {
 //reset password form validation
 
 document.addEventListener('DOMContentLoaded', function () {
+    const resetCodeInput = document.getElementById('resetVerificationCode');
+    if (resetCodeInput) {
+        resetCodeInput.addEventListener('input', function () {
+            resetCodeInput.value = resetCodeInput.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 8);
+        });
+    }
+
     const form = document.getElementById('resetForm');
     const password = document.getElementById('newPassword');
     const confirmation = document.getElementById('confirmPassword');
@@ -203,23 +233,9 @@ document.addEventListener('DOMContentLoaded', function () {
         password.focus();
     });
 
-    form.addEventListener('submit', function (event) {
-        event.preventDefault();
+    form.addEventListener('submit', function () {
         checkPasswords();
-        if (submit.disabled) return;
-
-        password.value = '';
-        confirmation.value = '';
-        password.type = 'password';
-        toggle.setAttribute('aria-pressed', 'false');
-        toggle.setAttribute('aria-label', 'Show new password');
-        checkPasswords();
-
-        successAlert.hidden = false;
-        window.clearTimeout(successTimeout);
-        successTimeout = window.setTimeout(function () {
-            successAlert.hidden = true;
-        }, 5000);
+        // The server validates and updates the password before the page reloads.
     });
 
     successClose.addEventListener('click', function () {

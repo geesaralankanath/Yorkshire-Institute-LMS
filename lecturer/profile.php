@@ -40,9 +40,11 @@ $courses = [
             <a href="dashboard.php" class="admin-nav-link"><img src="../icons/dashboard.svg" alt="" aria-hidden="true">Dashboard</a>
             <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">My Courses</a>
             <a href="schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
+            <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="assignments.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Assignments <span class="ml-auto rounded-full bg-[#fff3cd] px-2 py-0.5 text-[8px] font-bold text-[#9a710b]">18</span></a>
             <a href="students.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">My Students</a>
             <a href="announcements.php" class="admin-nav-link"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true">Announcements</a>
+            <a href="settings.php" class="admin-nav-link"><img src="../icons/dots-three-vertical-bold.svg" alt="" aria-hidden="true">Settings</a>
         </nav>
 
         <div class="mt-auto border-t border-[#dde5e9] px-2 pt-4 text-[8px] leading-[1.55] tracking-[.45px] text-[#8b959e]">
@@ -73,14 +75,13 @@ $courses = [
 
                 <div class="relative">
                     <button id="lecturerProfileButton" class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-[#e7eef3]" type="button" aria-expanded="false" aria-controls="lecturerProfileMenu">
-                        <span id="headerLecturerInitials" class="grid size-8 place-items-center rounded-full bg-[#0a3d61] text-[10px] font-bold text-white">AV</span>
+                        <span id="headerLecturerInitials" class="relative grid size-8 place-items-center overflow-hidden rounded-full bg-[#0a3d61] text-[10px] font-bold text-white"><span id="headerLecturerInitialsText">AV</span><img id="headerLecturerImage" class="absolute inset-0 hidden size-full object-cover" alt=""></span>
                         <span class="hidden leading-tight sm:block"><strong class="block text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></strong><small class="text-[8px] text-[#7c8790]">Faculty Portal</small></span>
                         <img src="../icons/arrow-head.svg" class="hidden size-3 sm:block" alt="" aria-hidden="true">
                     </button>
                     <div id="lecturerProfileMenu" class="admin-popover absolute right-0 top-full mt-2 hidden w-56 py-1.5" role="menu">
                         <div class="border-b border-[#dde5e9] px-3 py-2"><p class="text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></p><p class="mt-0.5 truncate text-[9px] text-[#89939b]"><?= htmlspecialchars($lecturerEmail, ENT_QUOTES, 'UTF-8') ?></p></div>
-                        <a href="profile.php" class="admin-menu-item" role="menuitem">My Profile</a>
-                        <a href="dashboard.php#settings" class="admin-menu-item" role="menuitem">Settings</a>
+                        <a href="settings.php" class="admin-menu-item" role="menuitem">Settings</a>
                         <a href="index.php" class="admin-menu-item admin-menu-signout" role="menuitem">Sign Out</a>
                     </div>
                 </div>
@@ -99,7 +100,18 @@ $courses = [
 
             <section class="admin-panel mt-5 overflow-hidden" aria-label="Lecturer profile">
                 <div class="flex flex-col gap-4 bg-[linear-gradient(115deg,#edf4f8,#f8fafb)] p-5 sm:flex-row sm:items-center sm:px-6">
-                    <span id="profileAvatar" class="grid size-16 shrink-0 place-items-center rounded-full bg-[#0a3d61] text-[18px] font-bold text-white shadow-sm">AV</span>
+                    <div class="flex shrink-0 flex-col items-center gap-2">
+                        <span id="profileAvatar" class="relative grid size-16 place-items-center overflow-hidden rounded-full bg-[#0a3d61] text-[18px] font-bold text-white shadow-sm">
+                            <span id="profileAvatarInitials">AV</span>
+                            <img id="profileAvatarImage" class="absolute inset-0 hidden size-full object-cover" alt="">
+                        </span>
+                        <input id="profileImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose profile photo">
+                        <div class="flex items-center gap-2">
+                            <button id="chooseProfileImage" class="rounded-md border border-[#d6dee4] bg-white px-2 py-1 text-[8px] font-semibold text-[#35536a] hover:bg-[#f4f7f9]" type="button">Change photo</button>
+                            <button id="removeProfileImage" class="hidden rounded-md border border-[#e5d7d7] bg-white px-2 py-1 text-[8px] font-semibold text-[#975256] hover:bg-[#fff7f7]" type="button">Remove</button>
+                        </div>
+                        <small class="text-center text-[7px] text-[#89949b]">JPG, PNG or WebP · Max 5 MB</small>
+                    </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <h3 id="profileDisplayName" class="text-[18px] font-semibold text-[#2e414c]"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></h3>

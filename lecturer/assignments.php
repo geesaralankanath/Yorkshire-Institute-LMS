@@ -42,9 +42,11 @@ $gradingProgress = (int) round(($gradedSubmissions / $totalSubmissions) * 100);
             <a href="dashboard.php" class="admin-nav-link"><img src="../icons/dashboard.svg" alt="" aria-hidden="true">Dashboard</a>
             <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">My Courses</a>
             <a href="schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
+            <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="assignments.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Assignments <span class="ml-auto rounded-full bg-[#fff3cd] px-2 py-0.5 text-[8px] font-bold text-[#9a710b]">18</span></a>
             <a href="students.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">My Students</a>
             <a href="announcements.php" class="admin-nav-link"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true">Announcements</a>
+            <a href="settings.php" class="admin-nav-link"><img src="../icons/dots-three-vertical-bold.svg" alt="" aria-hidden="true">Settings</a>
         </nav>
 
         <div class="mt-auto border-t border-[#dde5e9] px-2 pt-4 text-[8px] leading-[1.55] tracking-[.45px] text-[#8b959e]">
@@ -96,8 +98,7 @@ $gradingProgress = (int) round(($gradedSubmissions / $totalSubmissions) * 100);
                             <p class="text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></p>
                             <p class="mt-0.5 truncate text-[9px] text-[#89939b]">alice.varrow@yorkshire.edu</p>
                         </div>
-                        <a href="profile.php" class="admin-menu-item" role="menuitem">My Profile</a>
-                        <a href="dashboard.php#settings" class="admin-menu-item" role="menuitem">Settings</a>
+                        <a href="settings.php" class="admin-menu-item" role="menuitem">Settings</a>
                         <a href="index.php" class="admin-menu-item admin-menu-signout" role="menuitem">Sign Out</a>
                     </div>
                 </div>
@@ -230,7 +231,7 @@ $gradingProgress = (int) round(($gradedSubmissions / $totalSubmissions) * 100);
         </footer>
     </div>
 
-    <dialog id="assignmentReviewDialog" class="w-[min(90vw,560px)] max-w-none rounded-2xl border border-[#d9e1e6] bg-white p-0 text-[#26323a] shadow-2xl backdrop:bg-[#071f32]/55" aria-labelledby="reviewDialogTitle">
+    <dialog id="assignmentReviewDialog" class="m-auto max-h-[92vh] w-[min(94vw,760px)] max-w-none overflow-y-auto rounded-2xl border border-[#d9e1e6] bg-white p-0 text-[#26323a] shadow-2xl backdrop:bg-[#071f32]/55" aria-labelledby="reviewDialogTitle">
         <div class="flex items-start justify-between gap-4 border-b border-[#e2e8ec] px-5 py-4">
             <div>
                 <p id="reviewDialogCode" class="text-[8px] font-bold tracking-[.7px] text-[#718694]"></p>
@@ -246,18 +247,70 @@ $gradingProgress = (int) round(($gradedSubmissions / $totalSubmissions) * 100);
                 <div class="rounded-lg bg-[#f5f8fa] p-3"><small class="block text-[8px] font-bold text-[#89949b]">SUBMITTED</small><strong id="reviewDialogSubmitted" class="mt-1 block text-[10px]"></strong></div>
                 <div class="rounded-lg bg-[#fff8e7] p-3"><small class="block text-[8px] font-bold text-[#9a710b]">TO REVIEW</small><strong id="reviewDialogPending" class="mt-1 block text-[10px] text-[#9a710b]"></strong></div>
             </div>
-            <section class="mt-5">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-[11px] font-semibold">Recent submissions</h3>
-                    <span class="text-[8px] text-[#89949b]">Preview entries</span>
-                </div>
-                <div class="mt-2 divide-y divide-[#e8edf0] rounded-lg border border-[#e2e8ec]">
-                    <article class="flex items-center justify-between gap-3 px-3 py-2.5"><span><strong class="block text-[9px]">Amaya Mitchell</strong><small class="mt-0.5 block text-[8px] text-[#89949b]">Submitted Nov 19, 9:14 AM</small></span><span class="admin-status status-review">Needs review</span></article>
-                    <article class="flex items-center justify-between gap-3 px-3 py-2.5"><span><strong class="block text-[9px]">Daniel Roberts</strong><small class="mt-0.5 block text-[8px] text-[#89949b]">Submitted Nov 19, 10:42 AM</small></span><span class="admin-status status-review">Needs review</span></article>
-                    <article class="flex items-center justify-between gap-3 px-3 py-2.5"><span><strong class="block text-[9px]">Sophie Nguyen</strong><small class="mt-0.5 block text-[8px] text-[#89949b]">Submitted Nov 18, 3:21 PM</small></span><span class="admin-status status-completed">Graded · 86/100</span></article>
-                </div>
-                <p class="mt-2 text-[8px] leading-[1.5] text-[#89949b]">Submission records and grading actions are sample UI data and are not saved.</p>
-            </section>
+            <div class="mt-5 grid gap-4 lg:grid-cols-[minmax(220px,.8fr)_minmax(300px,1.2fr)]">
+                <section>
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-[11px] font-semibold">Student submissions</h3>
+                        <span id="submissionCountLabel" class="text-[8px] text-[#89949b]">3 submissions</span>
+                    </div>
+                    <div id="assignmentSubmissionList" class="mt-2 divide-y divide-[#e8edf0] rounded-lg border border-[#e2e8ec]">
+                        <button class="submission-row flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-[#f7f9fa]" type="button" data-name="Amaya Mitchell" data-id="ST-2846" data-file="Amaya-Mitchell-Market-Entry.pdf" data-submitted="Nov 19, 9:14 AM" data-status="Needs review" data-mark="" aria-pressed="true">
+                            <span class="admin-avatar">AM</span>
+                            <span class="min-w-0 flex-1"><strong class="block truncate text-[9px]">Amaya Mitchell</strong><small class="mt-0.5 block text-[8px] text-[#89949b]">Nov 19, 9:14 AM</small></span>
+                            <span class="submission-status admin-status status-review">Needs review</span>
+                        </button>
+                        <button class="submission-row flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-[#f7f9fa]" type="button" data-name="Daniel Roberts" data-id="ST-2845" data-file="Daniel-Roberts-Market-Entry.docx" data-submitted="Nov 19, 10:42 AM" data-status="Needs review" data-mark="" aria-pressed="false">
+                            <span class="admin-avatar">DR</span>
+                            <span class="min-w-0 flex-1"><strong class="block truncate text-[9px]">Daniel Roberts</strong><small class="mt-0.5 block text-[8px] text-[#89949b]">Nov 19, 10:42 AM</small></span>
+                            <span class="submission-status admin-status status-review">Needs review</span>
+                        </button>
+                        <button class="submission-row flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-[#f7f9fa]" type="button" data-name="Sophie Nguyen" data-id="ST-2844" data-file="Sophie-Nguyen-Market-Entry.pdf" data-submitted="Nov 18, 3:21 PM" data-status="Graded" data-mark="86" aria-pressed="false">
+                            <span class="admin-avatar">SN</span>
+                            <span class="min-w-0 flex-1"><strong class="block truncate text-[9px]">Sophie Nguyen</strong><small class="mt-0.5 block text-[8px] text-[#89949b]">Nov 18, 3:21 PM</small></span>
+                            <span class="submission-status admin-status status-completed">Graded · 86</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="rounded-lg border border-[#e2e8ec] p-4">
+                    <div class="flex items-start justify-between gap-3 border-b border-[#e8edf0] pb-3">
+                        <div>
+                            <p id="submissionStudentId" class="text-[8px] font-bold tracking-[.45px] text-[#89949b]">ST-2846</p>
+                            <h3 id="submissionStudentName" class="mt-1 text-[12px] font-semibold">Amaya Mitchell</h3>
+                        </div>
+                        <span id="submissionStatusBadge" class="admin-status status-review">Needs review</span>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-[8px] font-bold tracking-[.35px] text-[#89949b]">SUBMITTED FILE</p>
+                        <div class="mt-1.5 flex items-center gap-2 rounded-lg bg-[#f5f8fa] px-3 py-2.5">
+                            <img src="../icons/assignment-outline.svg" class="size-4 shrink-0" alt="" aria-hidden="true">
+                            <span id="submissionFileName" class="min-w-0 flex-1 truncate text-[9px] font-semibold text-[#455861]">Amaya-Mitchell-Market-Entry.pdf</span>
+                            <button id="downloadSubmissionButton" class="rounded border border-[#d6dee4] bg-white px-2.5 py-1.5 text-[8px] font-semibold text-[#315d78] hover:bg-[#edf3f7]" type="button">Download</button>
+                        </div>
+                    </div>
+                    <form id="assignmentGradeForm" class="mt-4">
+                        <div class="grid gap-3 sm:grid-cols-[120px_minmax(0,1fr)]">
+                            <label class="block">
+                                <span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Mark</span>
+                                <div class="flex h-10 items-center rounded-lg border border-[#d6dee4] bg-white px-3 focus-within:border-[#7e9cb2] focus-within:ring-2 focus-within:ring-[#2f6e9a]/10">
+                                    <input id="submissionMark" name="mark" type="number" min="0" max="100" required placeholder="0" class="min-w-0 flex-1 border-0 bg-transparent text-[11px] outline-none">
+                                    <span class="text-[9px] text-[#89949b]">/100</span>
+                                </div>
+                            </label>
+                            <label class="block">
+                                <span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Feedback</span>
+                                <textarea id="submissionFeedback" name="feedback" rows="3" maxlength="500" placeholder="Write feedback for the student..." class="w-full resize-y rounded-lg border border-[#d6dee4] bg-white px-3 py-2 text-[9px] leading-[1.5] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></textarea>
+                            </label>
+                        </div>
+                        <p id="assignmentGradeFeedback" class="mt-3 min-h-4 text-[9px] text-[#89949b]" role="status"></p>
+                        <div class="mt-2 flex justify-end">
+                            <button id="saveAssignmentGrade" class="quick-action-button h-9" type="submit">Save grade</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+            <p class="mt-4 text-[8px] leading-[1.5] text-[#89949b]">Download and grading actions are sample UI preview data and are not saved.</p>
+        </div>
         </div>
     </dialog>
 </body>

@@ -1983,6 +1983,98 @@ body.modal-open {
     color: #123b61;
 }
 
+.forgot-modal-progress {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 22px;
+}
+
+.forgot-modal-progress span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #96a0a7;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .25px;
+}
+
+.forgot-modal-progress b {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 1px solid #d9e1e6;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 9px;
+}
+
+.forgot-modal-progress .is-active,
+.forgot-modal-progress .is-complete {
+    color: #315d78;
+}
+
+.forgot-modal-progress .is-active b,
+.forgot-modal-progress .is-complete b {
+    border-color: #315d78;
+    background: #315d78;
+    color: #fff;
+}
+
+.forgot-modal-step.hidden {
+    display: none;
+}
+
+.forgot-code-copy {
+    margin: 0 0 13px;
+    color: #6c737b;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+#forgotCode {
+    width: 100%;
+    height: 48px;
+    border: 1px solid #d6dde3;
+    border-radius: 6px;
+    background: #fff;
+    padding: 0 14px;
+    color: #17384f;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 7px;
+    text-align: center;
+    text-transform: uppercase;
+    outline: none;
+}
+
+#forgotCode:focus {
+    border-color: #7397b7;
+    box-shadow: 0 0 0 3px rgba(41, 99, 146, .12);
+}
+
+.forgot-demo-code {
+    min-height: 17px;
+    margin: 8px 0 0;
+    color: #315d78;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.forgot-code-back {
+    display: block;
+    margin: 10px auto 0;
+    border: 0;
+    background: transparent;
+    color: #6d7880;
+    font-size: 10px;
+    cursor: pointer;
+}
+
 .forgot-modal-close:focus-visible,
 .forgot-modal-submit:focus-visible,
 .forgot-modal-return:focus-visible {
@@ -2189,6 +2281,58 @@ body.modal-open {
     color: #666d75;
     font-size: 12px;
     line-height: 1.26;
+}
+
+.reset-account-email {
+    margin: 10px 0 0;
+    border-radius: 6px;
+    background: #edf3f7;
+    padding: 8px 10px;
+    color: #60717c;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.reset-account-email strong {
+    color: #315d78;
+}
+
+.reset-card #resetVerificationCode {
+    width: 100%;
+    height: 48px;
+    border: 1px solid #d6dde3;
+    border-radius: 6px;
+    background: #fff;
+    padding: 0 14px;
+    color: #17384f;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 7px;
+    text-align: center;
+    text-transform: uppercase;
+    outline: none;
+}
+
+.reset-card #resetVerificationCode:focus {
+    border-color: #7397b7;
+    box-shadow: 0 0 0 3px rgba(41, 99, 146, .12);
+}
+
+.reset-card #resetCodeForm {
+    margin-top: 20px;
+}
+
+.reset-complete-button {
+    display: flex;
+    margin-top: 22px;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.reset-feedback.reset-error {
+    color: #9a3e45;
 }
 
 .reset-card form {

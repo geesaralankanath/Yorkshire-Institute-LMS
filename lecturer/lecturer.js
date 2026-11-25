@@ -263,6 +263,106 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    const submissionRows = Array.from(document.querySelectorAll('.submission-row'));
+    const submissionStudentName = document.getElementById('submissionStudentName');
+    const submissionStudentId = document.getElementById('submissionStudentId');
+    const submissionFileName = document.getElementById('submissionFileName');
+    const submissionStatusBadge = document.getElementById('submissionStatusBadge');
+    const submissionMark = document.getElementById('submissionMark');
+    const submissionFeedback = document.getElementById('submissionFeedback');
+    const gradeFeedback = document.getElementById('assignmentGradeFeedback');
+    const gradeForm = document.getElementById('assignmentGradeForm');
+
+    function selectSubmission(row) {
+        if (!row) return;
+        submissionRows.forEach(function (item) {
+            item.setAttribute('aria-pressed', String(item === row));
+            item.classList.toggle('bg-[#edf3f7]', item === row);
+        });
+        if (submissionStudentName) submissionStudentName.textContent = row.dataset.name || '';
+        if (submissionStudentId) submissionStudentId.textContent = row.dataset.id || '';
+        if (submissionFileName) submissionFileName.textContent = row.dataset.file || '';
+        if (submissionMark) submissionMark.value = row.dataset.mark || '';
+        if (submissionFeedback) submissionFeedback.value = '';
+
+        if (submissionStatusBadge) {
+            const isGraded = row.dataset.status === 'Graded';
+            submissionStatusBadge.textContent = isGraded
+                ? `Graded · ${row.dataset.mark || '0'}`
+                : 'Needs review';
+            submissionStatusBadge.className = `admin-status ${isGraded ? 'status-completed' : 'status-review'}`;
+        }
+        if (gradeFeedback) gradeFeedback.textContent = '';
+    }
+
+    submissionRows.forEach(function (row) {
+        row.addEventListener('click', function () {
+            selectSubmission(row);
+        });
+    });
+
+    const downloadSubmissionButton = document.getElementById('downloadSubmissionButton');
+    if (downloadSubmissionButton) {
+        downloadSubmissionButton.addEventListener('click', function () {
+            const fileName = submissionFileName ? submissionFileName.textContent : 'submission.txt';
+            const studentName = submissionStudentName ? submissionStudentName.textContent : 'Student';
+            const assignmentTitle = document.getElementById('reviewDialogTitle');
+            const content = [
+                'Yorkshire Institute - Sample Assignment Submission',
+                `Assignment: ${assignmentTitle ? assignmentTitle.textContent : 'Assignment'}`,
+                `Student: ${studentName}`,
+                `Student ID: ${submissionStudentId ? submissionStudentId.textContent : ''}`,
+                '',
+                'This is a downloadable preview file for lecturer UI testing.',
+                'The lecturer portal is not yet connected to uploaded student documents.'
+            ].join('\n');
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName.replace(/\.(pdf|docx)$/i, '.txt');
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+            if (gradeFeedback) gradeFeedback.textContent = 'Submission preview downloaded.';
+        });
+    }
+
+    if (gradeForm) {
+        gradeForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            if (!gradeForm.checkValidity()) {
+                gradeForm.reportValidity();
+                return;
+            }
+
+            const mark = Number(submissionMark ? submissionMark.value : 0);
+            if (mark < 0 || mark > 100) {
+                if (gradeFeedback) gradeFeedback.textContent = 'Enter a mark between 0 and 100.';
+                return;
+            }
+
+            const selectedRow = submissionRows.find(function (row) {
+                return row.getAttribute('aria-pressed') === 'true';
+            });
+            if (selectedRow) {
+                selectedRow.dataset.status = 'Graded';
+                selectedRow.dataset.mark = String(mark);
+                const status = selectedRow.querySelector('.submission-status');
+                if (status) {
+                    status.textContent = `Graded · ${mark}`;
+                    status.className = 'submission-status admin-status status-completed';
+                }
+            }
+            if (submissionStatusBadge) {
+                submissionStatusBadge.textContent = `Graded · ${mark}`;
+                submissionStatusBadge.className = 'admin-status status-completed';
+            }
+            if (gradeFeedback) gradeFeedback.textContent = 'Grade preview saved. No marks or feedback were sent to the server.';
+        });
+    }
+
     function closeAssignmentDialog() {
         if (reviewDialog && reviewDialog.open) reviewDialog.close();
     }
@@ -531,6 +631,85 @@ document.addEventListener('DOMContentLoaded', function () {
     const profileOfficeInput = document.getElementById('profileOffice');
     const profileBioInput = document.getElementById('profileBio');
     const profileFeedback = document.getElementById('profileSaveFeedback');
+    const allowedProfileImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    const maxProfileImageSize = 5 * 1024 * 1024;
+
+    function setupProfileImageControls(inputId, chooseButtonId, removeButtonId, imageIds, feedbackId) {
+        const imageInput = document.getElementById(inputId);
+        const chooseButton = document.getElementById(chooseButtonId);
+        const removeButton = document.getElementById(removeButtonId);
+        const imageElements = imageIds.map(function (id) {
+            return document.getElementById(id);
+        }).filter(Boolean);
+        const feedbackElement = document.getElementById(feedbackId);
+        if (!imageInput || !chooseButton) return;
+
+        let imageUrl = '';
+
+        function setPreview(url) {
+            imageElements.forEach(function (image) {
+                image.src = url;
+                image.classList.toggle('hidden', !url);
+            });
+            if (removeButton) removeButton.classList.toggle('hidden', !url);
+        }
+
+        function setFeedback(message) {
+            if (!feedbackElement) return;
+            feedbackElement.textContent = message;
+            feedbackElement.classList.remove('hidden');
+        }
+
+        chooseButton.addEventListener('click', function () {
+            imageInput.click();
+        });
+
+        imageInput.addEventListener('change', function () {
+            const file = imageInput.files && imageInput.files[0];
+            if (!file) return;
+
+            if (!allowedProfileImageTypes.includes(file.type)) {
+                imageInput.value = '';
+                setFeedback('Choose a JPG, PNG, or WebP image.');
+                return;
+            }
+            if (file.size > maxProfileImageSize) {
+                imageInput.value = '';
+                setFeedback('Choose an image smaller than 5 MB.');
+                return;
+            }
+
+            if (imageUrl) URL.revokeObjectURL(imageUrl);
+            imageUrl = URL.createObjectURL(file);
+            setPreview(imageUrl);
+            setFeedback('Photo preview updated. It is not saved to your account.');
+        });
+
+        if (removeButton) {
+            removeButton.addEventListener('click', function () {
+                if (imageUrl) URL.revokeObjectURL(imageUrl);
+                imageUrl = '';
+                imageInput.value = '';
+                setPreview('');
+                setFeedback('Photo preview removed. Changes are not saved to your account.');
+            });
+        }
+    }
+
+    setupProfileImageControls(
+        'profileImageInput',
+        'chooseProfileImage',
+        'removeProfileImage',
+        ['profileAvatarImage', 'headerLecturerImage'],
+        'profileSaveFeedback'
+    );
+    setupProfileImageControls(
+        'settingsProfileImageInput',
+        'settingsChooseProfileImage',
+        'settingsRemoveProfileImage',
+        ['settingsProfileAvatarImage', 'settingsHeaderLecturerImage'],
+        'settingsProfileImageFeedback'
+    );
 
     if (profileForm && profileNameInput && profileEmailInput) {
         profileForm.addEventListener('submit', function (event) {
@@ -558,8 +737,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const initials = nameParts.length > 1
                 ? `${nameParts[0].charAt(0)}${nameParts[nameParts.length - 1].charAt(0)}`.toUpperCase()
                 : (nameParts[0] || '').slice(0, 2).toUpperCase();
-            document.getElementById('profileAvatar').textContent = initials;
-            document.getElementById('headerLecturerInitials').textContent = initials;
+            document.getElementById('profileAvatarInitials').textContent = initials;
+            document.getElementById('headerLecturerInitialsText').textContent = initials;
 
             const contactPreview = document.getElementById('profileContactPreview');
             const contactDetails = [];
@@ -603,4 +782,187 @@ document.addEventListener('DOMContentLoaded', function () {
             if (signInFeedback) signInFeedback.textContent = 'Lecturer sign-in is not connected yet.';
         });
     }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const settingsTabs = Array.from(document.querySelectorAll('[data-lecturer-settings-tab]'));
+    const settingsPanels = Array.from(document.querySelectorAll('[data-lecturer-settings-panel]'));
+    const saveButton = document.getElementById('saveLecturerSettings');
+    const feedback = document.getElementById('lecturerSettingsFeedback');
+
+    if (!settingsTabs.length) return;
+
+    settingsTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            settingsTabs.forEach(function (item) {
+                item.classList.toggle('is-active', item === tab);
+            });
+            settingsPanels.forEach(function (panel) {
+                panel.classList.toggle('hidden', panel.dataset.lecturerSettingsPanel !== tab.dataset.lecturerSettingsTab);
+            });
+        });
+    });
+
+    if (saveButton) {
+        saveButton.addEventListener('click', function () {
+            const original = saveButton.innerHTML;
+            saveButton.innerHTML = '<span aria-hidden="true">&#10003;</span> Changes saved';
+            saveButton.disabled = true;
+            if (feedback) {
+                feedback.textContent = 'Settings preview saved. Changes are not stored to the lecturer account.';
+                feedback.classList.remove('hidden');
+            }
+            window.setTimeout(function () {
+                saveButton.innerHTML = original;
+                saveButton.disabled = false;
+            }, 1800);
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const courseSelect = document.getElementById('attendanceCourse');
+    const durationSelect = document.getElementById('attendanceDuration');
+    const setupForm = document.getElementById('startAttendanceForm');
+    const setupPanel = document.getElementById('attendanceSetup');
+    const liveSession = document.getElementById('attendanceLiveSession');
+    const statusBadge = document.getElementById('attendanceSessionStatus');
+    const timer = document.getElementById('attendanceTimer');
+    const endButton = document.getElementById('endAttendanceButton');
+    const refreshButton = document.getElementById('refreshAttendancePreview');
+    const copyButton = document.getElementById('copyAttendanceCode');
+    const feedback = document.getElementById('attendancePreviewFeedback');
+    let countdownTimer = null;
+    let remainingSeconds = 0;
+    let markedCount = 4;
+
+    if (!courseSelect || !setupForm) return;
+
+    function updateCoursePreview() {
+        const selected = courseSelect.options[courseSelect.selectedIndex];
+        const room = document.getElementById('attendancePreviewRoom');
+        const time = document.getElementById('attendancePreviewTime');
+        const students = document.getElementById('attendancePreviewStudents');
+        if (room) room.textContent = selected.dataset.room || '';
+        if (time) time.textContent = selected.dataset.time || '';
+        if (students) students.textContent = `${selected.dataset.students || '0'} students`;
+    }
+
+    function generateAttendanceCode() {
+        const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const values = new Uint32Array(6);
+        if (window.crypto && window.crypto.getRandomValues) {
+            window.crypto.getRandomValues(values);
+        } else {
+            for (let index = 0; index < values.length; index += 1) {
+                values[index] = Math.floor(Math.random() * 0x100000000);
+            }
+        }
+        return Array.from(values, function (value) {
+            return characters[value % characters.length];
+        }).join('');
+    }
+
+    function formatRemaining(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remaining = seconds % 60;
+        return `${String(minutes).padStart(2, '0')}:${String(remaining).padStart(2, '0')}`;
+    }
+
+    function stopAttendanceSession() {
+        if (countdownTimer) window.clearInterval(countdownTimer);
+        countdownTimer = null;
+        if (timer) {
+            timer.textContent = 'Session closed';
+            timer.className = 'rounded-full bg-[#f1f2f3] px-3 py-1.5 text-[9px] font-bold text-[#7b8388]';
+        }
+        if (statusBadge) {
+            statusBadge.innerHTML = '<i class="size-2 rounded-full bg-[#9aa6ac]"></i> Attendance ended';
+            statusBadge.className = 'inline-flex h-9 items-center gap-2 rounded-full border border-[#d9e3e8] bg-white px-3 text-[9px] font-bold text-[#7b8790]';
+        }
+        if (endButton) endButton.disabled = true;
+        if (feedback) feedback.textContent = 'The attendance session is closed. Preview submissions are locked.';
+        if (setupPanel) setupPanel.classList.remove('hidden');
+    }
+
+    function updateMarkedCounts() {
+        const selected = courseSelect.options[courseSelect.selectedIndex];
+        const total = Number(selected.dataset.students || 0);
+        const markedElement = document.getElementById('liveMarkedCount');
+        const notMarkedElement = document.getElementById('liveNotMarkedCount');
+        if (markedElement) markedElement.textContent = String(markedCount);
+        if (notMarkedElement) notMarkedElement.textContent = String(Math.max(total - markedCount, 0));
+    }
+
+    courseSelect.addEventListener('change', updateCoursePreview);
+
+    setupForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const selected = courseSelect.options[courseSelect.selectedIndex];
+        const code = generateAttendanceCode();
+        const duration = Number(durationSelect ? durationSelect.value : 15);
+        remainingSeconds = duration * 60;
+        markedCount = 4;
+
+        const title = document.getElementById('liveAttendanceTitle');
+        const meta = document.getElementById('liveAttendanceMeta');
+        const codeElement = document.getElementById('liveAttendanceCode');
+        if (title) title.textContent = `${selected.value} — ${selected.dataset.title || ''}`;
+        if (meta) meta.textContent = `${selected.dataset.room || ''} · ${selected.dataset.time || ''}`;
+        if (codeElement) codeElement.textContent = code;
+
+        if (setupPanel) setupPanel.classList.add('hidden');
+        if (liveSession) liveSession.classList.remove('hidden');
+        if (statusBadge) {
+            statusBadge.innerHTML = '<i class="size-2 rounded-full bg-[#397050]"></i> Attendance live';
+            statusBadge.className = 'inline-flex h-9 items-center gap-2 rounded-full border border-[#b9d8c5] bg-[#edf7f1] px-3 text-[9px] font-bold text-[#397050]';
+        }
+        if (timer) timer.textContent = `${formatRemaining(remainingSeconds)} remaining`;
+        if (endButton) endButton.disabled = false;
+        if (feedback) feedback.textContent = 'Attendance preview is live. Students can use the joining code.';
+        updateMarkedCounts();
+
+        if (countdownTimer) window.clearInterval(countdownTimer);
+        countdownTimer = window.setInterval(function () {
+            remainingSeconds -= 1;
+            if (remainingSeconds <= 0) {
+                remainingSeconds = 0;
+                if (timer) timer.textContent = '00:00 · Time ended';
+                stopAttendanceSession();
+                return;
+            }
+            if (timer) timer.textContent = `${formatRemaining(remainingSeconds)} remaining`;
+        }, 1000);
+
+        liveSession.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    if (endButton) {
+        endButton.addEventListener('click', stopAttendanceSession);
+    }
+
+    if (copyButton) {
+        copyButton.addEventListener('click', async function () {
+            const code = document.getElementById('liveAttendanceCode');
+            if (!code) return;
+            try {
+                await navigator.clipboard.writeText(code.textContent);
+                if (feedback) feedback.textContent = 'Joining code copied to clipboard.';
+            } catch (error) {
+                if (feedback) feedback.textContent = `Joining code: ${code.textContent}`;
+            }
+        });
+    }
+
+    if (refreshButton) {
+        refreshButton.addEventListener('click', function () {
+            const selected = courseSelect.options[courseSelect.selectedIndex];
+            const total = Number(selected.dataset.students || 0);
+            markedCount = Math.min(total, markedCount + 1);
+            updateMarkedCounts();
+            if (feedback) feedback.textContent = 'Preview refreshed. Latest sample check-ins are displayed.';
+        });
+    }
+
+    updateCoursePreview();
 });
