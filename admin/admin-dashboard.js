@@ -75,36 +75,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    const addStudentButton = document.getElementById('addStudentButton');
-    const addStudentDialog = document.getElementById('addStudentDialog');
-    const closeAddStudentDialog = document.getElementById('closeAddStudentDialog');
-    const cancelAddStudentDialog = document.getElementById('cancelAddStudentDialog');
-
-    function closeStudentDialog() {
-        if (addStudentDialog && addStudentDialog.open) addStudentDialog.close();
-    }
-
-    if (addStudentButton && addStudentDialog) {
-        addStudentButton.addEventListener('click', function () {
-            addStudentDialog.showModal();
-            const firstNameInput = addStudentDialog.querySelector('[name="first_name"]');
-            if (firstNameInput) firstNameInput.focus();
-        });
-
-        if (addStudentDialog.dataset.open === 'true') {
-            addStudentDialog.showModal();
-            const firstInvalidInput = addStudentDialog.querySelector(':invalid');
-            if (firstInvalidInput) firstInvalidInput.focus();
-        }
-
-        addStudentDialog.addEventListener('click', function (event) {
-            if (event.target === addStudentDialog) closeStudentDialog();
-        });
-    }
-
-    if (closeAddStudentDialog) closeAddStudentDialog.addEventListener('click', closeStudentDialog);
-    if (cancelAddStudentDialog) cancelAddStudentDialog.addEventListener('click', closeStudentDialog);
-
     const tableSearch = document.getElementById('studentTableSearch');
     const headerSearch = document.getElementById('headerStudentSearch');
     const programFilter = document.getElementById('programFilter');

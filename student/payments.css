@@ -1,0 +1,1325 @@
+.student-finance-document {
+    overflow-x: hidden;
+}
+
+.student-payments-page {
+    overflow-x: hidden;
+}
+
+.student-payments-page .dashboard-shell,
+.student-payments-page main {
+    min-width: 0;
+}
+
+.student-payment-primary-action {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #0a3d61;
+    border-radius: 8px;
+    background: #0a3d61;
+    padding: 0 15px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    transition: background-color .16s ease, box-shadow .16s ease;
+}
+
+.student-payment-primary-action:hover,
+.student-payment-primary-action:focus-visible {
+    background: #145579;
+    box-shadow: 0 0 0 3px rgba(49, 93, 120, .13);
+    outline: none;
+}
+
+.student-payment-primary-action img {
+    width: 15px;
+    height: 15px;
+    filter: brightness(0) invert(1);
+}
+
+.student-finance-demo-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid #d5e2e8;
+    border-radius: 10px;
+    background: #f3f8fa;
+    padding: 11px 13px;
+    color: #536b79;
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+.student-finance-demo-notice > span {
+    display: grid;
+    width: 19px;
+    height: 19px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: #dceaf1;
+    color: #315d78;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.student-finance-demo-notice p {
+    margin: 0;
+}
+
+.student-finance-demo-notice strong {
+    color: #315d78;
+}
+
+.student-finance-panel {
+    min-width: 0;
+}
+
+.student-finance-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #e2e8ec;
+    padding: 14px 16px;
+}
+
+.student-finance-panel-heading h3,
+.student-finance-help-card h3 {
+    margin: 0;
+    color: #293943;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.student-finance-panel-heading p {
+    margin: 4px 0 0;
+    color: #89949b;
+    font-size: 9px;
+}
+
+.student-finance-panel-icon,
+.student-finance-method-lock {
+    display: grid;
+    min-width: 33px;
+    height: 33px;
+    flex: none;
+    place-items: center;
+    border: 1px solid #e0e7eb;
+    border-radius: 9px;
+    background: #f5f8fa;
+    color: #42637a;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.student-finance-panel-icon img {
+    width: 17px;
+    height: 17px;
+}
+
+.student-finance-panel-body {
+    padding: 17px;
+}
+
+.student-finance-muted-label {
+    display: block;
+    color: #89949b;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .45px;
+}
+
+.student-finance-progress-track {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e7ecef;
+}
+
+.student-finance-progress-track > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #315d78;
+    transition: width .2s ease;
+}
+
+.student-finance-next-due {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    border: 1px solid #e0e7eb;
+    border-radius: 10px;
+    background: #f8fafb;
+    padding: 11px;
+}
+
+.student-finance-installment-list {
+    display: grid;
+    gap: 0;
+}
+
+.student-finance-installment-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(90px, auto) auto;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #edf0f2;
+    padding: 9px 2px;
+}
+
+.student-finance-installment-row:last-child {
+    border-bottom: 0;
+}
+
+.student-finance-installment-row > div {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+}
+
+.student-finance-installment-row strong {
+    color: #43535d;
+    font-size: 9px;
+}
+
+.student-finance-installment-row small {
+    color: #89949b;
+    font-size: 8px;
+}
+
+.student-finance-installment-amount {
+    text-align: right;
+}
+
+.student-finance-next-due-icon,
+.student-finance-help-icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    place-items: center;
+    border-radius: 9px;
+    background: #eaf1f5;
+}
+
+.student-finance-next-due-icon img,
+.student-finance-help-icon img {
+    width: 18px;
+    height: 18px;
+}
+
+.student-finance-small-action {
+    min-height: 31px;
+    border: 1px solid #9db1be;
+    border-radius: 7px;
+    background: #fff;
+    padding: 0 11px;
+    color: #315d78;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.student-finance-small-action:hover,
+.student-finance-small-action:focus-visible {
+    border-color: #315d78;
+    background: #edf3f7;
+    outline: none;
+}
+
+.student-finance-pill {
+    flex: none;
+    border: 1px solid #d4e4db;
+    border-radius: 999px;
+    background: #edf7f1;
+    padding: 5px 9px;
+    color: #397050;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.student-finance-method-list {
+    display: grid;
+    gap: 0;
+    padding: 4px 15px 0;
+}
+
+.student-finance-method-list > div {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #edf0f2;
+    padding: 10px 0;
+}
+
+.student-finance-method-list > div:last-child {
+    border-bottom: 0;
+}
+
+.student-finance-method-mark {
+    display: grid;
+    width: 32px;
+    height: 29px;
+    flex: none;
+    place-items: center;
+    border: 1px solid #e0e6ea;
+    border-radius: 7px;
+    background: #f7f9fa;
+    color: #3d5a6e;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.student-finance-method-mark img {
+    width: 16px;
+    height: 16px;
+}
+
+.student-finance-method-list > div > span:nth-child(2) {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+}
+
+.student-finance-method-list strong {
+    color: #3b4a54;
+    font-size: 9px;
+}
+
+.student-finance-method-list small {
+    color: #89949b;
+    font-size: 8px;
+}
+
+.student-finance-method-list i {
+    margin-left: auto;
+    color: #628071;
+    font-size: 8px;
+    font-style: normal;
+    font-weight: 700;
+}
+
+.student-finance-method-footnote {
+    margin: 0;
+    border-top: 1px solid #e7ecef;
+    padding: 10px 15px 13px;
+    color: #87939a;
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+.student-finance-account-notice {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    border: 1px solid #d4e4db;
+    border-radius: 10px;
+    background: #f3f8f4;
+    padding: 12px 14px;
+    color: #486b57;
+}
+
+.student-finance-account-notice.is-warning {
+    border-color: #ead9b5;
+    background: #fbf8ee;
+    color: #7e6833;
+}
+
+.student-finance-notice-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .75);
+}
+
+.student-finance-notice-icon img {
+    width: 16px;
+    height: 16px;
+}
+
+.student-finance-account-notice strong {
+    display: block;
+    font-size: 10px;
+}
+
+.student-finance-account-notice p {
+    margin: 3px 0 0;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.student-finance-text-button {
+    border: 0;
+    background: transparent;
+    color: #315d78;
+    font-size: 9px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.student-finance-text-button:hover,
+.student-finance-text-button:focus-visible {
+    color: #0a3d61;
+    outline: none;
+}
+
+.student-finance-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(190px, 1.7fr) repeat(3, minmax(105px, 1fr)) repeat(2, minmax(130px, 1fr)) auto;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #e2e8ec;
+    background: #fbfcfd;
+    padding: 12px 14px;
+}
+
+.student-finance-filter-grid > label,
+.student-finance-search {
+    min-width: 0;
+}
+
+.student-finance-filter-grid select,
+.student-finance-filter-grid input {
+    width: 100%;
+    height: 34px;
+    min-width: 0;
+    border: 1px solid #d9e1e6;
+    border-radius: 7px;
+    background: #fff;
+    padding: 0 9px;
+    color: #40515c;
+    font-size: 9px;
+    outline: none;
+}
+
+.student-finance-filter-grid select:focus,
+.student-finance-filter-grid input:focus {
+    border-color: #829eaf;
+    box-shadow: 0 0 0 2px rgba(49, 93, 120, .1);
+}
+
+.student-finance-search {
+    position: relative;
+    display: block;
+}
+
+.student-finance-search img {
+    position: absolute;
+    top: 50%;
+    left: 9px;
+    width: 14px;
+    height: 14px;
+    transform: translateY(-50%);
+    opacity: .7;
+}
+
+.student-finance-search input {
+    padding-left: 29px;
+}
+
+.student-finance-invoice-filters {
+    grid-template-columns: minmax(190px, 1.7fr) repeat(2, minmax(112px, 1fr)) repeat(2, minmax(130px, 1fr)) minmax(155px, 1.1fr) auto;
+}
+
+.student-finance-table {
+    min-width: 860px;
+}
+
+.student-finance-table td {
+    vertical-align: middle;
+}
+
+.student-finance-table td strong {
+    font-size: 9px;
+}
+
+.student-finance-table td small {
+    display: block;
+    margin-top: 3px;
+    color: #89949b;
+    font-size: 8px;
+}
+
+.student-finance-table .student-finance-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.student-finance-row-button {
+    min-height: 27px;
+    border: 1px solid #d7e0e5;
+    border-radius: 6px;
+    background: #fff;
+    padding: 0 8px;
+    color: #385970;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.student-finance-row-button:hover,
+.student-finance-row-button:focus-visible {
+    border-color: #9eb4c2;
+    background: #f0f5f8;
+    outline: none;
+}
+
+.student-finance-row-button:disabled {
+    cursor: not-allowed;
+    opacity: .48;
+}
+
+.student-finance-table-footer {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #e2e8ec;
+    padding: 8px 14px;
+}
+
+.student-finance-empty {
+    padding: 24px 12px !important;
+    color: #87939a !important;
+    font-size: 10px !important;
+    text-align: center;
+}
+
+.student-finance-help-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+}
+
+.student-finance-help-card p {
+    margin: 6px 0 0;
+    color: #7b8790;
+    font-size: 9px;
+    line-height: 1.55;
+}
+
+.student-finance-modal {
+    width: min(660px, calc(100% - 28px));
+    max-height: min(850px, calc(100dvh - 28px));
+    overflow: auto;
+}
+
+.student-finance-modal .schedule-modal-content {
+    padding: 22px;
+}
+
+.student-payment-stepper {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 20px 0 16px;
+}
+
+.student-payment-stepper span {
+    display: grid;
+    width: 25px;
+    height: 25px;
+    flex: none;
+    place-items: center;
+    border: 1px solid #d5dee4;
+    border-radius: 50%;
+    background: #f5f7f8;
+    color: #798792;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.student-payment-stepper span.is-active {
+    border-color: #315d78;
+    background: #315d78;
+    color: white;
+}
+
+.student-payment-stepper span.is-complete {
+    border-color: #397050;
+    background: #eaf4ee;
+    color: #397050;
+}
+
+.student-payment-stepper i {
+    height: 1px;
+    flex: 1;
+    background: #dce3e7;
+}
+
+.student-payment-step {
+    min-height: 200px;
+}
+
+.student-payment-step[hidden],
+.student-statement-date-grid[hidden] {
+    display: none !important;
+}
+
+.student-payment-step h3 {
+    margin: 0;
+    color: #334653;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.student-payment-step > p {
+    margin: 4px 0 16px;
+    color: #849099;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.student-payment-field {
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+    color: #52616b;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.student-payment-field > span {
+    display: block;
+}
+
+.student-payment-field small {
+    color: #89949b;
+    font-weight: 400;
+}
+
+.student-payment-field input,
+.student-payment-field select {
+    width: 100%;
+    min-height: 38px;
+    border: 1px solid #d5dee4;
+    border-radius: 7px;
+    background: #fff;
+    padding: 8px 10px;
+    color: #344650;
+    font-size: 10px;
+    outline: none;
+}
+
+.student-payment-field input:focus,
+.student-payment-field select:focus {
+    border-color: #7e9cb2;
+    box-shadow: 0 0 0 2px rgba(49, 93, 120, .1);
+}
+
+.student-payment-field-hint {
+    margin: 7px 0 0 !important;
+    color: #667780 !important;
+}
+
+.student-payment-selection-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.student-payment-summary-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    border: 1px dashed #d7e0e5;
+    border-radius: 8px;
+    padding: 14px;
+    color: #849099;
+    font-size: 9px;
+}
+
+.student-payment-form-grid,
+.student-payment-review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.student-payment-field-wide {
+    grid-column: 1 / -1;
+}
+
+.student-payment-safety-note {
+    margin-top: 14px;
+    border: 1px solid #dce5e9;
+    border-radius: 8px;
+    background: #f6f9fa;
+    padding: 10px 11px;
+    color: #667780;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.student-payment-safety-note strong {
+    color: #3e5b6d;
+}
+
+.student-payment-review-grid {
+    margin-top: 14px;
+}
+
+.student-payment-review-item {
+    min-width: 0;
+    border: 1px solid #e2e8ec;
+    border-radius: 8px;
+    background: #fbfcfd;
+    padding: 10px;
+}
+
+.student-payment-review-item small {
+    display: block;
+    color: #8a969d;
+    font-size: 8px;
+}
+
+.student-payment-review-item strong {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-top: 4px;
+    color: #344650;
+    font-size: 10px;
+}
+
+.student-payment-final-review {
+    margin-top: 16px;
+}
+
+.student-payment-final-card {
+    display: grid;
+    gap: 6px;
+    border: 1px solid #dce5e9;
+    border-radius: 9px;
+    background: #f7fafb;
+    padding: 15px;
+}
+
+.student-payment-final-card > span {
+    color: #73828b;
+    font-size: 9px;
+}
+
+.student-payment-final-card > strong {
+    color: #263d4c;
+    font-size: 22px;
+}
+
+.student-payment-final-card > small,
+.student-payment-final-card > p {
+    margin: 0;
+    color: #77868f;
+    font-size: 9px;
+}
+
+.student-payment-confirm-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 16px;
+    color: #4e5e68;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.student-payment-confirm-check input {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    accent-color: #315d78;
+}
+
+.student-payment-processing {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    color: #315d78;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.student-payment-processing[hidden] {
+    display: none !important;
+}
+
+.student-payment-processing > span {
+    width: 13px;
+    height: 13px;
+    border: 2px solid #c5d5df;
+    border-top-color: #315d78;
+    border-radius: 50%;
+    animation: student-finance-spin .7s linear infinite;
+}
+
+@keyframes student-finance-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.student-payment-wizard-actions [hidden] {
+    display: none !important;
+}
+
+.student-finance-success-icon {
+    background: #eaf4ee;
+}
+
+.student-payment-success-details {
+    display: grid;
+    gap: 9px;
+    margin-top: 18px;
+    border: 1px solid #dce5e9;
+    border-radius: 9px;
+    background: #f8fafb;
+    padding: 13px;
+}
+
+.student-payment-success-details strong {
+    color: #334653;
+    font-size: 11px;
+}
+
+.student-payment-success-details span {
+    color: #6f7d86;
+    font-size: 9px;
+}
+
+.student-finance-document-preview {
+    margin-top: 18px;
+    border: 1px solid #e0e6ea;
+    border-radius: 9px;
+    background: #fff;
+    padding: 18px;
+    color: #344650;
+}
+
+.student-finance-document-preview h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.student-finance-document-preview > p {
+    margin: 4px 0 14px;
+    color: #7c8991;
+    font-size: 9px;
+}
+
+.student-finance-document-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 16px;
+    border-top: 1px solid #e5eaed;
+    padding-top: 12px;
+}
+
+.student-finance-document-grid div {
+    min-width: 0;
+}
+
+.student-finance-document-grid small {
+    display: block;
+    color: #89949b;
+    font-size: 8px;
+}
+
+.student-finance-document-grid strong {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-top: 3px;
+    font-size: 9px;
+}
+
+.student-finance-document-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 13px;
+    border-top: 1px solid #dfe6ea;
+    padding-top: 12px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.student-finance-document-total strong {
+    font-size: 14px;
+}
+
+.student-finance-document-demo {
+    margin-top: 14px !important;
+    border-radius: 6px;
+    background: #f2f6f8;
+    padding: 8px;
+    color: #667985 !important;
+    font-size: 8px !important;
+}
+
+.student-finance-print-note {
+    margin: 9px 0 0;
+    color: #849099;
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+.student-statement-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.student-statement-date-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.student-finance-help-content {
+    margin-top: 17px;
+    color: #61717b;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+.student-finance-help-content h3 {
+    margin: 14px 0 4px;
+    color: #344650;
+    font-size: 11px;
+}
+
+.student-finance-help-content h3:first-child {
+    margin-top: 0;
+}
+
+.student-finance-help-content p,
+.student-finance-help-content ul {
+    margin: 4px 0;
+}
+
+.student-finance-help-content ul {
+    padding-left: 18px;
+}
+
+.student-finance-print-sheet {
+    display: none;
+}
+
+.student-finance-status-partially-paid,
+.student-finance-status-partially-refunded,
+.student-finance-status-processing,
+.student-finance-status-requested {
+    background: #e8f1f7;
+    color: #315d78;
+}
+
+.student-finance-status-failed,
+.student-finance-status-rejected,
+.student-finance-status-unpaid {
+    background: #edf1f7;
+    color: #60748b;
+}
+
+html[data-theme="dark"] .student-payment-primary-action {
+    border-color: #0369A1;
+    background: #0369A1;
+    color: #fff;
+}
+
+html[data-theme="dark"] .student-finance-demo-notice,
+html[data-theme="dark"] .student-payment-safety-note,
+html[data-theme="dark"] .student-finance-next-due,
+html[data-theme="dark"] .student-payment-review-item,
+html[data-theme="dark"] .student-payment-success-details,
+html[data-theme="dark"] .student-finance-document-preview,
+html[data-theme="dark"] .student-finance-document-demo,
+html[data-theme="dark"] .student-finance-filter-grid {
+    border-color: #334155;
+    background: #172235;
+    color: #CBD5E1;
+}
+
+html[data-theme="dark"] .student-finance-demo-notice > span,
+html[data-theme="dark"] .student-finance-next-due-icon,
+html[data-theme="dark"] .student-finance-notice-icon,
+html[data-theme="dark"] .student-finance-help-icon,
+html[data-theme="dark"] .student-finance-method-mark,
+html[data-theme="dark"] .student-finance-panel-icon,
+html[data-theme="dark"] .student-finance-method-lock {
+    border-color: #334155;
+    background: #263449;
+    color: #7DD3FC;
+}
+
+html[data-theme="dark"] .student-finance-demo-notice strong,
+html[data-theme="dark"] .student-payment-safety-note strong,
+html[data-theme="dark"] .student-payment-review-item strong,
+html[data-theme="dark"] .student-payment-step h3,
+html[data-theme="dark"] .student-finance-panel-heading h3,
+html[data-theme="dark"] .student-finance-help-card h3,
+html[data-theme="dark"] .student-finance-help-content h3,
+html[data-theme="dark"] .student-payment-success-details strong {
+    color: #E2E8F0;
+}
+
+html[data-theme="dark"] .student-finance-progress-track,
+html[data-theme="dark"] .student-finance-method-list > div,
+html[data-theme="dark"] .student-finance-method-footnote,
+html[data-theme="dark"] .student-finance-panel-heading,
+html[data-theme="dark"] .student-finance-table-footer,
+html[data-theme="dark"] .student-finance-document-grid {
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .student-finance-progress-track {
+    background: #334155;
+}
+
+html[data-theme="dark"] .student-finance-progress-track > span {
+    background: #38BDF8;
+}
+
+html[data-theme="dark"] .student-finance-installment-row {
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .student-finance-installment-row strong,
+html[data-theme="dark"] .student-payment-final-card > strong {
+    color: #E2E8F0;
+}
+
+html[data-theme="dark"] .student-payment-summary-empty,
+html[data-theme="dark"] .student-payment-final-card {
+    border-color: #334155;
+    background: #172235;
+    color: #CBD5E1;
+}
+
+html[data-theme="dark"] .student-payment-final-card > span,
+html[data-theme="dark"] .student-payment-final-card > small,
+html[data-theme="dark"] .student-payment-final-card > p {
+    color: #94A3B8;
+}
+
+html[data-theme="dark"] .student-finance-pill {
+    border-color: #23523f;
+    background: #14372A;
+    color: #86EFAC;
+}
+
+html[data-theme="dark"] .student-finance-small-action,
+html[data-theme="dark"] .student-finance-row-button {
+    border-color: #475569;
+    background: #0F172A;
+    color: #BAE6FD;
+}
+
+html[data-theme="dark"] .student-finance-small-action:hover,
+html[data-theme="dark"] .student-finance-row-button:hover {
+    background: #263449;
+}
+
+html[data-theme="dark"] .student-finance-account-notice {
+    border-color: #23523f;
+    background: #14372A;
+    color: #BBF7D0;
+}
+
+html[data-theme="dark"] .student-finance-account-notice.is-warning {
+    border-color: #65521e;
+    background: #3A3218;
+    color: #FDE68A;
+}
+
+html[data-theme="dark"] .student-finance-text-button {
+    color: #7DD3FC;
+}
+
+html[data-theme="dark"] .student-finance-filter-grid select,
+html[data-theme="dark"] .student-finance-filter-grid input,
+html[data-theme="dark"] .student-payment-field input,
+html[data-theme="dark"] .student-payment-field select {
+    border-color: #475569;
+    background-color: #0F172A;
+    color: #E2E8F0;
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] .student-payment-field,
+html[data-theme="dark"] .student-payment-confirm-check {
+    color: #CBD5E1;
+}
+
+html[data-theme="dark"] .student-payment-processing {
+    color: #7DD3FC;
+}
+
+html[data-theme="dark"] .student-payment-processing > span {
+    border-color: #475569;
+    border-top-color: #38BDF8;
+}
+
+html[data-theme="dark"] .student-payment-stepper span {
+    border-color: #475569;
+    background: #172235;
+    color: #94A3B8;
+}
+
+html[data-theme="dark"] .student-payment-stepper span.is-active {
+    border-color: #0284C7;
+    background: #0369A1;
+    color: #fff;
+}
+
+html[data-theme="dark"] .student-payment-stepper span.is-complete {
+    border-color: #23523f;
+    background: #14372A;
+    color: #86EFAC;
+}
+
+html[data-theme="dark"] .student-payment-review-item strong,
+html[data-theme="dark"] .student-finance-document-preview,
+html[data-theme="dark"] .student-finance-document-preview h3,
+html[data-theme="dark"] .student-finance-document-grid strong,
+html[data-theme="dark"] .student-finance-document-total,
+html[data-theme="dark"] .student-finance-help-content {
+    color: #E2E8F0;
+}
+
+html[data-theme="dark"] .student-payment-success-details span,
+html[data-theme="dark"] .student-finance-help-content p,
+html[data-theme="dark"] .student-finance-help-content ul {
+    color: #CBD5E1;
+}
+
+html[data-theme="dark"] .student-finance-print-note {
+    color: #94A3B8;
+}
+
+html[data-theme="dark"] .student-finance-status-partially-paid,
+html[data-theme="dark"] .student-finance-status-partially-refunded,
+html[data-theme="dark"] .student-finance-status-processing,
+html[data-theme="dark"] .student-finance-status-requested {
+    background: #1e3a52;
+    color: #BAE6FD;
+}
+
+html[data-theme="dark"] .student-finance-status-failed,
+html[data-theme="dark"] .student-finance-status-rejected,
+html[data-theme="dark"] .student-finance-status-unpaid {
+    background: #263449;
+    color: #CBD5E1;
+}
+
+html[data-theme="dark"] .student-finance-next-due-icon img,
+html[data-theme="dark"] .student-finance-method-mark img,
+html[data-theme="dark"] .student-finance-notice-icon img,
+html[data-theme="dark"] .student-finance-panel-icon img,
+html[data-theme="dark"] .student-finance-help-icon img {
+    filter: var(--dark-icon-filter);
+}
+
+@media (max-width: 1100px) {
+    .student-finance-filter-grid,
+    .student-finance-invoice-filters {
+        grid-template-columns: repeat(3, minmax(130px, 1fr));
+    }
+
+    .student-finance-search {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 700px) {
+    .student-finance-demo-notice {
+        font-size: 9px;
+    }
+
+    .student-finance-panel-heading {
+        padding: 12px;
+    }
+
+    .student-finance-panel-body {
+        padding: 13px;
+    }
+
+    .student-finance-filter-grid,
+    .student-finance-invoice-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 10px;
+    }
+
+    .student-finance-search {
+        grid-column: 1 / -1;
+    }
+
+    .student-finance-filter-grid > button {
+        min-height: 34px;
+    }
+
+    .student-finance-account-notice {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .student-finance-text-button.ml-auto {
+        margin-left: 45px;
+    }
+
+    .student-finance-help-card {
+        padding: 13px;
+    }
+
+    .student-finance-modal .schedule-modal-content {
+        padding: 18px 15px;
+    }
+
+    .student-payment-step {
+        min-height: 0;
+        padding-bottom: 12px;
+    }
+
+    .student-payment-form-grid,
+    .student-payment-review-grid,
+    .student-payment-selection-summary,
+    .student-finance-document-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .student-payment-field-wide {
+        grid-column: auto;
+    }
+
+    .student-finance-table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media print {
+    @page {
+        margin: 16mm;
+    }
+
+    body.student-payments-page * {
+        visibility: hidden !important;
+    }
+
+    body.student-payments-page #paymentPrintSheet,
+    body.student-payments-page #paymentPrintSheet * {
+        visibility: visible !important;
+    }
+
+    body.student-payments-page #paymentPrintSheet {
+        position: fixed !important;
+        inset: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+        width: 100% !important;
+        border: 0 !important;
+        background: #fff !important;
+        padding: 0 !important;
+        color: #17232c !important;
+        font-family: Arial, sans-serif !important;
+    }
+
+    .student-finance-print-header {
+        border-bottom: 2px solid #315d78;
+        padding-bottom: 14px;
+    }
+
+    .student-finance-print-header h1 {
+        margin: 0;
+        color: #163d56;
+        font-size: 20pt;
+    }
+
+    .student-finance-print-header p {
+        margin: 5px 0 0;
+        color: #5b6c76;
+        font-size: 9pt;
+    }
+
+    .student-finance-print-heading {
+        margin: 22px 0 5px;
+        font-size: 16pt;
+    }
+
+    .student-finance-print-subtitle {
+        margin: 0 0 18px;
+        color: #53636d;
+        font-size: 9pt;
+    }
+
+    .student-finance-print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 24px;
+        border-top: 1px solid #d7e0e5;
+        padding-top: 12px;
+    }
+
+    .student-finance-print-grid div {
+        font-size: 9pt;
+    }
+
+    .student-finance-print-grid small {
+        display: block;
+        color: #667781;
+        font-size: 8pt;
+    }
+
+    .student-finance-print-grid strong {
+        display: block;
+        margin-top: 3px;
+    }
+
+    .student-finance-print-total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 18px;
+        border-top: 1px solid #b8c5cc;
+        padding-top: 10px;
+        font-size: 12pt;
+        font-weight: 700;
+    }
+
+    .student-finance-print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+        font-size: 8pt;
+    }
+
+    .student-finance-print-table th,
+    .student-finance-print-table td {
+        border: 1px solid #d7e0e5;
+        padding: 7px;
+        text-align: left;
+    }
+
+    .student-finance-print-table th {
+        background: #edf3f7;
+    }
+
+    .student-finance-print-demo {
+        margin-top: 24px;
+        border-top: 1px solid #d7e0e5;
+        padding-top: 10px;
+        color: #53636d;
+        font-size: 8pt;
+    }
+}

@@ -58,6 +58,24 @@ a {
     color: #89939b;
 }
 
+body.dashboard-page #profileButton > .student-profile-shared-avatar {
+    position: relative;
+    overflow: hidden;
+}
+
+body.dashboard-page #profileButton .student-profile-shared-avatar-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+body.dashboard-page #profileButton .student-profile-shared-avatar-image[hidden] {
+    display: none;
+}
+
 .profile-menu-divider {
     border-top: 1px solid #d9e1e6;
 }
@@ -6271,6 +6289,7 @@ html[data-theme="dark"] {
     --dark-muted: #94A3B8;
     --dark-border: #334155;
     --dark-accent: #38BDF8;
+    --dark-icon-filter: brightness(0) saturate(100%) invert(86%) sepia(11%) saturate(359%) hue-rotate(179deg) brightness(102%);
 }
 
 html[data-theme="dark"] .admin-dashboard-page {
@@ -6635,4 +6654,279 @@ html[data-theme="dark"] .admin-quick-card,
 html[data-theme="dark"] .admin-attention-panel,
 html[data-theme="dark"] .admin-system-status {
     background: var(--dark-card) !important;
+}
+
+/* Shared Student Panel theme; the light Student UI remains unchanged. */
+html[data-theme="dark"] body.dashboard-page {
+    background: var(--dark-bg) !important;
+    color: var(--dark-primary);
+}
+
+html[data-theme="dark"] body.dashboard-page .dashboard-shell,
+html[data-theme="dark"] body.dashboard-page main {
+    background-color: var(--dark-bg);
+    color: var(--dark-primary);
+}
+
+html[data-theme="dark"] body.dashboard-page #studentSidebar {
+    border-color: var(--dark-border) !important;
+    background: var(--dark-header) !important;
+    color: var(--dark-primary);
+}
+
+html[data-theme="dark"] body.dashboard-page #studentSidebar > div:first-child > a {
+    border-radius: 10px;
+    background: #E8EEF3;
+    padding: 3px;
+}
+
+html[data-theme="dark"] body.dashboard-page #studentSidebar .student-sidebar-logo {
+    width: 110px;
+    height: 110px;
+    margin: 0;
+}
+
+html[data-theme="dark"] body.dashboard-page #studentSidebar nav a {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page #studentSidebar nav a:hover {
+    background: #1E293B !important;
+    color: var(--dark-accent) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page #studentSidebar nav a[aria-current="page"] {
+    background: #172A3A !important;
+    color: var(--dark-accent) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page #studentSidebar nav img,
+html[data-theme="dark"] body.dashboard-page header.sticky img {
+    filter: brightness(0) saturate(100%) invert(86%) sepia(11%) saturate(359%) hue-rotate(179deg) brightness(102%);
+}
+
+html[data-theme="dark"] body.dashboard-page #studentSidebar > div:last-child {
+    border-color: var(--dark-border) !important;
+    color: var(--dark-muted) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page #studentSidebar > div:last-child strong {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page main [class*="bg-white"],
+html[data-theme="dark"] body.dashboard-page main .panel-shadow,
+html[data-theme="dark"] body.dashboard-page main .course-card,
+html[data-theme="dark"] body.dashboard-page .notification-panel,
+html[data-theme="dark"] body.dashboard-page .profile-menu {
+    border-color: var(--dark-border) !important;
+    background-color: var(--dark-card) !important;
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.dashboard-page main [class*="border-[#"],
+html[data-theme="dark"] body.dashboard-page #studentSidebar,
+html[data-theme="dark"] body.dashboard-page footer {
+    border-color: var(--dark-border) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page main [class*="text-[#"] {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#f5f7"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#f8fafb"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#f4f6"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#edf2f"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#eaf0f"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#e9eef2"] {
+    background-color: #263449 !important;
+}
+
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#fee8e9"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#fdebed"] {
+    background-color: #3F2A2C !important;
+    color: #FCA5A5 !important;
+}
+
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#fff4d8"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#fff1d2"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#fff2c9"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#fff4d2"] {
+    background-color: #3A3218 !important;
+    color: #FDE68A !important;
+}
+
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#eaf4ee"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#eaf1ed"] {
+    background-color: #14372A !important;
+    color: #86EFAC !important;
+}
+
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#edf1f3"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#eaf2f8"],
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[#e8f3f8"] {
+    background-color: #263449 !important;
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page main [class*="bg-[linear-gradient"] {
+    border-color: var(--dark-border) !important;
+    background: var(--dark-card) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page main img[alt="Time"],
+html[data-theme="dark"] body.dashboard-page main img[alt="Location"],
+html[data-theme="dark"] body.dashboard-page main img[alt="Instructor"],
+html[data-theme="dark"] body.dashboard-page main img[alt="Clock Icon"],
+html[data-theme="dark"] body.dashboard-page main img[alt="Check Icon"],
+html[data-theme="dark"] body.dashboard-page main img[alt="Assignment Icon"] {
+    filter: brightness(0) saturate(100%) invert(86%) sepia(11%) saturate(359%) hue-rotate(179deg) brightness(102%);
+}
+
+html[data-theme="dark"] body.dashboard-page .notification-item,
+html[data-theme="dark"] body.dashboard-page .profile-menu-item,
+html[data-theme="dark"] body.dashboard-page .profile-menu-signout,
+html[data-theme="dark"] body.dashboard-page .notification-panel-footer {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page .notification-panel-header,
+html[data-theme="dark"] body.dashboard-page .notification-panel-footer,
+html[data-theme="dark"] body.dashboard-page .profile-menu-header,
+html[data-theme="dark"] body.dashboard-page .profile-menu-divider {
+    border-color: var(--dark-border) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page .notification-item:hover,
+html[data-theme="dark"] body.dashboard-page .profile-menu-item:hover,
+html[data-theme="dark"] body.dashboard-page .profile-menu-signout:hover,
+html[data-theme="dark"] body.dashboard-page .notification-panel-footer:hover {
+    background: #263449 !important;
+    color: var(--dark-accent) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page .admin-icon-button {
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.dashboard-page .course-tab {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page .course-tab[aria-selected="true"] {
+    background: var(--dark-header) !important;
+    color: var(--dark-accent) !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="dark"] body.dashboard-page .course-view-button {
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.dashboard-page .course-view-button[aria-pressed="true"] {
+    background: #0369A1;
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] body.dashboard-page .admin-icon-button:hover,
+html[data-theme="dark"] body.dashboard-page .admin-icon-button:focus-visible {
+    background: #263449;
+}
+
+html[data-theme="dark"] body.dashboard-page .student-page-toast {
+    border-color: var(--dark-border);
+    background: var(--dark-card);
+    color: var(--dark-primary);
+}
+
+html[data-theme="dark"] body.dashboard-page .course-card,
+html[data-theme="dark"] body.dashboard-page main .course-card {
+    border-color: var(--dark-border);
+    box-shadow: 0 12px 30px rgba(2, 6, 23, .28);
+}
+
+html[data-theme="dark"] body.dashboard-page main .course-card-cover {
+    color: var(--dark-primary);
+}
+
+@media (max-width: 700px) {
+    html[data-theme="dark"] body.dashboard-page #studentSidebar > div:first-child > a {
+        padding: 2px;
+    }
+
+    html[data-theme="dark"] body.dashboard-page #studentSidebar .student-sidebar-logo {
+        width: 100px;
+        height: 100px;
+    }
+}
+
+.student-announcement-bell-badge {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    display: grid;
+    min-width: 17px;
+    height: 17px;
+    place-items: center;
+    border: 2px solid #f8fafb;
+    border-radius: 999px;
+    background: #d3424d;
+    color: #fff;
+    font-size: 7px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 0 3px;
+}
+
+.student-announcement-notification-icon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    background: #e8f3f8;
+}
+
+.student-announcement-notification-icon img {
+    width: 14px;
+    height: 14px;
+}
+
+.student-announcement-notification-item {
+    border-bottom: 1px solid #e6ecef;
+    text-decoration: none;
+}
+
+.student-announcement-notification-item:last-child {
+    border-bottom: 0;
+}
+
+html[data-theme="dark"] body.dashboard-page .student-announcement-bell-badge {
+    border-color: #0f172a;
+}
+
+html[data-theme="dark"] body.dashboard-page .student-announcement-notification-icon {
+    background: #334155;
+}
+
+html[data-theme="dark"] body.dashboard-page .student-announcement-notification-item {
+    border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] body.dashboard-page header.sticky button {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page header.sticky button[class*="bg-white"] {
+    border-color: var(--dark-border) !important;
+    background: var(--dark-card) !important;
+}
+
+html[data-theme="dark"] body.dashboard-page main img[src*="search-rounded.svg"],
+html[data-theme="dark"] body.dashboard-page main .admin-summary-icon img,
+html[data-theme="dark"] body.dashboard-page main .admin-attention-icon img,
+html[data-theme="dark"] body.dashboard-page .student-announcement-notification-icon img {
+    filter: var(--dark-icon-filter);
 }

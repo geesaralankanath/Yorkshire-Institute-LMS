@@ -1,0 +1,1220 @@
+.student-assignments-page {
+    background: #f5f7f9;
+}
+
+.assignment-stat,
+.assignment-panel {
+    border: 1px solid #d9e1e6;
+    border-radius: .8rem;
+    background: rgba(255, 255, 255, .76);
+    box-shadow: 0 5px 16px rgba(27, 49, 64, .045);
+}
+
+.assignment-stat {
+    display: flex;
+    min-height: 108px;
+    align-items: center;
+    gap: .85rem;
+    padding: 1rem;
+}
+
+.assignment-stat-primary {
+    border-color: #062d50;
+    background: #062d50;
+    color: #fff;
+    box-shadow: 0 10px 28px rgba(6, 45, 80, .16);
+}
+
+.assignment-stat-icon,
+.assignment-dialog-icon {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    place-items: center;
+    border-radius: .65rem;
+    background: #edf2f5;
+}
+
+.assignment-stat-icon img {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.assignment-stat-primary .assignment-stat-icon {
+    background: rgba(255, 255, 255, .13);
+}
+
+.assignment-stat-primary .assignment-stat-icon img {
+    filter: brightness(0) invert(1);
+}
+
+.assignment-stat-pending {
+    background: #fff3d4;
+}
+
+.assignment-stat-submitted {
+    background: #e8f4ec;
+}
+
+.assignment-stat-overdue {
+    background: #fdebed;
+}
+
+.assignment-stat > div {
+    min-width: 0;
+}
+
+.assignment-stat small,
+.assignment-stat strong,
+.assignment-stat > div > span {
+    display: block;
+}
+
+.assignment-stat small {
+    color: #84909a;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .45px;
+    text-transform: uppercase;
+}
+
+.assignment-stat strong {
+    margin-top: .2rem;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.assignment-stat > div > span {
+    margin-top: .35rem;
+    color: #89949b;
+    font-size: 9px;
+}
+
+.assignment-stat-primary small,
+.assignment-stat-primary > div > span {
+    color: rgba(255, 255, 255, .65);
+}
+
+.assignment-panel {
+    overflow: hidden;
+}
+
+.assignment-demo-note {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    white-space: nowrap;
+    color: #71808a;
+    font-size: 9px;
+}
+
+.assignment-demo-note span {
+    display: grid;
+    width: 1rem;
+    height: 1rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #eaf2f8;
+    color: #35617e;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.assignment-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    align-items: center;
+    padding: .8rem 1rem;
+    border-bottom: 1px solid #e2e8ec;
+}
+
+.assignment-search {
+    position: relative;
+    min-width: min(100%, 240px);
+    flex: 1 1 240px;
+}
+
+.assignment-search img {
+    position: absolute;
+    top: 50%;
+    left: .7rem;
+    width: 1rem;
+    height: 1rem;
+    transform: translateY(-50%);
+    opacity: .65;
+}
+
+.assignment-search input,
+.assignment-select-label select {
+    width: 100%;
+    height: 2.3rem;
+    border: 1px solid #d5dde3;
+    border-radius: .5rem;
+    background: rgba(255, 255, 255, .78);
+    color: #344b5a;
+    font-size: 10px;
+    outline: none;
+}
+
+.assignment-search input {
+    padding: 0 .75rem 0 2.1rem;
+}
+
+.assignment-select-label {
+    min-width: 160px;
+    flex: 0 1 190px;
+}
+
+.assignment-select-label select {
+    padding: 0 .65rem;
+}
+
+.assignment-search input:focus,
+.assignment-select-label select:focus,
+.assignment-form-grid input:focus,
+.assignment-form-grid textarea:focus {
+    border-color: #7898ad;
+    box-shadow: 0 0 0 3px rgba(50, 111, 152, .1);
+}
+
+.assignment-clear-button,
+.assignment-button-secondary {
+    min-height: 2.25rem;
+    padding: .5rem .85rem;
+    border: 1px solid #d5dde3;
+    border-radius: .5rem;
+    background: #fff;
+    color: #455d6d;
+    font-size: 9px;
+    font-weight: 600;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.assignment-clear-button:hover,
+.assignment-button-secondary:hover {
+    border-color: #b6c6d0;
+    background: #f4f7f9;
+}
+
+.assignment-status-filters {
+    display: flex;
+    gap: .35rem;
+    overflow-x: auto;
+    padding: .65rem 1rem;
+    border-bottom: 1px solid #e2e8ec;
+    scrollbar-width: thin;
+}
+
+.assignment-status-filters button {
+    display: inline-flex;
+    min-height: 1.9rem;
+    flex: none;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .65rem;
+    border: 1px solid transparent;
+    border-radius: .45rem;
+    color: #687780;
+    font-size: 9px;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.assignment-status-filters button:hover {
+    background: #f0f4f6;
+}
+
+.assignment-status-filters button.is-active {
+    border-color: #d7e2e9;
+    background: #eaf1f5;
+    color: #244b66;
+    font-weight: 700;
+}
+
+.assignment-status-filters button span {
+    min-width: 1rem;
+    padding: .1rem .25rem;
+    border-radius: 999px;
+    background: rgba(120, 139, 151, .12);
+    text-align: center;
+    font-size: 8px;
+}
+
+.assignment-table-wrap {
+    position: relative;
+    overflow-x: auto;
+}
+
+.assignment-table {
+    width: 100%;
+    min-width: 930px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.assignment-table th {
+    height: 2.5rem;
+    padding: .6rem .7rem;
+    background: #f8fafb;
+    color: #7d8992;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.assignment-table th:first-child,
+.assignment-table td:first-child {
+    padding-left: 1rem;
+}
+
+.assignment-table td {
+    height: 4.15rem;
+    padding: .55rem .7rem;
+    border-top: 1px solid #e7ecef;
+    color: #56636c;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.assignment-table tbody tr {
+    transition: background-color .15s ease;
+}
+
+.assignment-table tbody tr:hover {
+    background: rgba(239, 244, 247, .66);
+}
+
+.assignment-title-button {
+    display: block;
+    max-width: 230px;
+    overflow: hidden;
+    color: #2f4d62;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.assignment-title-button:hover {
+    color: #1768a0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.assignment-course-cell strong,
+.assignment-course-cell small {
+    display: block;
+}
+
+.assignment-course-cell strong {
+    max-width: 185px;
+    overflow: hidden;
+    color: #455660;
+    font-size: 9px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+}
+
+.assignment-course-cell small {
+    margin-top: .18rem;
+    color: #97a1a8;
+    font-size: 8px;
+}
+
+.assignment-status-badge {
+    display: inline-flex;
+    min-height: 1.35rem;
+    align-items: center;
+    padding: .25rem .55rem;
+    border-radius: 999px;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.assignment-status-badge.status-pending {
+    background: #edf1f3;
+    color: #65717a;
+}
+
+.assignment-status-badge.status-due-soon {
+    background: #fff1d2;
+    color: #946600;
+}
+
+.assignment-status-badge.status-submitted {
+    background: #e6f4eb;
+    color: #34704d;
+}
+
+.assignment-status-badge.status-overdue {
+    background: #fde8e9;
+    color: #c33b46;
+}
+
+.assignment-status-badge.status-graded {
+    background: #e8effb;
+    color: #365b96;
+}
+
+.assignment-row-menu-wrap {
+    position: relative;
+}
+
+.assignment-row-menu-button {
+    display: grid;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border-radius: .4rem;
+    color: #65727a;
+    font-weight: 700;
+}
+
+.assignment-row-menu-button:hover,
+.assignment-row-menu-button[aria-expanded="true"] {
+    background: #eaf0f4;
+}
+
+.assignment-row-menu {
+    position: absolute;
+    top: 2rem;
+    right: 0;
+    z-index: 20;
+    width: 10.5rem;
+    padding: .3rem;
+    border: 1px solid #d9e1e6;
+    border-radius: .55rem;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(20, 42, 57, .15);
+}
+
+.assignment-row-menu.hidden,
+.assignment-empty.hidden {
+    display: none;
+}
+
+.assignment-row-menu button {
+    width: 100%;
+    padding: .55rem .6rem;
+    border-radius: .35rem;
+    color: #52616b;
+    font-size: 9px;
+    text-align: left;
+}
+
+.assignment-row-menu button:hover:not(:disabled) {
+    background: #f1f5f7;
+    color: #1e425c;
+}
+
+.assignment-row-menu button:disabled {
+    color: #a7afb4;
+    cursor: not-allowed;
+}
+
+.assignment-empty {
+    display: grid;
+    min-height: 190px;
+    place-content: center;
+    justify-items: center;
+    color: #7c8991;
+    text-align: center;
+}
+
+.assignment-empty > span {
+    display: grid;
+    width: 2.4rem;
+    height: 2.4rem;
+    margin-bottom: .65rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #edf2f5;
+}
+
+.assignment-empty img {
+    width: 1rem;
+}
+
+.assignment-empty strong {
+    color: #4a5d69;
+    font-size: 11px;
+}
+
+.assignment-empty p {
+    margin-top: .3rem;
+    font-size: 9px;
+}
+
+.assignment-pagination {
+    display: flex;
+    min-height: 3.2rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .65rem 1rem;
+    border-top: 1px solid #e2e8ec;
+    color: #89949b;
+    font-size: 9px;
+}
+
+.assignment-pagination > div {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+
+.assignment-pagination button {
+    display: grid;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border: 1px solid #d9e1e6;
+    border-radius: .4rem;
+    background: #fff;
+    color: #405666;
+}
+
+.assignment-pagination button:disabled {
+    color: #b1bac0;
+    cursor: not-allowed;
+}
+
+.upcoming-deadline-list {
+    padding: .3rem 1rem;
+}
+
+.upcoming-deadline {
+    display: flex;
+    width: 100%;
+    gap: .7rem;
+    align-items: flex-start;
+    padding: .8rem 0;
+    border-bottom: 1px solid #edf0f2;
+    text-align: left;
+}
+
+.upcoming-deadline:last-child {
+    border-bottom: 0;
+}
+
+.upcoming-deadline-date {
+    display: grid;
+    width: 2.25rem;
+    min-height: 2.5rem;
+    flex: none;
+    align-content: center;
+    justify-items: center;
+    border-radius: .5rem;
+    background: #edf2f5;
+    color: #425e70;
+}
+
+.upcoming-deadline-date strong {
+    font-size: 13px;
+    line-height: 1.1;
+}
+
+.upcoming-deadline-date small {
+    margin-top: .15rem;
+    font-size: 7px;
+    text-transform: uppercase;
+}
+
+.upcoming-deadline.is-urgent .upcoming-deadline-date {
+    background: #fdebed;
+    color: #bf3d48;
+}
+
+.upcoming-deadline-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.upcoming-deadline-copy strong,
+.upcoming-deadline-copy small,
+.upcoming-deadline-copy span {
+    display: block;
+}
+
+.upcoming-deadline-copy strong {
+    overflow: hidden;
+    color: #40515b;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.upcoming-deadline-copy small {
+    margin-top: .2rem;
+    color: #8a969d;
+    font-size: 8px;
+}
+
+.upcoming-deadline-copy span {
+    margin-top: .3rem;
+    color: #607989;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.upcoming-deadline:hover .upcoming-deadline-copy strong {
+    color: #1768a0;
+    text-decoration: underline;
+}
+
+.upcoming-empty {
+    padding: 1.4rem .25rem;
+    color: #89949b;
+    font-size: 9px;
+    text-align: center;
+}
+
+.assignment-prototype-note {
+    border: 1px solid #e1e8ec;
+    border-radius: .55rem;
+    background: rgba(255, 255, 255, .56);
+    padding: .7rem .85rem;
+    color: #77858e;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.assignment-prototype-note strong {
+    color: #556b79;
+}
+
+.assignment-dialog {
+    width: min(680px, calc(100vw - 1.5rem));
+    max-width: none;
+    max-height: min(90vh, 850px);
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    border: 1px solid #d9e1e6;
+    border-radius: .9rem;
+    background: #fdfefe;
+    color: #293943;
+    box-shadow: 0 24px 70px rgba(13, 35, 51, .22);
+}
+
+.assignment-dialog::backdrop {
+    background: rgba(7, 31, 50, .58);
+    backdrop-filter: blur(2px);
+}
+
+.assignment-dialog-content {
+    position: relative;
+    max-height: min(90vh, 850px);
+    overflow: auto;
+    padding: 1.25rem;
+}
+
+.assignment-dialog-close {
+    position: absolute;
+    top: .85rem;
+    right: .9rem;
+    z-index: 2;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: .5rem;
+    color: #6d7a82;
+    font-size: 22px;
+}
+
+.assignment-dialog-close:hover {
+    background: #edf2f5;
+    color: #263d4c;
+}
+
+.assignment-dialog-header {
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    padding: .1rem 2.3rem 1rem 0;
+    border-bottom: 1px solid #e3e9ec;
+}
+
+.assignment-dialog-icon {
+    width: 2.7rem;
+    height: 2.7rem;
+    background: #eaf1f5;
+}
+
+.assignment-dialog-icon img {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.assignment-dialog-header p {
+    color: #89949b;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .7px;
+}
+
+.assignment-dialog-header h2 {
+    margin-top: .2rem;
+    color: #293943;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.assignment-dialog-header span:not(.assignment-dialog-icon) {
+    display: block;
+    margin-top: .15rem;
+    color: #829099;
+    font-size: 9px;
+}
+
+.assignment-details-content,
+.assignment-history-content {
+    padding: 1rem 0 .25rem;
+}
+
+.assignment-detail-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .85rem;
+    padding: .7rem .8rem;
+    border: 1px solid #e6ecef;
+    border-radius: .6rem;
+    background: #f8fafb;
+    color: #75828a;
+    font-size: 9px;
+}
+
+.assignment-detail-status strong {
+    color: #4b606d;
+    font-weight: 600;
+}
+
+.assignment-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
+}
+
+.assignment-detail-grid > div,
+.assignment-detail-section {
+    min-width: 0;
+    padding: .7rem .75rem;
+    border: 1px solid #e5eaed;
+    border-radius: .55rem;
+    background: #fff;
+}
+
+.assignment-detail-grid small,
+.assignment-detail-grid strong {
+    display: block;
+}
+
+.assignment-detail-grid small,
+.assignment-detail-section h3 {
+    color: #839098;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+}
+
+.assignment-detail-grid strong {
+    margin-top: .28rem;
+    overflow-wrap: anywhere;
+    color: #425864;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.assignment-detail-section {
+    margin-top: .6rem;
+}
+
+.assignment-detail-section p {
+    margin-top: .35rem;
+    color: #65747d;
+    font-size: 9px;
+    line-height: 1.55;
+    white-space: pre-line;
+}
+
+.assignment-attachment-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-top: .55rem;
+}
+
+.assignment-attachment-list span {
+    padding: .35rem .5rem;
+    border-radius: .35rem;
+    background: #edf3f6;
+    color: #4c6676;
+    font-size: 8px;
+}
+
+.assignment-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5rem;
+    margin-top: 1rem;
+    padding-top: .85rem;
+    border-top: 1px solid #e3e9ec;
+}
+
+.assignment-button-primary {
+    min-height: 2.35rem;
+    padding: .55rem .9rem;
+    border: 1px solid #062d50;
+    border-radius: .5rem;
+    background: #062d50;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    transition: background-color .15s ease;
+}
+
+.assignment-button-primary:hover:not(:disabled) {
+    background: #10486e;
+}
+
+.assignment-button-primary:disabled {
+    border-color: #aab6bd;
+    background: #aab6bd;
+    cursor: not-allowed;
+}
+
+.assignment-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    padding-top: 1rem;
+}
+
+.assignment-form-grid label {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: .3rem;
+    color: #536873;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.assignment-form-grid label > span {
+    color: #526671;
+}
+
+.assignment-form-grid label > span b {
+    color: #c3434c;
+}
+
+.assignment-form-full {
+    grid-column: 1 / -1;
+}
+
+.assignment-form-grid input,
+.assignment-form-grid textarea {
+    width: 100%;
+    min-height: 2.3rem;
+    padding: .55rem .65rem;
+    border: 1px solid #d5dfe4;
+    border-radius: .45rem;
+    background: #fff;
+    color: #344b5a;
+    font-size: 10px;
+    outline: none;
+}
+
+.assignment-form-grid input[readonly] {
+    background: #f5f8f9;
+    color: #667780;
+}
+
+.assignment-form-grid textarea {
+    min-height: 6rem;
+    resize: vertical;
+}
+
+.assignment-form-grid input[type="file"] {
+    min-height: 2.8rem;
+    padding: .4rem;
+}
+
+.assignment-form-grid input[type="file"]::file-selector-button {
+    margin-right: .55rem;
+    padding: .45rem .6rem;
+    border: 0;
+    border-radius: .35rem;
+    background: #eaf1f5;
+    color: #365a72;
+    font-size: 9px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.assignment-form-grid label small {
+    color: #8a969d;
+    font-size: 8px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.assignment-file-summary {
+    padding: .6rem .7rem;
+    border: 1px dashed #cfdbe1;
+    border-radius: .45rem;
+    background: #f8fafb;
+    color: #70808a;
+    font-size: 9px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.assignment-file-summary strong {
+    color: #3e5868;
+}
+
+.assignment-file-summary small {
+    display: block;
+    margin-top: .15rem;
+    color: #87949b;
+}
+
+.assignment-form-feedback {
+    min-height: .5rem;
+    margin-top: .6rem;
+    color: #bd3b46;
+    font-size: 9px;
+}
+
+.assignment-form-feedback:empty {
+    display: none;
+}
+
+.assignment-history-entry {
+    padding: .8rem;
+    border: 1px solid #e3e9ec;
+    border-radius: .6rem;
+    background: #fff;
+}
+
+.assignment-history-entry + .assignment-history-entry {
+    margin-top: .55rem;
+}
+
+.assignment-history-entry header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .4rem;
+    align-items: center;
+}
+
+.assignment-history-entry h3 {
+    color: #405560;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.assignment-history-entry p,
+.assignment-history-entry small {
+    display: block;
+    margin-top: .4rem;
+    color: #718089;
+    font-size: 9px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.assignment-history-entry small {
+    color: #89959c;
+    font-size: 8px;
+}
+
+.assignment-history-empty {
+    padding: 1.5rem .5rem;
+    color: #7e8b93;
+    font-size: 9px;
+    text-align: center;
+}
+
+@media (max-width: 639px) {
+    .assignment-stat {
+        min-height: 94px;
+    }
+
+    .assignment-filter-bar {
+        align-items: stretch;
+    }
+
+    .assignment-search,
+    .assignment-select-label {
+        flex-basis: 100%;
+    }
+
+    .assignment-clear-button {
+        align-self: flex-start;
+    }
+
+    .assignment-detail-grid,
+    .assignment-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .assignment-form-full {
+        grid-column: auto;
+    }
+
+    .assignment-dialog-content {
+        padding: 1rem;
+    }
+
+    .assignment-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .assignment-pagination > div {
+        align-self: flex-end;
+    }
+}
+
+html[data-theme="dark"] body.student-assignments-page {
+    background: #0f172a !important;
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] body.student-assignments-page header.sticky,
+html[data-theme="dark"] body.student-assignments-page footer,
+html[data-theme="dark"] body.student-assignments-page #studentSidebar {
+    border-color: #334155 !important;
+    background: #111827 !important;
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] body.student-assignments-page #studentSidebar nav a[aria-current="page"] {
+    background: #24384b !important;
+    color: #d8eefa !important;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-panel,
+html[data-theme="dark"] body.student-assignments-page .assignment-dialog,
+html[data-theme="dark"] body.student-assignments-page .assignment-row-menu {
+    border-color: #334155;
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-stat:not(.assignment-stat-primary) {
+    border-color: #334155;
+    background: #1e293b;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-stat small,
+html[data-theme="dark"] body.student-assignments-page .assignment-stat > div > span,
+html[data-theme="dark"] body.student-assignments-page .assignment-demo-note,
+html[data-theme="dark"] body.student-assignments-page .assignment-pagination,
+html[data-theme="dark"] body.student-assignments-page .assignment-prototype-note,
+html[data-theme="dark"] body.student-assignments-page .assignment-dialog-header p,
+html[data-theme="dark"] body.student-assignments-page .assignment-dialog-header span:not(.assignment-dialog-icon) {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-stat strong,
+html[data-theme="dark"] body.student-assignments-page main h2,
+html[data-theme="dark"] body.student-assignments-page main h3,
+html[data-theme="dark"] body.student-assignments-page .assignment-dialog-header h2,
+html[data-theme="dark"] body.student-assignments-page .assignment-empty strong {
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-prototype-note,
+html[data-theme="dark"] body.student-assignments-page .assignment-detail-status,
+html[data-theme="dark"] body.student-assignments-page .assignment-detail-grid > div,
+html[data-theme="dark"] body.student-assignments-page .assignment-detail-section,
+html[data-theme="dark"] body.student-assignments-page .assignment-history-entry,
+html[data-theme="dark"] body.student-assignments-page .assignment-file-summary {
+    border-color: #334155;
+    background: #162235;
+    color: #aebdca;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-table th {
+    background: #172335;
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-table td,
+html[data-theme="dark"] body.student-assignments-page .assignment-table td strong,
+html[data-theme="dark"] body.student-assignments-page .assignment-course-cell strong,
+html[data-theme="dark"] body.student-assignments-page .upcoming-deadline-copy strong,
+html[data-theme="dark"] body.student-assignments-page .assignment-history-entry h3 {
+    border-color: #334155;
+    color: #d2dce5;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-table tbody tr:hover,
+html[data-theme="dark"] body.student-assignments-page .assignment-status-filters button:hover,
+html[data-theme="dark"] body.student-assignments-page .assignment-row-menu button:hover:not(:disabled) {
+    background: #25364a;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-status-filters button.is-active {
+    border-color: #3b5368;
+    background: #263d51;
+    color: #dcebf5;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-search input,
+html[data-theme="dark"] body.student-assignments-page .assignment-select-label select,
+html[data-theme="dark"] body.student-assignments-page .assignment-form-grid input,
+html[data-theme="dark"] body.student-assignments-page .assignment-form-grid textarea {
+    border-color: #475569;
+    background: #0f172a;
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-form-grid input[readonly] {
+    background: #1a283a;
+    color: #aebdca;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-clear-button,
+html[data-theme="dark"] body.student-assignments-page .assignment-button-secondary,
+html[data-theme="dark"] body.student-assignments-page .assignment-pagination button {
+    border-color: #475569;
+    background: #1e293b;
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-dialog-icon,
+html[data-theme="dark"] body.student-assignments-page .assignment-detail-status,
+html[data-theme="dark"] body.student-assignments-page .assignment-attachment-list span {
+    background: #26384a;
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-dialog-header,
+html[data-theme="dark"] body.student-assignments-page .assignment-dialog-actions,
+html[data-theme="dark"] body.student-assignments-page .assignment-filter-bar,
+html[data-theme="dark"] body.student-assignments-page .assignment-status-filters,
+html[data-theme="dark"] body.student-assignments-page .assignment-pagination,
+html[data-theme="dark"] body.student-assignments-page .assignment-table td,
+html[data-theme="dark"] body.student-assignments-page .upcoming-deadline,
+html[data-theme="dark"] body.student-assignments-page .upcoming-deadline-list {
+    border-color: #334155;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-status-filters button:not(.is-active) {
+    border-color: var(--dark-border);
+    background: var(--dark-card);
+    color: var(--dark-muted);
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-status-filters button:not(.is-active) span {
+    background: #334155;
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-title-button {
+    color: var(--dark-primary);
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-title-button:hover {
+    color: var(--dark-accent);
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-row-menu-button {
+    border-color: var(--dark-border);
+    background: #263449;
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-row-menu-button:hover,
+html[data-theme="dark"] body.student-assignments-page .assignment-row-menu-button[aria-expanded="true"] {
+    background: #334155;
+    color: var(--dark-primary);
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-row-menu button {
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-row-menu button:disabled {
+    color: var(--dark-muted);
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-row-menu button:hover:not(:disabled) {
+    color: var(--dark-accent);
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-status-badge.status-pending {
+    background: #263449;
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-status-badge.status-due-soon {
+    background: #3a3218;
+    color: #fde68a;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-status-badge.status-submitted {
+    background: #14372a;
+    color: #86efac;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-status-badge.status-overdue {
+    background: #3f2a2c;
+    color: #fca5a5;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-status-badge.status-graded {
+    background: #172a3a;
+    color: var(--dark-accent);
+}
+
+html[data-theme="dark"] body.student-assignments-page .upcoming-deadline-date {
+    background: #263449;
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] body.student-assignments-page .upcoming-deadline-date small {
+    color: var(--dark-muted);
+}
+
+html[data-theme="dark"] body.student-assignments-page .upcoming-deadline-copy span {
+    color: var(--dark-muted);
+}
+
+html[data-theme="dark"] body.student-assignments-page .upcoming-deadline.is-urgent .upcoming-deadline-date {
+    background: #3f2a2c;
+    color: #fca5a5;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-stat-icon.assignment-stat-pending {
+    background: #3a3218;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-stat-icon.assignment-stat-submitted {
+    background: #14372a;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-stat-icon.assignment-stat-overdue {
+    background: #3f2a2c;
+}
+
+html[data-theme="dark"] body.student-assignments-page .assignment-stat-icon.assignment-stat-pending img,
+html[data-theme="dark"] body.student-assignments-page .assignment-stat-icon.assignment-stat-submitted img,
+html[data-theme="dark"] body.student-assignments-page .assignment-stat-icon.assignment-stat-overdue img {
+    filter: var(--dark-icon-filter);
+}
