@@ -18,14 +18,7 @@ if ($adminEmail !== '') {
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
 
-$sessions = [
-    ['code' => 'MGT401', 'course' => 'Management Theory', 'lecturer' => 'Dr. Alice Varrow', 'room' => 'Room 111', 'time' => '09:00 - 10:30', 'present' => 42, 'absent' => 4, 'late' => 3, 'rate' => 86, 'status' => 'Completed'],
-    ['code' => 'ECON202', 'course' => 'Macroeconomic Analysis', 'lecturer' => 'Prof. Robert Henderson', 'room' => 'Room 204', 'time' => '10:45 - 12:15', 'present' => 38, 'absent' => 3, 'late' => 2, 'status' => 'Completed', 'rate' => 88],
-    ['code' => 'LEAD305', 'course' => 'Leadership Development', 'lecturer' => 'Dr. Marcus Thorne', 'room' => 'Room 302', 'time' => '13:00 - 14:30', 'present' => 31, 'absent' => 2, 'late' => 1, 'status' => 'In Progress', 'rate' => 91],
-    ['code' => 'FIN201', 'course' => 'Corporate Finance & Risk', 'lecturer' => 'Dr. Michael Chan', 'room' => 'Room 118', 'time' => '14:45 - 16:15', 'present' => 36, 'absent' => 5, 'late' => 2, 'status' => 'Scheduled', 'rate' => 84],
-    ['code' => 'MCS102', 'course' => 'Mathematics for Computer Science', 'lecturer' => 'Prof. Sarah Jenkins', 'room' => 'Lab 2', 'time' => '16:30 - 18:00', 'present' => 28, 'absent' => 4, 'late' => 3, 'status' => 'Scheduled', 'rate' => 80],
-    ['code' => 'COMM110', 'course' => 'Business Communication', 'lecturer' => 'Emma Thompson', 'room' => 'Room 205', 'time' => '08:30 - 10:00', 'present' => 44, 'absent' => 2, 'late' => 1, 'status' => 'Completed', 'rate' => 94],
-];
+$sessions = [];
 ?>
 
 <!DOCTYPE html>
@@ -36,7 +29,9 @@ $sessions = [
     <title>Attendance | Yorkshire Administration</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>(function(){var t='light';try{t=localStorage.getItem('yorkshire-admin-theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t})()</script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
@@ -56,6 +51,7 @@ $sessions = [
             <a href="students.php" class="admin-nav-link"><img src="../icons/user.svg" alt="" aria-hidden="true">Students</a>
             <a href="faculty.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">Faculty</a>
             <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">Courses</a>
+            <a href="class_schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
             <a href="attendance.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="examinations.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Examinations</a>
             <a href="finance.php" class="admin-nav-link"><img src="../icons/payment-16-regular.svg" alt="" aria-hidden="true">Finance</a>
@@ -128,16 +124,18 @@ $sessions = [
                 </div>
                 <div class="flex gap-2">
                     <button class="admin-date-button" type="button" id="attendancePreviousDate" aria-label="Previous day">&larr;</button>
-                    <button class="admin-date-button admin-date-main" type="button">Nov 19, 2026</button>
+                    <button class="admin-date-button admin-date-main" type="button" id="attendanceMainDate">Nov 19, 2026</button>
                     <button class="admin-date-button" type="button" id="attendanceNextDate" aria-label="Next day">&rarr;</button>
+                    <button class="quick-action-button" type="button" id="markAttendanceButton">Mark Attendance</button>
+                    <button class="admin-outline-button px-4" type="button" id="printAttendanceButton">Print</button>
                 </div>
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Attendance summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">OVERALL ATTENDANCE</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">87.6%</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/check-correct.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">+2.4% from last week</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">STUDENTS PRESENT</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">219</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across today's sessions</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ABSENT</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">20</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">8% of scheduled students</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">LATE ARRIVALS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">12</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Within the last 15 minutes</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL RECORDS</p><strong id="totalAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">All attendance entries</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PRESENT</p><strong id="presentAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/check-correct.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Present students</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ABSENT / LATE</p><strong id="absentLateAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0 / 0</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Absent and late entries</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">OVERALL ATTENDANCE</p><strong id="overallAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0%</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Present and late included</div></article>
             </section>
 
             <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
@@ -148,11 +146,18 @@ $sessions = [
                             <input id="attendanceTableSearch" type="search" placeholder="Search course or lecturer">
                         </label>
                         <div class="admin-table-filters">
+                            <select id="attendanceCourseFilter" aria-label="Filter by course">
+                                <option value="">All courses</option>
+                            </select>
+                            <select id="attendanceLecturerFilter" aria-label="Filter by lecturer">
+                                <option value="">All lecturers</option>
+                            </select>
+                            <input id="attendanceDateFilter" type="date" aria-label="Filter by attendance date">
                             <select id="attendanceStatusFilter" aria-label="Filter by session status">
-                                <option value="">All sessions</option>
-                                <option>Completed</option>
-                                <option>In Progress</option>
-                                <option>Scheduled</option>
+                                <option value="">All statuses</option>
+                                <option>Present</option>
+                                <option>Absent</option>
+                                <option>Late</option>
                             </select>
                             <button class="admin-filter-button" type="button" id="clearAttendanceFilters">Clear</button>
                         </div>
@@ -160,28 +165,14 @@ $sessions = [
 
                     <div class="overflow-x-auto border-t border-[#e2e8ec]">
                         <table class="admin-student-table admin-directory-table">
-                            <thead><tr><th>Course Session</th><th>Time & Room</th><th>Present</th><th>Absent</th><th>Late</th><th>Rate</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                            <thead><tr><th>Student</th><th>Student ID</th><th>Course</th><th>Lecturer</th><th>Date</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
                             <tbody id="attendanceTableBody">
-                                <?php foreach ($sessions as $session): ?>
-                                    <tr data-search="<?= htmlspecialchars(strtolower($session['course'] . ' ' . $session['code'] . ' ' . $session['lecturer']), ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($session['status'], ENT_QUOTES, 'UTF-8') ?>">
-                                        <td><div class="flex items-center gap-2.5"><span class="admin-course-icon"><?= htmlspecialchars(substr($session['code'], 0, 2), ENT_QUOTES, 'UTF-8') ?></span><span><strong><?= htmlspecialchars($session['course'], ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($session['code'] . ' • ' . $session['lecturer'], ENT_QUOTES, 'UTF-8') ?></small></span></div></td>
-                                        <td><strong class="block text-[10px] text-[#59666f]"><?= htmlspecialchars($session['time'], ENT_QUOTES, 'UTF-8') ?></strong><small class="mt-1 block text-[8px] text-[#99a2a7]"><?= htmlspecialchars($session['room'], ENT_QUOTES, 'UTF-8') ?></small></td>
-                                        <td><strong class="text-[#397050]"><?= (int) $session['present'] ?></strong></td>
-                                        <td><strong class="text-[#b25e62]"><?= (int) $session['absent'] ?></strong></td>
-                                        <td><strong class="text-[#9a710b]"><?= (int) $session['late'] ?></strong></td>
-                                        <td>
-                                            <div class="admin-attendance-rate"><strong><?= (int) $session['rate'] ?>%</strong><span><i style="width: <?= (int) $session['rate'] ?>%"></i></span></div>
-                                        </td>
-                                        <td><span class="admin-status status-<?= strtolower(str_replace(' ', '-', $session['status'])) ?>"><?= htmlspecialchars($session['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                        <td><button class="admin-row-action" type="button" aria-label="View <?= htmlspecialchars($session['course'], ENT_QUOTES, 'UTF-8') ?> attendance">•••</button></td>
-                                    </tr>
-                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                     <div class="flex items-center justify-between border-t border-[#e2e8ec] px-4 py-3">
-                        <p id="attendanceResultCount" class="text-[9px] text-[#89949b]">Showing 6 scheduled sessions</p>
-                        <button class="admin-outline-button px-4" type="button">Export Report</button>
+                        <p id="attendanceResultCount" class="text-[9px] text-[#89949b]"></p>
+                        <nav id="attendancePagination" class="admin-pagination" aria-label="Attendance table pages"></nav>
                     </div>
                 </section>
 
@@ -189,14 +180,15 @@ $sessions = [
                     <section class="admin-panel overflow-hidden">
                         <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Attendance by Status</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Today's student status</p></header>
                         <div class="border-t border-[#e2e8ec] p-4">
-                            <div class="admin-donut" role="img" aria-label="87 percent present, 8 percent absent, 5 percent late">
-                                <div><strong>87.6%</strong><small>Present</small></div>
+                            <div class="admin-donut" id="attendanceDonut" role="img" aria-label="Attendance status summary">
+                                <div><strong id="attendanceDonutPercent">0%</strong><small>Present</small></div>
                             </div>
                             <div class="mt-5 space-y-2.5 text-[9px]">
-                                <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#397050]"></i>Present</span><strong>219</strong></div>
-                                <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#b25e62]"></i>Absent</span><strong>20</strong></div>
-                                <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#d8ae4a]"></i>Late</span><strong>12</strong></div>
+                                <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#397050]"></i>Present</span><strong id="attendancePresentLegend">0</strong></div>
+                                <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#b25e62]"></i>Absent</span><strong id="attendanceAbsentLegend">0</strong></div>
+                                <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#d8ae4a]"></i>Late</span><strong id="attendanceLateLegend">0</strong></div>
                             </div>
+                            <div id="attendanceCourseSummary" class="mt-5 border-t border-[#e2e8ec] pt-3"></div>
                         </div>
                     </section>
 
@@ -214,5 +206,42 @@ $sessions = [
             <span>System Version: v1.0</span>
         </footer>
     </div>
+
+    <dialog class="add-student-modal" id="attendanceFormModal" aria-labelledby="attendanceFormModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="attendanceFormModalClose" type="button" aria-label="Close attendance form">&times;</button>
+            <header class="add-student-modal-header"><span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/check-correct.svg" alt="" width="22" height="22"></span><div><h2 id="attendanceFormModalTitle">Mark Attendance</h2><p id="attendanceFormModalSubtitle">Record student attendance for a course session.</p></div></header>
+            <form id="attendanceForm" novalidate>
+                <input name="attendance_id" type="hidden">
+                <input name="edit_mode" type="hidden" value="0">
+                <div class="add-student-grid">
+                    <label><span>Course <b aria-hidden="true">*</b></span><select name="course" required><option value="">Select course</option><option value="MGT401|Management Theory|Dr. Alice Varrow">MGT401 - Management Theory</option><option value="ECON202|Macroeconomic Analysis|Prof. Robert Henderson">ECON202 - Macroeconomic Analysis</option><option value="LEAD305|Leadership Development|Dr. Marcus Thorne">LEAD305 - Leadership Development</option><option value="FIN201|Corporate Finance &amp; Risk|Dr. Michael Chan">FIN201 - Corporate Finance &amp; Risk</option><option value="MCS102|Mathematics for Computer Science|Prof. Sarah Jenkins">MCS102 - Mathematics for Computer Science</option><option value="COMM110|Business Communication|Emma Thompson">COMM110 - Business Communication</option></select></label>
+                    <label><span>Attendance Date <b aria-hidden="true">*</b></span><input name="date" type="date" value="2026-11-19" required></label>
+                    <label id="attendanceStudentField"><span>Student <b aria-hidden="true">*</b></span><select name="student" required><option value="">Select student</option><option value="ST-2846|Amaya Mitchell">ST-2846 - Amaya Mitchell</option><option value="ST-2845|Daniel Roberts">ST-2845 - Daniel Roberts</option><option value="ST-2844|Sophie Nguyen">ST-2844 - Sophie Nguyen</option><option value="ST-2843|James Lewis">ST-2843 - James Lewis</option><option value="ST-2842|Olivia Parker">ST-2842 - Olivia Parker</option><option value="ST-2841|Ethan Williams">ST-2841 - Ethan Williams</option><option value="ST-2840|Isabella Chen">ST-2840 - Isabella Chen</option><option value="ST-2839|Noah Bennett">ST-2839 - Noah Bennett</option></select></label>
+                    <label><span>Attendance Status <b aria-hidden="true">*</b></span><select name="status" required><option value="">Select status</option><option>Present</option><option>Absent</option><option>Late</option></select></label>
+                </div>
+                <p class="add-student-feedback" id="attendanceFormFeedback" role="status" aria-live="polite"></p>
+                <div class="add-student-actions"><button id="cancelAttendanceForm" class="add-student-cancel" type="button">Cancel</button><button id="saveAttendance" class="add-student-save" type="submit">Save Attendance</button></div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="viewAttendanceModal" aria-labelledby="viewAttendanceModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="viewAttendanceModalClose" type="button" aria-label="Close attendance details">&times;</button>
+            <header class="add-student-modal-header"><span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/check-correct.svg" alt="" width="22" height="22"></span><div><h2 id="viewAttendanceModalTitle">Attendance Details</h2><p>Read-only attendance record.</p></div></header>
+            <div id="attendanceDetails" class="student-details-grid"></div>
+            <div class="add-student-actions"><button id="closeViewAttendance" class="add-student-cancel" type="button">Close</button></div>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="deleteAttendanceModal" aria-labelledby="deleteAttendanceModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="deleteAttendanceModalClose" type="button" aria-label="Close delete confirmation">&times;</button>
+            <header class="add-student-modal-header"><span class="add-student-modal-icon delete-student-icon" aria-hidden="true">&times;</span><div><h2 id="deleteAttendanceModalTitle">Delete Attendance</h2><p id="deleteAttendanceMessage">Remove this attendance record from the frontend list?</p></div></header>
+            <div class="add-student-actions"><button id="cancelDeleteAttendance" class="add-student-cancel" type="button">Cancel</button><button id="confirmDeleteAttendance" class="add-student-save is-delete" type="button">Delete Record</button></div>
+        </div>
+    </dialog>
+    <div id="attendanceToast" class="student-page-toast hidden" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -2590,7 +2590,7 @@ body.modal-open {
 }
 
 .admin-login-shell .admin-visual::before {
-    background-image: url("../Yorkshire-Institute-LMS/admin/img/admin-background.png");
+    background-image: url("admin/img/admin-background.png");
 }
 
 .admin-login-shell .admin-visual::after {
@@ -4222,6 +4222,1336 @@ body.modal-open {
     font-size: 9px;
 }
 
+.add-student-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(620px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: 0;
+    border: 1px solid #d8e1e6;
+    border-radius: 12px;
+    background: #fff;
+    color: #26323a;
+    box-shadow: 0 24px 70px rgba(5, 35, 58, .28);
+    transform: translate(-50%, -50%);
+}
+
+.add-student-modal[open] {
+    animation: forgotModalIn 220ms ease-out both;
+}
+
+.add-student-modal::backdrop {
+    background: rgba(2, 22, 40, .66);
+    backdrop-filter: blur(3px);
+}
+
+.add-student-modal-content {
+    position: relative;
+    padding: 24px;
+}
+
+.add-student-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #7a8790;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.add-student-modal-close:hover,
+.add-student-modal-close:focus-visible {
+    background: #edf2f5;
+    color: #123b61;
+}
+
+.add-student-modal-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-right: 32px;
+}
+
+.add-student-modal-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    place-items: center;
+    border-radius: 10px;
+    background: #e8eff5;
+}
+
+.add-student-modal-header h2 {
+    margin: 1px 0 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.add-student-modal-header p {
+    margin: 5px 0 0;
+    color: #7b8790;
+    font-size: 10px;
+}
+
+#addStudentForm {
+    margin-top: 20px;
+}
+
+.add-student-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.add-student-grid label {
+    display: grid;
+    gap: 6px;
+    color: #52616b;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.add-student-grid label:last-child {
+    grid-column: 1 / -1;
+}
+
+.add-student-grid label b {
+    color: #b45b62;
+}
+
+.add-student-grid input,
+.add-student-grid select {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #d5dee4;
+    border-radius: 7px;
+    background: #fff;
+    padding: 0 10px;
+    color: #344650;
+    font-size: 11px;
+    outline: none;
+}
+
+.add-student-grid input:focus,
+.add-student-grid select:focus {
+    border-color: #789bb7;
+    box-shadow: 0 0 0 3px rgba(47, 105, 143, .10);
+}
+
+.add-student-feedback {
+    min-height: 18px;
+    margin: 12px 0 0;
+    font-size: 10px;
+    text-align: right;
+}
+
+.add-student-feedback.is-error {
+    color: #a94f55;
+}
+
+.add-student-feedback.is-success {
+    color: #397050;
+}
+
+.add-student-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.add-student-cancel,
+.add-student-save {
+    height: 38px;
+    border-radius: 7px;
+    padding: 0 16px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.add-student-cancel {
+    border: 1px solid #d5dee4;
+    background: #fff;
+    color: #5d6971;
+}
+
+.add-student-save {
+    border: 0;
+    background: #063b60;
+    color: #fff;
+}
+
+.add-student-save:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+@media (max-width: 520px) {
+    .add-student-modal {
+        width: calc(100% - 24px);
+    }
+
+    .add-student-modal-content {
+        padding: 20px 16px 16px;
+    }
+
+    .add-student-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .add-student-grid label:last-child {
+        grid-column: auto;
+    }
+}
+
+.student-row-action-wrap {
+    position: relative;
+}
+
+.student-action-menu {
+    position: absolute;
+    right: 0;
+    z-index: 45;
+    width: 132px;
+    overflow: hidden;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+}
+
+.student-action-menu button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 9px 10px;
+    color: #455660;
+    font-size: 9px;
+    text-align: left;
+}
+
+.student-action-menu button:hover,
+.student-action-menu button:focus-visible {
+    background: #eef3f6;
+    outline: none;
+}
+
+.student-action-menu button.is-danger {
+    color: #a94f55;
+}
+
+.student-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.student-details-grid div {
+    min-height: 58px;
+    border: 1px solid #e2e8ec;
+    border-radius: 8px;
+    background: #fafbfc;
+    padding: 10px;
+}
+
+.student-details-grid span,
+.student-details-grid strong {
+    display: block;
+}
+
+.student-details-grid span {
+    color: #89949b;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .25px;
+    text-transform: uppercase;
+}
+
+.student-details-grid strong {
+    margin-top: 6px;
+    color: #374750;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.delete-student-icon {
+    color: #a94f55;
+    background: #f7e7e8;
+    font-size: 24px;
+}
+
+.add-student-save.is-delete {
+    background: #a94f55;
+}
+
+.student-page-toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 100;
+    max-width: 360px;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    padding: 12px 14px;
+    color: #397050;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.student-page-toast.is-error {
+    color: #a94f55;
+}
+
+.faculty-row-action-wrap {
+    position: relative;
+}
+
+.faculty-action-menu {
+    position: absolute;
+    right: 0;
+    z-index: 45;
+    width: 132px;
+    overflow: hidden;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+}
+
+.faculty-action-menu button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 9px 10px;
+    color: #455660;
+    font-size: 9px;
+    text-align: left;
+}
+
+.faculty-action-menu button:hover,
+.faculty-action-menu button:focus-visible {
+    background: #eef3f6;
+    outline: none;
+}
+
+.faculty-action-menu button.is-danger {
+    color: #a94f55;
+}
+
+.course-row-action-wrap {
+    position: relative;
+}
+
+.course-action-menu {
+    position: absolute;
+    right: 0;
+    z-index: 45;
+    width: 132px;
+    overflow: hidden;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+}
+
+.course-action-menu button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 9px 10px;
+    color: #455660;
+    font-size: 9px;
+    text-align: left;
+}
+
+.course-action-menu button:hover,
+.course-action-menu button:focus-visible {
+    background: #eef3f6;
+    outline: none;
+}
+
+.course-action-menu button.is-danger {
+    color: #a94f55;
+}
+
+.attendance-row-action-wrap {
+    position: relative;
+}
+
+.attendance-action-menu {
+    position: absolute;
+    right: 0;
+    z-index: 45;
+    width: 142px;
+    overflow: hidden;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+}
+
+.attendance-action-menu button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 9px 10px;
+    color: #455660;
+    font-size: 9px;
+    text-align: left;
+}
+
+.attendance-action-menu button:hover,
+.attendance-action-menu button:focus-visible {
+    background: #eef3f6;
+    outline: none;
+}
+
+.attendance-action-menu button.is-danger {
+    color: #a94f55;
+}
+
+#attendanceDateFilter {
+    height: 36px;
+    min-width: 132px;
+    border: 1px solid #d7e0e6;
+    border-radius: 7px;
+    background: #fff;
+    padding: 0 8px;
+    color: #52616b;
+    font-size: 9px;
+}
+
+#attendanceCourseSummary div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    color: #69757d;
+    font-size: 9px;
+}
+
+.schedule-toolbar {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #e2e8ec;
+    padding: 9px 12px;
+}
+
+.schedule-nav,
+.schedule-view-tabs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.schedule-nav strong {
+    min-width: 170px;
+    margin-left: 8px;
+    color: #344650;
+    font-size: 13px;
+}
+
+.schedule-nav button,
+.schedule-view-tabs button,
+.schedule-filters button {
+    height: 32px;
+    border: 1px solid #d7e0e6;
+    border-radius: 7px;
+    background: #fff;
+    padding: 0 10px;
+    color: #5c6b74;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.schedule-view-tabs button.is-active {
+    border-color: #063b60;
+    background: #063b60;
+    color: #fff;
+}
+
+.schedule-filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #e2e8ec;
+    padding: 9px 12px;
+}
+
+.schedule-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.schedule-filters select {
+    height: 32px;
+    max-width: 150px;
+    border: 1px solid #d7e0e6;
+    border-radius: 7px;
+    background: #fff;
+    padding: 0 8px;
+    color: #52616b;
+    font-size: 9px;
+}
+
+.schedule-calendar {
+    min-height: 480px;
+    background: #fff;
+}
+
+.schedule-month-head,
+.schedule-month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.schedule-month-head {
+    border-bottom: 1px solid #e2e8ec;
+    background: #f8fafb;
+}
+
+.schedule-month-head div {
+    padding: 8px;
+    color: #89949b;
+    font-size: 8px;
+    font-weight: 800;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.schedule-month-cell {
+    position: relative;
+    min-height: 105px;
+    border-right: 1px solid #edf1f3;
+    border-bottom: 1px solid #edf1f3;
+    padding: 23px 5px 5px;
+}
+
+.schedule-month-cell.is-outside {
+    background: #fafbfc;
+    opacity: .55;
+}
+
+.schedule-month-cell.is-today {
+    background: #f4f8fb;
+}
+
+.schedule-day-number {
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    display: grid;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    border-radius: 50%;
+    color: #66747d;
+    font-size: 9px;
+}
+
+.schedule-month-cell.is-today .schedule-day-number {
+    background: #063b60;
+    color: #fff;
+}
+
+.schedule-event {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border: 0;
+    border-left: 3px solid #4d7fa1;
+    border-radius: 5px;
+    background: #edf4f8;
+    margin-top: 3px;
+    padding: 4px 5px;
+    color: #315d78;
+    text-align: left;
+    cursor: pointer;
+}
+
+.schedule-event strong,
+.schedule-event small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.schedule-event strong {
+    font-size: 8px;
+}
+
+.schedule-event small {
+    margin-top: 2px;
+    color: #72818a;
+    font-size: 7px;
+}
+
+.schedule-event.is-online {
+    border-left-color: #6c63a5;
+    background: #f0eff8;
+    color: #595187;
+}
+
+.schedule-event.is-hybrid {
+    border-left-color: #b28a32;
+    background: #fff7df;
+    color: #806316;
+}
+
+.schedule-event.is-completed {
+    border-left-color: #397050;
+    background: #eaf4ee;
+    color: #397050;
+}
+
+.schedule-event.is-cancelled {
+    border-left-color: #b25e62;
+    background: #f7e8e9;
+    color: #9c5559;
+    text-decoration: line-through;
+}
+
+.schedule-week-grid {
+    display: grid;
+    grid-template-columns: 48px repeat(7, minmax(80px, 1fr));
+    max-height: 580px;
+    overflow: auto;
+}
+
+.schedule-time-spacer,
+.schedule-week-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 42px;
+    border-right: 1px solid #e5eaed;
+    border-bottom: 1px solid #e2e8ec;
+    background: #f8fafb;
+}
+
+.schedule-week-head {
+    padding: 13px 6px;
+    color: #69777f;
+    font-size: 9px;
+    text-align: center;
+}
+
+.schedule-week-head.is-today {
+    color: #063b60;
+    background: #edf4f8;
+}
+
+.schedule-time-label,
+.schedule-week-cell {
+    height: 48px;
+    border-right: 1px solid #edf1f3;
+    border-bottom: 1px solid #edf1f3;
+}
+
+.schedule-time-label {
+    padding: 6px 4px;
+    color: #9aa4aa;
+    font-size: 7px;
+    text-align: right;
+}
+
+.schedule-week-cell {
+    padding: 2px;
+}
+
+.schedule-day-list,
+.schedule-list {
+    padding: 12px;
+}
+
+.schedule-empty {
+    border: 1px dashed #d6dee4;
+    border-radius: 8px;
+    padding: 32px 12px;
+    color: #89949b;
+    font-size: 10px;
+    text-align: center;
+}
+
+.schedule-day-card {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 10px;
+    border-bottom: 1px solid #edf1f3;
+    padding: 8px 0;
+}
+
+.schedule-day-card > div strong,
+.schedule-day-card > div span {
+    display: block;
+}
+
+.schedule-day-card > div strong {
+    font-size: 10px;
+}
+
+.schedule-day-card > div span {
+    margin-top: 4px;
+    color: #89949b;
+    font-size: 8px;
+}
+
+.schedule-day-card .schedule-event {
+    min-height: 54px;
+}
+
+.schedule-list-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.4fr) 150px 180px 90px;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #edf1f3;
+    padding: 8px 0;
+}
+
+.schedule-list-row .schedule-event {
+    min-height: 54px;
+}
+
+.schedule-list-row > div strong,
+.schedule-list-row > div small {
+    display: block;
+}
+
+.schedule-list-row > div small {
+    margin-top: 3px;
+    color: #89949b;
+}
+
+.schedule-status {
+    justify-self: end;
+    border-radius: 999px;
+    background: #edf1f7;
+    padding: 5px 8px;
+    color: #60748b;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.schedule-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(720px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: 0;
+    border: 1px solid #d8e1e6;
+    border-radius: 12px;
+    background: #fff;
+    color: #26323a;
+    box-shadow: 0 24px 70px rgba(5, 35, 58, .28);
+    transform: translate(-50%, -50%);
+}
+
+.schedule-modal::backdrop {
+    background: rgba(2, 22, 40, .66);
+    backdrop-filter: blur(3px);
+}
+
+.schedule-modal-content {
+    position: relative;
+    padding: 24px;
+}
+
+.schedule-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #7a8790;
+    font-size: 22px;
+}
+
+.schedule-modal header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-right: 32px;
+}
+
+.schedule-modal-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    place-items: center;
+    border-radius: 10px;
+    background: #e8eff5;
+}
+
+.schedule-danger-icon {
+    color: #a94f55;
+    background: #f7e7e8;
+    font-size: 24px;
+}
+
+.schedule-modal header h2 {
+    margin: 1px 0 0;
+    font-size: 20px;
+}
+
+.schedule-modal header p {
+    margin: 5px 0 0;
+    color: #7b8790;
+    font-size: 10px;
+}
+
+.schedule-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.schedule-form-grid label {
+    display: grid;
+    gap: 6px;
+    color: #52616b;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.schedule-grid-full {
+    grid-column: 1 / -1;
+}
+
+.schedule-form-grid input,
+.schedule-form-grid select,
+.schedule-form-grid textarea {
+    width: 100%;
+    min-height: 38px;
+    border: 1px solid #d5dee4;
+    border-radius: 7px;
+    background: #fff;
+    padding: 8px 10px;
+    color: #344650;
+    font-size: 11px;
+    outline: none;
+}
+
+.schedule-form-grid input:focus,
+.schedule-form-grid select:focus,
+.schedule-form-grid textarea:focus {
+    border-color: #789bb7;
+    box-shadow: 0 0 0 3px rgba(47, 105, 143, .10);
+}
+
+.schedule-feedback {
+    min-height: 18px;
+    margin: 10px 0 0;
+    color: #397050;
+    font-size: 10px;
+    text-align: right;
+}
+
+.schedule-feedback.is-error {
+    color: #a94f55;
+}
+
+.schedule-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.schedule-cancel,
+.schedule-save,
+.schedule-secondary,
+.schedule-delete {
+    height: 38px;
+    border-radius: 7px;
+    padding: 0 14px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.schedule-cancel,
+.schedule-secondary {
+    border: 1px solid #d5dee4;
+    background: #fff;
+    color: #5d6971;
+}
+
+.schedule-save {
+    border: 0;
+    background: #063b60;
+    color: #fff;
+}
+
+.schedule-delete {
+    border: 0;
+    background: #a94f55;
+    color: #fff;
+}
+
+.schedule-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.schedule-details-grid div {
+    min-height: 58px;
+    border: 1px solid #e2e8ec;
+    border-radius: 8px;
+    background: #fafbfc;
+    padding: 10px;
+}
+
+.schedule-details-grid span,
+.schedule-details-grid strong {
+    display: block;
+}
+
+.schedule-details-grid span {
+    color: #89949b;
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.schedule-details-grid strong {
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+    color: #374750;
+    font-size: 10px;
+}
+
+.schedule-toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 100;
+    max-width: 360px;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    padding: 12px 14px;
+    color: #397050;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.schedule-toast.is-error {
+    color: #a94f55;
+}
+
+.exam-row-action-wrap {
+    position: relative;
+}
+
+.exam-action-menu {
+    position: absolute;
+    right: 0;
+    z-index: 45;
+    width: 150px;
+    overflow: hidden;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+}
+
+.exam-action-menu button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 9px 10px;
+    color: #455660;
+    font-size: 9px;
+    text-align: left;
+}
+
+.exam-action-menu button:hover,
+.exam-action-menu button:focus-visible {
+    background: #eef3f6;
+    outline: none;
+}
+
+.exam-action-menu button.is-danger {
+    color: #a94f55;
+}
+
+.exam-results-modal {
+    width: min(820px, calc(100% - 32px));
+}
+
+.exam-results-table-wrap {
+    max-height: 420px;
+    overflow: auto;
+    margin-top: 18px;
+}
+
+.exam-results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+}
+
+.exam-results-table th,
+.exam-results-table td {
+    border-bottom: 1px solid #edf1f3;
+    padding: 9px 8px;
+    text-align: left;
+}
+
+.exam-results-table th {
+    background: #f8fafb;
+    color: #89949b;
+    font-size: 8px;
+    text-transform: uppercase;
+}
+
+.exam-mark-input {
+    width: 72px;
+    height: 32px;
+    border: 1px solid #d5dee4;
+    border-radius: 6px;
+    padding: 0 8px;
+}
+
+.announcement-row-action-wrap {
+    position: relative;
+}
+
+.announcement-action-menu {
+    position: absolute;
+    right: 0;
+    z-index: 45;
+    width: 152px;
+    overflow: hidden;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+}
+
+.announcement-action-menu button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 9px 10px;
+    color: #455660;
+    font-size: 9px;
+    text-align: left;
+}
+
+.announcement-action-menu button:hover,
+.announcement-action-menu button:focus-visible {
+    background: #eef3f6;
+    outline: none;
+}
+
+.announcement-action-menu button.is-danger {
+    color: #a94f55;
+}
+
+.finance-row-action-wrap {
+    position: relative;
+}
+
+.finance-action-menu {
+    position: absolute;
+    right: 0;
+    z-index: 45;
+    width: 148px;
+    overflow: hidden;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+}
+
+.finance-action-menu button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 9px 10px;
+    color: #455660;
+    font-size: 9px;
+    text-align: left;
+}
+
+.finance-action-menu button:hover,
+.finance-action-menu button:focus-visible {
+    background: #eef3f6;
+    outline: none;
+}
+
+.finance-action-menu button.is-danger {
+    color: #a94f55;
+}
+
+.dashboard-quick-actions {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 180px;
+    padding: 6px;
+}
+
+.dashboard-quick-actions button {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    padding: 9px 10px;
+    color: #455660;
+    font-size: 9px;
+    text-align: left;
+}
+
+.dashboard-quick-actions button:hover,
+.dashboard-quick-actions button:focus-visible {
+    background: #eef3f6;
+    outline: none;
+}
+
+#dashboardGlobalSearchWrap #dashboardSearchResults {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 60;
+    width: 288px;
+    overflow: hidden;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+}
+
+#dashboardSearchResults a {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 2px 8px;
+    border-bottom: 1px solid #edf1f3;
+    padding: 9px 10px;
+}
+
+#dashboardSearchResults a:hover,
+#dashboardSearchResults a:focus-visible {
+    background: #f4f7f9;
+    outline: none;
+}
+
+#dashboardSearchResults a span {
+    grid-row: 1 / span 2;
+    align-self: center;
+    border-radius: 999px;
+    background: #edf3f7;
+    color: #315d78;
+    padding: 4px 5px;
+    font-size: 7px;
+    font-weight: 800;
+    text-align: center;
+}
+
+#dashboardSearchResults a strong {
+    color: #374750;
+    font-size: 9px;
+}
+
+#dashboardSearchResults a small {
+    color: #89949b;
+    font-size: 8px;
+}
+
+.dashboard-search-empty {
+    padding: 12px;
+    color: #89949b;
+    font-size: 9px;
+    text-align: center;
+}
+
+.dashboard-admission-action,
+.dashboard-schedule-item {
+    position: relative;
+}
+
+.dashboard-admission-menu {
+    position: absolute;
+    right: 4px;
+    z-index: 45;
+    width: 124px;
+    overflow: hidden;
+    border: 1px solid #d8e1e6;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(20, 48, 68, .16);
+}
+
+.dashboard-admission-menu button {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 9px 10px;
+    color: #455660;
+    font-size: 9px;
+    text-align: left;
+}
+
+.dashboard-admission-menu button:hover,
+.dashboard-admission-menu button:focus-visible {
+    background: #eef3f6;
+    outline: none;
+}
+
+@media (max-width: 900px) {
+    .schedule-toolbar,
+    .schedule-filter-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .schedule-filters {
+        justify-content: flex-start;
+    }
+
+    .schedule-list-row {
+        grid-template-columns: 1fr 120px;
+    }
+}
+
+@media (max-width: 620px) {
+    .schedule-view-tabs {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .schedule-view-tabs button {
+        flex: 1 0 auto;
+    }
+
+    .schedule-month-cell {
+        min-height: 78px;
+    }
+
+    .schedule-event small {
+        display: none;
+    }
+
+    .schedule-form-grid,
+    .schedule-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .schedule-grid-full {
+        grid-column: auto;
+    }
+
+    .schedule-modal {
+        width: calc(100% - 24px);
+    }
+
+    .schedule-modal-content {
+        padding: 20px 16px 16px;
+    }
+
+    .schedule-list-row {
+        grid-template-columns: 1fr;
+    }
+
+    .schedule-actions {
+        flex-wrap: wrap;
+    }
+}
+
+@media print {
+    #adminSidebar,
+    #attendancePagination,
+    #markAttendanceButton,
+    #printAttendanceButton,
+    #attendancePreviousDate,
+    #attendanceNextDate,
+    #attendanceMainDate,
+    .attendance-action-menu,
+    .attendance-row-action,
+    dialog,
+    .student-page-toast,
+    header {
+        display: none !important;
+    }
+
+    .admin-dashboard-shell {
+        padding-left: 0 !important;
+    }
+
+    .admin-dashboard-content {
+        padding: 12px !important;
+    }
+
+    .admin-panel,
+    .admin-summary-card {
+        break-inside: avoid;
+        box-shadow: none;
+    }
+}
+
+.add-student-grid textarea {
+    width: 100%;
+    resize: vertical;
+    border: 1px solid #d5dee4;
+    border-radius: 7px;
+    background: #fff;
+    padding: 8px 10px;
+    color: #344650;
+    font-size: 11px;
+    outline: none;
+}
+
+.add-student-grid textarea:focus {
+    border-color: #789bb7;
+    box-shadow: 0 0 0 3px rgba(47, 105, 143, .10);
+}
+
+@media (max-width: 520px) {
+    .student-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .student-action-menu {
+        right: -4px;
+    }
+}
+
 @media (max-width: 900px) {
     .admin-student-toolbar {
         align-items: stretch;
@@ -4434,4 +5764,615 @@ body.modal-open {
         flex: none;
         white-space: nowrap;
     }
+}
+
+html[data-theme="dark"] {
+    --page: #0F172A;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --border: #334155;
+    --navy: #38BDF8;
+}
+
+html[data-theme="dark"] body.admin-dashboard-page {
+    background: #0F172A;
+    color: #F8FAFC;
+}
+
+html[data-theme="dark"] #adminSidebar,
+html[data-theme="dark"] #adminSidebar aside,
+html[data-theme="dark"] header.sticky,
+html[data-theme="dark"] .admin-dashboard-page aside.fixed,
+html[data-theme="dark"] .admin-dashboard-page header.sticky {
+    background: #111827 !important;
+    border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page,
+html[data-theme="dark"] .admin-dashboard-shell,
+html[data-theme="dark"] .admin-dashboard-content,
+html[data-theme="dark"] footer {
+    background-color: #0F172A !important;
+    color: #F8FAFC;
+}
+
+html[data-theme="dark"] .admin-summary-card,
+html[data-theme="dark"] .admin-panel,
+html[data-theme="dark"] .admin-quick-card,
+html[data-theme="dark"] .admin-settings-nav,
+html[data-theme="dark"] .admin-popover,
+html[data-theme="dark"] .admin-system-status,
+html[data-theme="dark"] .add-student-modal,
+html[data-theme="dark"] .schedule-modal,
+html[data-theme="dark"] .dashboard-quick-actions,
+html[data-theme="dark"] #dashboardSearchResults,
+html[data-theme="dark"] .dashboard-admission-menu,
+html[data-theme="dark"] .student-action-menu,
+html[data-theme="dark"] .faculty-action-menu,
+html[data-theme="dark"] .course-action-menu,
+html[data-theme="dark"] .attendance-action-menu,
+html[data-theme="dark"] .exam-action-menu,
+html[data-theme="dark"] .finance-action-menu,
+html[data-theme="dark"] .announcement-action-menu {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+    box-shadow: 0 12px 30px rgba(2, 6, 23, .35) !important;
+    color: #F8FAFC;
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] strong,
+html[data-theme="dark"] td,
+html[data-theme="dark"] th,
+html[data-theme="dark"] label,
+html[data-theme="dark"] .admin-nav-link,
+html[data-theme="dark"] .admin-menu-item {
+    color: #F8FAFC;
+}
+
+html[data-theme="dark"] p,
+html[data-theme="dark"] small,
+html[data-theme="dark"] .text-\[\#26323a\],
+html[data-theme="dark"] .text-\[\#273139\],
+html[data-theme="dark"] .text-\[\#25313a\],
+html[data-theme="dark"] .text-\[\#263842\],
+html[data-theme="dark"] .text-\[\#374750\],
+html[data-theme="dark"] .text-\[\#40515b\],
+html[data-theme="dark"] .text-\[\#52616b\],
+html[data-theme="dark"] .text-\[\#59666f\],
+html[data-theme="dark"] .text-\[\#69757d\],
+html[data-theme="dark"] .text-\[\#89949b\],
+html[data-theme="dark"] .text-\[\#75818a\],
+html[data-theme="dark"] .text-\[\#7d8992\],
+html[data-theme="dark"] .text-\[\#87939a\],
+html[data-theme="dark"] .text-\[\#94a3b8\] {
+    color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background: #0F172A !important;
+    border-color: #334155 !important;
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #64748B !important;
+}
+
+html[data-theme="dark"] .admin-student-table th,
+html[data-theme="dark"] .schedule-month-head,
+html[data-theme="dark"] .schedule-week-head,
+html[data-theme="dark"] .schedule-time-spacer,
+html[data-theme="dark"] .exam-results-table th {
+    background: #111827 !important;
+    border-color: #334155 !important;
+    color: #94A3B8;
+}
+
+html[data-theme="dark"] .admin-student-table td,
+html[data-theme="dark"] .admin-student-table tbody,
+html[data-theme="dark"] .admin-announcement-row,
+html[data-theme="dark"] .schedule-month-cell,
+html[data-theme="dark"] .schedule-week-cell,
+html[data-theme="dark"] .schedule-time-label,
+html[data-theme="dark"] .schedule-list-row,
+html[data-theme="dark"] .exam-results-table td {
+    border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .admin-nav-link:hover,
+html[data-theme="dark"] .admin-nav-link.is-active,
+html[data-theme="dark"] .admin-menu-item:hover,
+html[data-theme="dark"] .admin-notification-item:hover,
+html[data-theme="dark"] .admin-settings-nav button:hover,
+html[data-theme="dark"] .admin-settings-nav button.is-active {
+    background: #1E293B !important;
+    color: #38BDF8 !important;
+}
+
+html[data-theme="dark"] .admin-icon-button,
+html[data-theme="dark"] .admin-row-action,
+html[data-theme="dark"] .admin-calendar-button,
+html[data-theme="dark"] .admin-date-button,
+html[data-theme="dark"] .admin-outline-button,
+html[data-theme="dark"] .schedule-nav button,
+html[data-theme="dark"] .schedule-view-tabs button,
+html[data-theme="dark"] .schedule-filters button,
+html[data-theme="dark"] .schedule-cancel,
+html[data-theme="dark"] .schedule-secondary {
+    background: #0F172A !important;
+    border-color: #334155 !important;
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .quick-action-button,
+html[data-theme="dark"] .schedule-save,
+html[data-theme="dark"] .add-student-save {
+    background: #0369A1 !important;
+    color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .admin-avatar,
+html[data-theme="dark"] .admin-summary-icon,
+html[data-theme="dark"] .admin-course-icon,
+html[data-theme="dark"] .schedule-modal-icon,
+html[data-theme="dark"] .admin-notification-icon {
+    background: #334155 !important;
+    color: #38BDF8 !important;
+}
+
+html[data-theme="dark"] .admin-status.status-active,
+html[data-theme="dark"] .admin-status.status-paid,
+html[data-theme="dark"] .admin-status.status-published,
+html[data-theme="dark"] .admin-status.status-completed,
+html[data-theme="dark"] .admin-status.status-ready {
+    background: #14372A !important;
+    color: #86EFAC !important;
+}
+
+html[data-theme="dark"] .admin-status.status-pending,
+html[data-theme="dark"] .admin-status.status-scheduled,
+html[data-theme="dark"] .admin-status.status-draft,
+html[data-theme="dark"] .admin-status.status-review,
+html[data-theme="dark"] .admin-status.status-on-leave {
+    background: #3A3218 !important;
+    color: #FDE68A !important;
+}
+
+html[data-theme="dark"] .admin-status.status-inactive,
+html[data-theme="dark"] .admin-status.status-archived,
+html[data-theme="dark"] .admin-status.status-overdue,
+html[data-theme="dark"] .admin-status.status-refunded {
+    background: #3F2A2C !important;
+    color: #FCA5A5 !important;
+}
+
+html[data-theme="dark"] .admin-theme-toggle {
+    background: #1E293B !important;
+    border: 1px solid #334155 !important;
+    color: #38BDF8 !important;
+}
+
+html[data-theme="dark"] .admin-theme-toggle:hover,
+html[data-theme="dark"] .admin-theme-toggle:focus-visible {
+    background: #334155 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, .15);
+}
+
+html[data-theme="dark"] .schedule-event.is-completed,
+html[data-theme="dark"] .schedule-event.is-physical,
+html[data-theme="dark"] .schedule-event.is-hybrid,
+html[data-theme="dark"] .schedule-event.is-online {
+    filter: brightness(.92) saturate(.85);
+}
+
+html[data-theme="dark"] .schedule-modal::backdrop,
+html[data-theme="dark"] .add-student-modal::backdrop,
+html[data-theme="dark"] .forgot-modal::backdrop {
+    background: rgba(2, 6, 23, .78) !important;
+}
+
+html[data-theme="dark"] .admin-chart-grid {
+    background-image:
+        linear-gradient(to right, transparent calc(100% - 1px), #334155 1px),
+        linear-gradient(to bottom, transparent calc(100% - 1px), #334155 1px) !important;
+}
+
+html[data-theme="dark"] .admin-announcement-donut,
+html[data-theme="dark"] .admin-donut {
+    filter: brightness(.9) saturate(.9);
+}
+
+html[data-theme="dark"] .schedule-toast,
+html[data-theme="dark"] .student-page-toast,
+html[data-theme="dark"] .exam-results-modal {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+    color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] * {
+    transition-duration: 160ms;
+}
+
+/* Shared dark-mode design tokens and reusable component fixes. */
+html[data-theme="dark"] {
+    --dark-bg: #0F172A;
+    --dark-header: #111827;
+    --dark-card: #1E293B;
+    --dark-primary: #F8FAFC;
+    --dark-secondary: #CBD5E1;
+    --dark-muted: #94A3B8;
+    --dark-border: #334155;
+    --dark-accent: #38BDF8;
+}
+
+html[data-theme="dark"] .admin-dashboard-page {
+    background: var(--dark-bg);
+    color: var(--dark-primary);
+}
+
+html[data-theme="dark"] #adminSidebar {
+    background: var(--dark-header) !important;
+    border-color: var(--dark-border) !important;
+}
+
+html[data-theme="dark"] #adminSidebar > div:first-child {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+    align-items: center;
+    border-radius: 10px;
+    background: #E8EEF3;
+    margin: 0 auto;
+    padding: 8px;
+}
+
+html[data-theme="dark"] #adminSidebar > div:first-child > a {
+    grid-column: 2;
+    justify-self: center;
+}
+
+html[data-theme="dark"] #adminSidebar > div:first-child > button {
+    grid-column: 3;
+    justify-self: end;
+}
+
+html[data-theme="dark"] #adminSidebar .admin-sidebar-logo {
+    width: 108px;
+    height: 108px;
+    max-width: none;
+    max-height: none;
+    flex: none;
+    transform: none;
+    scale: 1;
+    margin-left: 0;
+    margin-right: 0;
+    filter: none;
+    opacity: 1;
+}
+
+@media (max-width: 900px) {
+    html[data-theme="dark"] #adminSidebar .admin-sidebar-logo {
+        width: 96px;
+        height: 96px;
+    }
+}
+
+html[data-theme="dark"] #adminSidebar > div:last-child {
+    color: var(--dark-secondary) !important;
+    border-color: var(--dark-border) !important;
+}
+
+html[data-theme="dark"] #adminSidebar > div:last-child strong {
+    color: var(--dark-primary) !important;
+}
+
+html[data-theme="dark"] .admin-nav-link,
+html[data-theme="dark"] .admin-menu-item {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] .admin-nav-link.is-active {
+    background: #172A3A !important;
+    color: var(--dark-accent) !important;
+}
+
+html[data-theme="dark"] .admin-nav-link img,
+html[data-theme="dark"] .admin-icon-button img,
+html[data-theme="dark"] .admin-date-button img,
+html[data-theme="dark"] .admin-calendar-button img,
+html[data-theme="dark"] .admin-filter-button img {
+    filter: brightness(0) saturate(100%) invert(86%) sepia(11%) saturate(359%) hue-rotate(179deg) brightness(102%);
+}
+
+html[data-theme="dark"] .admin-announcement-row,
+html[data-theme="dark"] .admin-notification-item,
+html[data-theme="dark"] .admin-system-status,
+html[data-theme="dark"] .admin-attention-panel,
+html[data-theme="dark"] .schedule-day-card,
+html[data-theme="dark"] .schedule-list-row,
+html[data-theme="dark"] .exam-results-table-wrap,
+html[data-theme="dark"] .admin-calendar-grid,
+html[data-theme="dark"] .schedule-details-grid div,
+html[data-theme="dark"] .student-details-grid div,
+html[data-theme="dark"] .admin-payment-method,
+html[data-theme="dark"] .admin-announcement-stat {
+    background: transparent;
+    color: var(--dark-secondary);
+    border-color: var(--dark-border) !important;
+}
+
+html[data-theme="dark"] .admin-announcement-row {
+    background: var(--dark-card);
+}
+
+html[data-theme="dark"] .admin-announcement-row:hover,
+html[data-theme="dark"] .admin-notification-item:hover,
+html[data-theme="dark"] .schedule-month-cell:hover,
+html[data-theme="dark"] .schedule-week-cell:hover {
+    background: #263449 !important;
+}
+
+html[data-theme="dark"] .admin-student-table tbody tr:hover,
+html[data-theme="dark"] .exam-results-table tbody tr:hover,
+html[data-theme="dark"] .schedule-list-row:hover {
+    background: #263449;
+}
+
+html[data-theme="dark"] .admin-student-table td small,
+html[data-theme="dark"] .admin-announcement-meta,
+html[data-theme="dark"] .admin-attendance-rate strong,
+html[data-theme="dark"] .schedule-day-card > div span,
+html[data-theme="dark"] .schedule-list-row > div small,
+html[data-theme="dark"] .schedule-modal header p,
+html[data-theme="dark"] .student-details-grid span,
+html[data-theme="dark"] .schedule-details-grid span,
+html[data-theme="dark"] .exam-results-table th,
+html[data-theme="dark"] .admin-calendar-week,
+html[data-theme="dark"] .schedule-time-label,
+html[data-theme="dark"] .schedule-empty {
+    color: var(--dark-muted) !important;
+}
+
+html[data-theme="dark"] .admin-student-table td,
+html[data-theme="dark"] .admin-student-table td strong,
+html[data-theme="dark"] .admin-announcement-row h4,
+html[data-theme="dark"] .admin-announcement-row p,
+html[data-theme="dark"] .schedule-modal,
+html[data-theme="dark"] .schedule-modal header h2,
+html[data-theme="dark"] .schedule-modal strong,
+html[data-theme="dark"] .schedule-details-grid strong,
+html[data-theme="dark"] .student-details-grid strong,
+html[data-theme="dark"] .exam-results-table td,
+html[data-theme="dark"] .exam-results-table th {
+    color: var(--dark-primary) !important;
+}
+
+html[data-theme="dark"] .admin-student-table td small,
+html[data-theme="dark"] .admin-announcement-meta,
+html[data-theme="dark"] .schedule-modal header p,
+html[data-theme="dark"] .schedule-details-grid span,
+html[data-theme="dark"] .student-details-grid span {
+    color: var(--dark-muted) !important;
+}
+
+html[data-theme="dark"] .admin-calendar-day,
+html[data-theme="dark"] .schedule-month-cell,
+html[data-theme="dark"] .schedule-week-cell,
+html[data-theme="dark"] .schedule-week-head,
+html[data-theme="dark"] .schedule-time-spacer,
+html[data-theme="dark"] .schedule-nav button,
+html[data-theme="dark"] .schedule-view-tabs button,
+html[data-theme="dark"] .schedule-filters select,
+html[data-theme="dark"] .schedule-filters button {
+    background: var(--dark-card) !important;
+    border-color: var(--dark-border) !important;
+    color: var(--dark-primary) !important;
+}
+
+html[data-theme="dark"] .admin-calendar-day.is-muted {
+    color: #64748B !important;
+}
+
+html[data-theme="dark"] .admin-calendar-day.has-exam {
+    background: #17354A !important;
+    color: #7DD3FC !important;
+}
+
+html[data-theme="dark"] .admin-calendar-day.is-today,
+html[data-theme="dark"] .schedule-month-cell.is-today .schedule-day-number,
+html[data-theme="dark"] .schedule-view-tabs button.is-active {
+    background: #0369A1 !important;
+    color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .admin-calendar-day:focus-visible,
+html[data-theme="dark"] .schedule-month-cell:focus-within,
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] a:focus-visible,
+html[data-theme="dark"] input:focus-visible,
+html[data-theme="dark"] select:focus-visible,
+html[data-theme="dark"] textarea:focus-visible {
+    outline: 2px solid var(--dark-accent) !important;
+    outline-offset: 2px;
+}
+
+html[data-theme="dark"] .schedule-event,
+html[data-theme="dark"] .attendance-action-menu,
+html[data-theme="dark"] .exam-action-menu,
+html[data-theme="dark"] .finance-action-menu,
+html[data-theme="dark"] .announcement-action-menu,
+html[data-theme="dark"] .student-action-menu,
+html[data-theme="dark"] .faculty-action-menu,
+html[data-theme="dark"] .course-action-menu,
+html[data-theme="dark"] .dashboard-admission-menu,
+html[data-theme="dark"] .dashboard-quick-actions {
+    background: var(--dark-card) !important;
+    border-color: var(--dark-border) !important;
+    color: var(--dark-primary) !important;
+}
+
+html[data-theme="dark"] .attendance-action-menu button,
+html[data-theme="dark"] .exam-action-menu button,
+html[data-theme="dark"] .finance-action-menu button,
+html[data-theme="dark"] .announcement-action-menu button,
+html[data-theme="dark"] .student-action-menu button,
+html[data-theme="dark"] .faculty-action-menu button,
+html[data-theme="dark"] .course-action-menu button,
+html[data-theme="dark"] .dashboard-admission-menu button,
+html[data-theme="dark"] .dashboard-quick-actions button {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] .attendance-action-menu button:hover,
+html[data-theme="dark"] .exam-action-menu button:hover,
+html[data-theme="dark"] .finance-action-menu button:hover,
+html[data-theme="dark"] .announcement-action-menu button:hover,
+html[data-theme="dark"] .student-action-menu button:hover,
+html[data-theme="dark"] .faculty-action-menu button:hover,
+html[data-theme="dark"] .course-action-menu button:hover,
+html[data-theme="dark"] .dashboard-admission-menu button:hover,
+html[data-theme="dark"] .dashboard-quick-actions button:hover {
+    background: #263449 !important;
+    color: var(--dark-accent) !important;
+}
+
+html[data-theme="dark"] .admin-payment-method > span,
+html[data-theme="dark"] .admin-announcement-stat > span,
+html[data-theme="dark"] .admin-attendance-rate > span {
+    background: #334155 !important;
+}
+
+html[data-theme="dark"] .admin-payment-method i,
+html[data-theme="dark"] .admin-announcement-stat i,
+html[data-theme="dark"] .admin-attendance-rate i {
+    background: #38BDF8 !important;
+}
+
+html[data-theme="dark"] .admin-donut,
+html[data-theme="dark"] .admin-announcement-donut {
+    color: var(--dark-primary);
+    filter: none;
+}
+
+html[data-theme="dark"] .admin-donut strong,
+html[data-theme="dark"] .admin-donut small,
+html[data-theme="dark"] .admin-donut div,
+html[data-theme="dark"] .admin-donut div strong,
+html[data-theme="dark"] .admin-donut div small {
+    color: var(--dark-primary) !important;
+}
+
+html[data-theme="dark"] .admin-attendance-rate strong,
+html[data-theme="dark"] .admin-announcement-stat strong,
+html[data-theme="dark"] .admin-payment-method strong {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] .admin-pagination button,
+html[data-theme="dark"] .admin-filter-button,
+html[data-theme="dark"] .schedule-cancel,
+html[data-theme="dark"] .schedule-secondary {
+    background: #0F172A;
+    border-color: var(--dark-border);
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] .admin-pagination button.is-active,
+html[data-theme="dark"] .schedule-view-tabs button.is-active {
+    background: #0369A1;
+    border-color: #0369A1;
+    color: #FFFFFF;
+}
+
+html[data-theme="dark"] .admin-pagination button:disabled {
+    opacity: .38;
+}
+
+/* Final reusable dark-mode contrast fixes. */
+html[data-theme="dark"] .admin-donut::before {
+    background: var(--dark-card) !important;
+}
+
+html[data-theme="dark"] .admin-donut {
+    background: conic-gradient(#4ADE80 0 87.6%, #F87171 87.6% 95.6%, #FACC15 95.6% 100%) !important;
+}
+
+html[data-theme="dark"] .admin-announcement-donut {
+    background: conic-gradient(#4ADE80 0 65%, #38BDF8 65% 85%, #FACC15 85% 100%) !important;
+}
+
+html[data-theme="dark"] .admin-chart svg text,
+html[data-theme="dark"] .admin-chart-labels,
+html[data-theme="dark"] .admin-chart-labels span,
+html[data-theme="dark"] .schedule-month-head div,
+html[data-theme="dark"] .schedule-week-head,
+html[data-theme="dark"] .schedule-day-number,
+html[data-theme="dark"] .schedule-status,
+html[data-theme="dark"] .schedule-list-row strong,
+html[data-theme="dark"] .schedule-list-row small {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(84%) sepia(8%) saturate(520%) hue-rotate(176deg);
+    opacity: .85;
+}
+
+html[data-theme="dark"] .admin-status.status-present,
+html[data-theme="dark"] .admin-status.status-paid,
+html[data-theme="dark"] .admin-status.status-completed,
+html[data-theme="dark"] .admin-status.status-published,
+html[data-theme="dark"] .admin-status.status-ready,
+html[data-theme="dark"] .admin-status.status-active {
+    background: #14372A !important;
+    color: #86EFAC !important;
+}
+
+html[data-theme="dark"] .admin-status.status-absent,
+html[data-theme="dark"] .admin-status.status-overdue,
+html[data-theme="dark"] .admin-status.status-refunded,
+html[data-theme="dark"] .admin-status.status-inactive,
+html[data-theme="dark"] .admin-status.status-archived,
+html[data-theme="dark"] .admin-status.status-cancelled {
+    background: #3F2A2C !important;
+    color: #FCA5A5 !important;
+}
+
+html[data-theme="dark"] .admin-status.status-late,
+html[data-theme="dark"] .admin-status.status-pending,
+html[data-theme="dark"] .admin-status.status-scheduled,
+html[data-theme="dark"] .admin-status.status-draft,
+html[data-theme="dark"] .admin-status.status-review,
+html[data-theme="dark"] .admin-status.status-on-leave {
+    background: #3A3218 !important;
+    color: #FDE68A !important;
+}
+
+html[data-theme="dark"] .admin-announcement-row,
+html[data-theme="dark"] .admin-student-table,
+html[data-theme="dark"] .exam-results-table,
+html[data-theme="dark"] .schedule-list,
+html[data-theme="dark"] .schedule-day-list,
+html[data-theme="dark"] .schedule-calendar,
+html[data-theme="dark"] .schedule-modal-content,
+html[data-theme="dark"] .add-student-modal-content {
+    background: var(--dark-card);
+}
+
+html[data-theme="dark"] .admin-panel,
+html[data-theme="dark"] .admin-summary-card,
+html[data-theme="dark"] .admin-quick-card,
+html[data-theme="dark"] .admin-attention-panel,
+html[data-theme="dark"] .admin-system-status {
+    background: var(--dark-card) !important;
 }

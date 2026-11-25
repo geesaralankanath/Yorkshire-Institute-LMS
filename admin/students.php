@@ -18,15 +18,12 @@ if ($adminEmail !== '') {
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
 
-$students = [
-    ['initials' => 'AM', 'name' => 'Amaya Mitchell', 'id' => 'ST-2846', 'email' => 'amaya.mitchell@yorkshire.edu', 'program' => 'Business Management', 'year' => 'Year 3', 'date' => 'Nov 19, 2026', 'status' => 'Active'],
-    ['initials' => 'DR', 'name' => 'Daniel Roberts', 'id' => 'ST-2845', 'email' => 'daniel.roberts@yorkshire.edu', 'program' => 'Computer Science', 'year' => 'Year 2', 'date' => 'Nov 18, 2026', 'status' => 'Pending'],
-    ['initials' => 'SN', 'name' => 'Sophie Nguyen', 'id' => 'ST-2844', 'email' => 'sophie.nguyen@yorkshire.edu', 'program' => 'Economics', 'year' => 'Year 4', 'date' => 'Nov 18, 2026', 'status' => 'Active'],
-    ['initials' => 'JL', 'name' => 'James Lewis', 'id' => 'ST-2843', 'email' => 'james.lewis@yorkshire.edu', 'program' => 'Leadership Studies', 'year' => 'Year 1', 'date' => 'Nov 17, 2026', 'status' => 'Review'],
-    ['initials' => 'OP', 'name' => 'Olivia Parker', 'id' => 'ST-2842', 'email' => 'olivia.parker@yorkshire.edu', 'program' => 'Business Management', 'year' => 'Year 2', 'date' => 'Nov 16, 2026', 'status' => 'Active'],
-    ['initials' => 'EW', 'name' => 'Ethan Williams', 'id' => 'ST-2841', 'email' => 'ethan.williams@yorkshire.edu', 'program' => 'Computer Science', 'year' => 'Year 3', 'date' => 'Nov 15, 2026', 'status' => 'Inactive'],
-    ['initials' => 'IC', 'name' => 'Isabella Chen', 'id' => 'ST-2840', 'email' => 'isabella.chen@yorkshire.edu', 'program' => 'Economics', 'year' => 'Year 1', 'date' => 'Nov 14, 2026', 'status' => 'Active'],
-    ['initials' => 'NB', 'name' => 'Noah Bennett', 'id' => 'ST-2839', 'email' => 'noah.bennett@yorkshire.edu', 'program' => 'Leadership Studies', 'year' => 'Year 2', 'date' => 'Nov 13, 2026', 'status' => 'Pending'],
+$students = [];
+$programmes = [
+    ['programme' => 'Business Management'],
+    ['programme' => 'Computer Science'],
+    ['programme' => 'Economics'],
+    ['programme' => 'Leadership Studies'],
 ];
 ?>
 
@@ -38,7 +35,9 @@ $students = [
     <title>Students | Yorkshire Administration</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>(function(){var t='light';try{t=localStorage.getItem('yorkshire-admin-theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t})()</script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
@@ -58,6 +57,7 @@ $students = [
             <a href="students.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/user.svg" alt="" aria-hidden="true">Students</a>
             <a href="faculty.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">Faculty</a>
             <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">Courses</a>
+            <a href="class_schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
             <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="examinations.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Examinations</a>
             <a href="finance.php" class="admin-nav-link"><img src="../icons/payment-16-regular.svg" alt="" aria-hidden="true">Finance</a>
@@ -135,10 +135,10 @@ $students = [
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Student summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL STUDENTS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">2,846</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">All registered students</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">2,612</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">91.8% of all students</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PENDING REVIEW</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">148</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/list-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Applications and changes</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEW THIS MONTH</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">86</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">November admissions</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL STUDENTS</p><strong id="totalStudentsStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">12</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">All registered students</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE</p><strong id="activeStudentsStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">8</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Active student accounts</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PENDING REVIEW</p><strong id="pendingStudentsStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">2</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/list-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Applications and changes</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEW THIS MONTH</p><strong id="newStudentsStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">4</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">November admissions</div></article>
             </section>
 
             <section class="admin-panel mt-5 overflow-hidden">
@@ -150,17 +150,18 @@ $students = [
                     <div class="admin-table-filters">
                         <select id="programFilter" aria-label="Filter by programme">
                             <option value="">All programmes</option>
-                            <option>Business Management</option>
-                            <option>Computer Science</option>
-                            <option>Economics</option>
-                            <option>Leadership Studies</option>
+                            <?php foreach ($programmes as $programme): ?>
+                                <option value="<?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                         <select id="statusFilter" aria-label="Filter by status">
                             <option value="">All statuses</option>
-                            <option>Active</option>
-                            <option>Pending</option>
-                            <option>Review</option>
-                            <option>Inactive</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                            <option value="review">Review</option>
                         </select>
                         <button class="admin-filter-button" type="button" id="clearStudentFilters">Clear</button>
                     </div>
@@ -174,32 +175,17 @@ $students = [
                             </tr>
                         </thead>
                         <tbody id="studentTableBody">
-                            <?php foreach ($students as $student): ?>
-                                <tr data-search="<?= htmlspecialchars(strtolower($student['name'] . ' ' . $student['id'] . ' ' . $student['email'] . ' ' . $student['program']), ENT_QUOTES, 'UTF-8') ?>" data-program="<?= htmlspecialchars($student['program'], ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($student['status'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <td><div class="flex items-center gap-2.5"><span class="admin-avatar"><?= htmlspecialchars($student['initials'], ENT_QUOTES, 'UTF-8') ?></span><span><strong><?= htmlspecialchars($student['name'], ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($student['email'], ENT_QUOTES, 'UTF-8') ?></small></span></div></td>
-                                    <td><strong class="admin-id"><?= htmlspecialchars($student['id'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                                    <td><?= htmlspecialchars($student['program'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($student['year'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($student['date'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><span class="admin-status status-<?= strtolower($student['status']) ?>"><?= htmlspecialchars($student['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                    <td><button class="admin-row-action" type="button" aria-label="Actions for <?= htmlspecialchars($student['name'], ENT_QUOTES, 'UTF-8') ?>">•••</button></td>
-                                </tr>
-                            <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
 
                 <div class="flex flex-col gap-3 border-t border-[#e2e8ec] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p id="studentResultCount" class="text-[9px] text-[#89949b]">Showing 1–8 of 2,846 students</p>
-                    <nav class="admin-pagination" aria-label="Student table pages">
-                        <button type="button" aria-label="Previous page" disabled>&larr;</button>
-                        <button type="button" class="is-active" aria-current="page">1</button>
-                        <button type="button">2</button>
-                        <button type="button">3</button>
-                        <span>...</span>
-                        <button type="button">356</button>
-                        <button type="button" aria-label="Next page">&rarr;</button>
-                    </nav>
+                    <p id="studentResultCount" class="text-[9px] text-[#89949b]">
+                        <?= count($students) > 0
+                            ? 'Showing 1–' . count($students) . ' of ' . count($students) . ' students'
+                            : 'No students found' ?>
+                    </p>
+                    <nav id="studentPagination" class="admin-pagination" aria-label="Student table pages"></nav>
                 </div>
             </section>
         </main>
@@ -210,5 +196,176 @@ $students = [
             <span>System Version: v1.0</span>
         </footer>
     </div>
+
+    <dialog class="add-student-modal" id="addStudentModal" aria-labelledby="addStudentModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="addStudentModalClose" type="button" aria-label="Close add student form">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon" aria-hidden="true">
+                    <img src="../icons/user.svg" alt="" width="22" height="22">
+                </span>
+                <div>
+                    <h2 id="addStudentModalTitle">Add Student</h2>
+                    <p>Create a new student profile and LMS account.</p>
+                </div>
+            </header>
+
+            <form id="addStudentForm" novalidate>
+                <div class="add-student-grid">
+                    <label>
+                        <span>Student Name <b aria-hidden="true">*</b></span>
+                        <input name="name" type="text" autocomplete="name" maxlength="100" placeholder="Full student name" required>
+                    </label>
+                    <label>
+                        <span>Email <b aria-hidden="true">*</b></span>
+                        <input name="email" type="email" autocomplete="email" maxlength="150" placeholder="student@yorkshire.edu" required>
+                    </label>
+                    <label>
+                        <span>Phone <b aria-hidden="true">*</b></span>
+                        <input name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="+94 70 000 0000" required>
+                    </label>
+                    <label>
+                        <span>Programme <b aria-hidden="true">*</b></span>
+                        <select name="programme" required>
+                            <option value="">Select programme</option>
+                            <?php foreach ($programmes as $programme): ?>
+                                <option value="<?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?>
+                                </option>
+                            <?php endforeach; ?>
+                            <?php if (empty($programmes)): ?>
+                                <option value="Business Management">Business Management</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Economics">Economics</option>
+                                <option value="Leadership Studies">Leadership Studies</option>
+                            <?php endif; ?>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Academic Year <b aria-hidden="true">*</b></span>
+                        <select name="academic_year" required>
+                            <option value="">Select year</option>
+                            <option value="Year 1">Year 1</option>
+                            <option value="Year 2">Year 2</option>
+                            <option value="Year 3">Year 3</option>
+                            <option value="Year 4">Year 4</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Password <b aria-hidden="true">*</b></span>
+                        <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="100" placeholder="Minimum 8 characters" required>
+                    </label>
+                    <label>
+                        <span>Status <b aria-hidden="true">*</b></span>
+                        <select name="status" required>
+                            <option value="">Select status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                            <option value="review">Review</option>
+                        </select>
+                    </label>
+                </div>
+                <p class="add-student-feedback" id="addStudentFeedback" role="status" aria-live="polite"></p>
+                <div class="add-student-actions">
+                    <button id="cancelAddStudent" class="add-student-cancel" type="button">Cancel</button>
+                    <button id="saveAddStudent" class="add-student-save" type="submit">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="viewStudentModal" aria-labelledby="viewStudentModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="viewStudentModalClose" type="button" aria-label="Close student details">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/user.svg" alt="" width="22" height="22"></span>
+                <div>
+                    <h2 id="viewStudentModalTitle">Student Details</h2>
+                    <p>Complete student profile information.</p>
+                </div>
+            </header>
+            <div id="studentDetails" class="student-details-grid"></div>
+            <div class="add-student-actions">
+                <button id="closeViewStudent" class="add-student-cancel" type="button">Close</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="editStudentModal" aria-labelledby="editStudentModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="editStudentModalClose" type="button" aria-label="Close edit student form">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/user.svg" alt="" width="22" height="22"></span>
+                <div>
+                    <h2 id="editStudentModalTitle">Edit Student</h2>
+                    <p>Update the selected student's profile.</p>
+                </div>
+            </header>
+            <form id="editStudentForm" novalidate>
+                <input name="student_number" type="hidden">
+                <div class="add-student-grid">
+                    <label><span>Student Name <b aria-hidden="true">*</b></span><input name="name" type="text" maxlength="100" required></label>
+                    <label><span>Email <b aria-hidden="true">*</b></span><input name="email" type="email" maxlength="150" required></label>
+                    <label><span>Phone <b aria-hidden="true">*</b></span><input name="phone" type="tel" maxlength="20" required></label>
+                    <label>
+                        <span>Programme <b aria-hidden="true">*</b></span>
+                        <select name="programme" required>
+                            <option value="">Select programme</option>
+                            <?php foreach ($programmes as $programme): ?>
+                                <option value="<?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Academic Year <b aria-hidden="true">*</b></span>
+                        <select name="academic_year" required>
+                            <option value="">Select year</option>
+                            <option value="Year 1">Year 1</option>
+                            <option value="Year 2">Year 2</option>
+                            <option value="Year 3">Year 3</option>
+                            <option value="Year 4">Year 4</option>
+                        </select>
+                    </label>
+                    <label><span>New Password</span><input name="password" type="password" minlength="8" maxlength="100" placeholder="Leave blank to keep current"></label>
+                    <label>
+                        <span>Status <b aria-hidden="true">*</b></span>
+                        <select name="status" required>
+                            <option value="">Select status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                            <option value="review">Review</option>
+                        </select>
+                    </label>
+                </div>
+                <p class="add-student-feedback" id="editStudentFeedback" role="status" aria-live="polite"></p>
+                <div class="add-student-actions">
+                    <button id="cancelEditStudent" class="add-student-cancel" type="button">Cancel</button>
+                    <button id="saveEditStudent" class="add-student-save" type="submit">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="deleteStudentModal" aria-labelledby="deleteStudentModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="deleteStudentModalClose" type="button" aria-label="Close delete confirmation">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon delete-student-icon" aria-hidden="true">&times;</span>
+                <div>
+                    <h2 id="deleteStudentModalTitle">Delete Student</h2>
+                    <p id="deleteStudentMessage">This action permanently removes the student account.</p>
+                </div>
+            </header>
+            <p class="add-student-feedback" id="deleteStudentFeedback" role="status" aria-live="polite"></p>
+            <div class="add-student-actions">
+                <button id="cancelDeleteStudent" class="add-student-cancel" type="button">Cancel</button>
+                <button id="confirmDeleteStudent" class="add-student-save is-delete" type="button">Delete Student</button>
+            </div>
+        </div>
+    </dialog>
+
+    <div id="studentPageToast" class="student-page-toast hidden" role="status" aria-live="polite"></div>
 </body>
 </html>

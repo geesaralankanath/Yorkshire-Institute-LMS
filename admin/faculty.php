@@ -18,16 +18,7 @@ if ($adminEmail !== '') {
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
 
-$faculty = [
-    ['initials' => 'AV', 'name' => 'Dr. Alice Varrow', 'id' => 'FC-0186', 'email' => 'alice.varrow@yorkshire.edu', 'department' => 'Business Management', 'role' => 'Professor', 'courses' => 4, 'status' => 'Active'],
-    ['initials' => 'RH', 'name' => 'Prof. Robert Henderson', 'id' => 'FC-0185', 'email' => 'robert.henderson@yorkshire.edu', 'department' => 'Economics', 'role' => 'Associate Professor', 'courses' => 3, 'status' => 'Active'],
-    ['initials' => 'MT', 'name' => 'Dr. Marcus Thorne', 'id' => 'FC-0184', 'email' => 'marcus.thorne@yorkshire.edu', 'department' => 'Leadership Studies', 'role' => 'Senior Lecturer', 'courses' => 3, 'status' => 'Active'],
-    ['initials' => 'SJ', 'name' => 'Prof. Sarah Jenkins', 'id' => 'FC-0183', 'email' => 'sarah.jenkins@yorkshire.edu', 'department' => 'Economics', 'role' => 'Professor', 'courses' => 2, 'status' => 'On Leave'],
-    ['initials' => 'JW', 'name' => 'James Worthington', 'id' => 'FC-0182', 'email' => 'james.worthington@yorkshire.edu', 'department' => 'Leadership Studies', 'role' => 'Lecturer', 'courses' => 5, 'status' => 'Active'],
-    ['initials' => 'MC', 'name' => 'Dr. Michael Chan', 'id' => 'FC-0181', 'email' => 'michael.chan@yorkshire.edu', 'department' => 'Finance', 'role' => 'Senior Lecturer', 'courses' => 3, 'status' => 'Active'],
-    ['initials' => 'ET', 'name' => 'Emma Thompson', 'id' => 'FC-0180', 'email' => 'emma.thompson@yorkshire.edu', 'department' => 'Business Management', 'role' => 'Lecturer', 'courses' => 2, 'status' => 'Pending'],
-    ['initials' => 'RV', 'name' => 'Dr. Robert Vance', 'id' => 'FC-0179', 'email' => 'robert.vance@yorkshire.edu', 'department' => 'Marketing', 'role' => 'Associate Professor', 'courses' => 4, 'status' => 'Active'],
-];
+$faculty = [];
 ?>
 
 <!DOCTYPE html>
@@ -38,7 +29,9 @@ $faculty = [
     <title>Faculty | Yorkshire Administration</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>(function(){var t='light';try{t=localStorage.getItem('yorkshire-admin-theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t})()</script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
@@ -58,6 +51,7 @@ $faculty = [
             <a href="students.php" class="admin-nav-link"><img src="../icons/user.svg" alt="" aria-hidden="true">Students</a>
             <a href="faculty.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">Faculty</a>
             <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">Courses</a>
+            <a href="class_schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
             <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="examinations.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Examinations</a>
             <a href="finance.php" class="admin-nav-link"><img src="../icons/payment-16-regular.svg" alt="" aria-hidden="true">Finance</a>
@@ -135,10 +129,10 @@ $faculty = [
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Faculty summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL FACULTY</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">186</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across 12 departments</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">172</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">92.5% availability</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ON LEAVE</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">9</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Approved leave records</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEW THIS MONTH</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">5</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">November appointments</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL FACULTY</p><strong id="totalFacultyStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">12</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across faculty departments</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE</p><strong id="activeFacultyStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">8</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Active faculty members</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">DEPARTMENTS</p><strong id="facultyDepartmentStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">5</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Distinct departments</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEW THIS MONTH</p><strong id="newFacultyStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">4</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">November appointments</div></article>
             </section>
 
             <section class="admin-panel mt-5 overflow-hidden">
@@ -172,32 +166,13 @@ $faculty = [
                             <tr><th>Faculty</th><th>Faculty ID</th><th>Department</th><th>Academic Role</th><th>Courses</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr>
                         </thead>
                         <tbody id="facultyTableBody">
-                            <?php foreach ($faculty as $member): ?>
-                                <tr data-search="<?= htmlspecialchars(strtolower($member['name'] . ' ' . $member['id'] . ' ' . $member['email'] . ' ' . $member['department']), ENT_QUOTES, 'UTF-8') ?>" data-department="<?= htmlspecialchars($member['department'], ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($member['status'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <td><div class="flex items-center gap-2.5"><span class="admin-avatar"><?= htmlspecialchars($member['initials'], ENT_QUOTES, 'UTF-8') ?></span><span><strong><?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($member['email'], ENT_QUOTES, 'UTF-8') ?></small></span></div></td>
-                                    <td><strong class="admin-id"><?= htmlspecialchars($member['id'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                                    <td><?= htmlspecialchars($member['department'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($member['role'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= (int) $member['courses'] ?></td>
-                                    <td><span class="admin-status status-<?= strtolower(str_replace(' ', '-', $member['status'])) ?>"><?= htmlspecialchars($member['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                    <td><button class="admin-row-action" type="button" aria-label="Actions for <?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?>">•••</button></td>
-                                </tr>
-                            <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
 
                 <div class="flex flex-col gap-3 border-t border-[#e2e8ec] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p id="facultyResultCount" class="text-[9px] text-[#89949b]">Showing 1–8 of 186 faculty members</p>
-                    <nav class="admin-pagination" aria-label="Faculty table pages">
-                        <button type="button" aria-label="Previous page" disabled>&larr;</button>
-                        <button type="button" class="is-active" aria-current="page">1</button>
-                        <button type="button">2</button>
-                        <button type="button">3</button>
-                        <span>...</span>
-                        <button type="button">24</button>
-                        <button type="button" aria-label="Next page">&rarr;</button>
-                    </nav>
+                    <p id="facultyResultCount" class="text-[9px] text-[#89949b]"></p>
+                    <nav id="facultyPagination" class="admin-pagination" aria-label="Faculty table pages"></nav>
                 </div>
             </section>
         </main>
@@ -208,5 +183,53 @@ $faculty = [
             <span>System Version: v1.0</span>
         </footer>
     </div>
+
+    <dialog class="add-student-modal" id="facultyFormModal" aria-labelledby="facultyFormModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="facultyFormModalClose" type="button" aria-label="Close faculty form">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/grad-cap-filled.svg" alt="" width="22" height="22"></span>
+                <div><h2 id="facultyFormModalTitle">Add Faculty</h2><p id="facultyFormModalSubtitle">Create a new faculty profile.</p></div>
+            </header>
+            <form id="facultyForm" novalidate>
+                <input name="faculty_id" type="hidden">
+                <div class="add-student-grid">
+                    <label><span>Full Name <b aria-hidden="true">*</b></span><input name="name" type="text" maxlength="100" placeholder="Full faculty name" required></label>
+                    <label><span>Faculty ID <b aria-hidden="true">*</b></span><input name="id" type="text" maxlength="30" placeholder="FC-0187" required></label>
+                    <label><span>Email <b aria-hidden="true">*</b></span><input name="email" type="email" maxlength="150" placeholder="faculty@yorkshire.edu" required></label>
+                    <label><span>Phone Number <b aria-hidden="true">*</b></span><input name="phone" type="tel" maxlength="20" placeholder="+94 70 000 0000" required></label>
+                    <label><span>Department <b aria-hidden="true">*</b></span><select name="department" required><option value="">Select department</option><option>Business Management</option><option>Computer Science</option><option>Economics</option><option>Leadership Studies</option><option>Finance</option><option>Marketing</option></select></label>
+                    <label><span>Designation <b aria-hidden="true">*</b></span><select name="designation" required><option value="">Select designation</option><option>Professor</option><option>Associate Professor</option><option>Senior Lecturer</option><option>Lecturer</option></select></label>
+                    <label><span>Qualification <b aria-hidden="true">*</b></span><input name="qualification" type="text" maxlength="100" placeholder="PhD in Management" required></label>
+                    <label><span>Joining Date <b aria-hidden="true">*</b></span><input name="joining_date" type="date" required></label>
+                    <label><span>Status <b aria-hidden="true">*</b></span><select name="status" required><option value="">Select status</option><option>Active</option><option>On Leave</option><option>Pending</option></select></label>
+                </div>
+                <p class="add-student-feedback" id="facultyFormFeedback" role="status" aria-live="polite"></p>
+                <div class="add-student-actions">
+                    <button id="cancelFacultyForm" class="add-student-cancel" type="button">Cancel</button>
+                    <button id="saveFaculty" class="add-student-save" type="submit">Save Faculty</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="viewFacultyModal" aria-labelledby="viewFacultyModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="viewFacultyModalClose" type="button" aria-label="Close faculty details">&times;</button>
+            <header class="add-student-modal-header"><span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/grad-cap-filled.svg" alt="" width="22" height="22"></span><div><h2 id="viewFacultyModalTitle">Faculty Details</h2><p>Complete faculty profile information.</p></div></header>
+            <div id="facultyDetails" class="student-details-grid"></div>
+            <div class="add-student-actions"><button id="closeViewFaculty" class="add-student-cancel" type="button">Close</button></div>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="deleteFacultyModal" aria-labelledby="deleteFacultyModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="deleteFacultyModalClose" type="button" aria-label="Close delete confirmation">&times;</button>
+            <header class="add-student-modal-header"><span class="add-student-modal-icon delete-student-icon" aria-hidden="true">&times;</span><div><h2 id="deleteFacultyModalTitle">Delete Faculty</h2><p id="deleteFacultyMessage">This action removes the faculty member from the frontend list.</p></div></header>
+            <p class="add-student-feedback" id="deleteFacultyFeedback" role="status" aria-live="polite"></p>
+            <div class="add-student-actions"><button id="cancelDeleteFaculty" class="add-student-cancel" type="button">Cancel</button><button id="confirmDeleteFaculty" class="add-student-save is-delete" type="button">Delete Faculty</button></div>
+        </div>
+    </dialog>
+    <div id="facultyToast" class="student-page-toast hidden" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -18,14 +18,7 @@ if ($adminEmail !== '') {
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
 
-$exams = [
-    ['code' => 'MGT401', 'title' => 'Management Theory', 'date' => 'Nov 23, 2026', 'day' => 'Monday', 'time' => '09:00 - 12:00', 'room' => 'Hall A', 'students' => 286, 'invigilator' => 'Dr. Alice Varrow', 'status' => 'Scheduled'],
-    ['code' => 'ECON202', 'title' => 'Macroeconomic Analysis', 'date' => 'Nov 24, 2026', 'day' => 'Tuesday', 'time' => '09:00 - 12:00', 'room' => 'Hall B', 'students' => 218, 'invigilator' => 'Prof. Robert Henderson', 'status' => 'Scheduled'],
-    ['code' => 'FIN201', 'title' => 'Corporate Finance & Risk', 'date' => 'Nov 25, 2026', 'day' => 'Wednesday', 'time' => '13:00 - 16:00', 'room' => 'Exam Centre 1', 'students' => 192, 'invigilator' => 'Dr. Michael Chan', 'status' => 'Ready'],
-    ['code' => 'LEAD305', 'title' => 'Leadership Development', 'date' => 'Nov 26, 2026', 'day' => 'Thursday', 'time' => '09:00 - 12:00', 'room' => 'Hall C', 'students' => 164, 'invigilator' => 'Dr. Marcus Thorne', 'status' => 'Ready'],
-    ['code' => 'MCS102', 'title' => 'Mathematics for Computer Science', 'date' => 'Nov 27, 2026', 'day' => 'Friday', 'time' => '09:00 - 12:00', 'room' => 'Lab Examination Hall', 'students' => 173, 'invigilator' => 'Prof. Sarah Jenkins', 'status' => 'Draft'],
-    ['code' => 'COMM110', 'title' => 'Business Communication', 'date' => 'Nov 20, 2026', 'day' => 'Friday', 'time' => '13:00 - 15:00', 'room' => 'Room 205', 'students' => 248, 'invigilator' => 'Emma Thompson', 'status' => 'Completed'],
-];
+$exams = [];
 ?>
 
 <!DOCTYPE html>
@@ -36,7 +29,9 @@ $exams = [
     <title>Examinations | Yorkshire Administration</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>(function(){var t='light';try{t=localStorage.getItem('yorkshire-admin-theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t})()</script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
@@ -56,6 +51,7 @@ $exams = [
             <a href="students.php" class="admin-nav-link"><img src="../icons/user.svg" alt="" aria-hidden="true">Students</a>
             <a href="faculty.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">Faculty</a>
             <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">Courses</a>
+            <a href="class_schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
             <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="examinations.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Examinations</a>
             <a href="finance.php" class="admin-nav-link"><img src="../icons/payment-16-regular.svg" alt="" aria-hidden="true">Finance</a>
@@ -133,10 +129,10 @@ $exams = [
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Examination summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">UPCOMING EXAMS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">48</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across the current semester</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">READY FOR RESULTS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">14</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Awaiting moderation</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">CANDIDATES</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">2,846</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Registered for examinations</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PENDING DRAFTS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">7</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Exam papers in review</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">UPCOMING EXAMS</p><strong id="upcomingExamStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across the current semester</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">READY FOR RESULTS</p><strong id="readyExamStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Awaiting moderation</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">CANDIDATES</p><strong id="examCandidatesStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Registered for examinations</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PENDING DRAFTS</p><strong id="draftExamStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Exam papers in review</div></article>
             </section>
 
             <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
@@ -162,56 +158,34 @@ $exams = [
                         <table class="admin-student-table admin-directory-table">
                             <thead><tr><th>Examination</th><th>Date</th><th>Time & Venue</th><th>Candidates</th><th>Invigilator</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
                             <tbody id="examTableBody">
-                                <?php foreach ($exams as $exam): ?>
-                                    <tr data-search="<?= htmlspecialchars(strtolower($exam['title'] . ' ' . $exam['code'] . ' ' . $exam['invigilator']), ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($exam['status'], ENT_QUOTES, 'UTF-8') ?>">
-                                        <td><div class="flex items-center gap-2.5"><span class="admin-course-icon"><?= htmlspecialchars(substr($exam['code'], 0, 2), ENT_QUOTES, 'UTF-8') ?></span><span><strong><?= htmlspecialchars($exam['title'], ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($exam['code'], ENT_QUOTES, 'UTF-8') ?></small></span></div></td>
-                                        <td><strong class="block text-[10px] text-[#59666f]"><?= htmlspecialchars($exam['date'], ENT_QUOTES, 'UTF-8') ?></strong><small class="mt-1 block text-[8px] text-[#99a2a7]"><?= htmlspecialchars($exam['day'], ENT_QUOTES, 'UTF-8') ?></small></td>
-                                        <td><strong class="block text-[10px] text-[#59666f]"><?= htmlspecialchars($exam['time'], ENT_QUOTES, 'UTF-8') ?></strong><small class="mt-1 block text-[8px] text-[#99a2a7]"><?= htmlspecialchars($exam['room'], ENT_QUOTES, 'UTF-8') ?></small></td>
-                                        <td><?= (int) $exam['students'] ?></td>
-                                        <td><?= htmlspecialchars($exam['invigilator'], ENT_QUOTES, 'UTF-8') ?></td>
-                                        <td><span class="admin-status status-<?= strtolower($exam['status']) ?>"><?= htmlspecialchars($exam['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                        <td><button class="admin-row-action" type="button" aria-label="Actions for <?= htmlspecialchars($exam['title'], ENT_QUOTES, 'UTF-8') ?>">•••</button></td>
-                                    </tr>
-                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                     <div class="flex items-center justify-between border-t border-[#e2e8ec] px-4 py-3">
-                        <p id="examResultCount" class="text-[9px] text-[#89949b]">Showing 6 examinations</p>
-                        <button class="admin-outline-button px-4" type="button">Download Timetable</button>
+                        <p id="examResultCount" class="text-[9px] text-[#89949b]"></p>
+                        <button id="downloadExamTimetable" class="admin-outline-button px-4" type="button">Download Timetable</button>
                     </div>
                 </section>
 
                 <aside class="space-y-5">
                     <section class="admin-panel overflow-hidden">
                         <header class="flex items-center justify-between px-4 py-3.5">
-                            <div><h3 class="text-[15px] font-semibold">November 2026</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Examination calendar</p></div>
-                            <div class="flex gap-1"><button class="admin-calendar-button" type="button" aria-label="Previous month">&larr;</button><button class="admin-calendar-button" type="button" aria-label="Next month">&rarr;</button></div>
+                            <div><h3 id="examCalendarTitle" class="text-[15px] font-semibold">November 2026</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Examination calendar</p></div>
+                            <div class="flex gap-1"><button id="examCalendarPrev" class="admin-calendar-button" type="button" aria-label="Previous month">&larr;</button><button id="examCalendarNext" class="admin-calendar-button" type="button" aria-label="Next month">&rarr;</button></div>
                         </header>
                         <div class="border-t border-[#e2e8ec] p-4">
-                            <div class="admin-calendar-grid" aria-label="November 2026 calendar">
+                            <div id="examCalendarGrid" class="admin-calendar-grid" aria-label="Examination calendar">
                                 <span class="admin-calendar-week">S</span><span class="admin-calendar-week">M</span><span class="admin-calendar-week">T</span><span class="admin-calendar-week">W</span><span class="admin-calendar-week">T</span><span class="admin-calendar-week">F</span><span class="admin-calendar-week">S</span>
-                                <?php
-                                $calendar = [26,27,28,29,30,31,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29];
-                                foreach ($calendar as $day):
-                                    $isCurrent = $day >= 1 && $day <= 30;
-                                    $isExam = in_array($day, [20,23,24,25,26,27], true);
-                                    $isToday = $day === 19;
-                                ?>
-                                    <button type="button" class="admin-calendar-day <?= !$isCurrent ? 'is-muted' : '' ?> <?= $isExam ? 'has-exam' : '' ?> <?= $isToday ? 'is-today' : '' ?>" <?= !$isCurrent ? 'tabindex="-1"' : '' ?>><?= $day ?></button>
-                                <?php endforeach; ?>
                             </div>
                         </div>
                     </section>
 
                     <section class="admin-panel overflow-hidden">
-                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Next Examination</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Monday, November 23</p></header>
+                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Next Examination</h3><p id="nextExamDateText" class="mt-0.5 text-[10px] text-[#89949b]"></p></header>
                         <div class="border-t border-[#e2e8ec] p-4">
-                            <div class="flex items-start gap-3">
-                                <div class="admin-event-date"><small>NOV</small><strong>23</strong></div>
-                                <div><h4 class="text-[11px] font-semibold">Management Theory</h4><p class="mt-1 text-[9px] leading-[1.5] text-[#89949b]">09:00 - 12:00 • Hall A<br>286 candidates • Dr. Alice Varrow</p></div>
+                            <div id="nextExamCard" class="flex items-start gap-3">
                             </div>
-                            <button class="admin-outline-button mt-4 w-full" type="button">View Exam Details</button>
+                            <button id="viewNextExam" class="admin-outline-button mt-4 w-full" type="button">View Exam Details</button>
                         </div>
                     </section>
                 </aside>
@@ -224,5 +198,60 @@ $exams = [
             <span>System Version: v1.0</span>
         </footer>
     </div>
+
+    <dialog class="schedule-modal" id="examFormModal" aria-labelledby="examFormModalTitle">
+        <div class="schedule-modal-content">
+            <button class="schedule-modal-close" type="button" id="examFormModalClose" aria-label="Close">&times;</button>
+            <header><span class="schedule-modal-icon"><img src="../icons/assignment-outline.svg" alt="" width="22" height="22"></span><div><h2 id="examFormModalTitle">Schedule Examination</h2><p id="examFormModalSubtitle">Create or update an examination record.</p></div></header>
+            <form id="examForm" novalidate>
+                <input type="hidden" name="exam_id">
+                <input type="hidden" name="reschedule_mode" value="0">
+                <div class="schedule-form-grid">
+                    <label><span>Exam Title *</span><input name="title" type="text" maxlength="120" required></label>
+                    <label><span>Exam Code *</span><input name="code" type="text" maxlength="30" required></label>
+                    <label><span>Course *</span><select name="course" required><option value="">Select course</option><option>Management Theory &amp; Organizational Behavior</option><option>Macroeconomic Analysis</option><option>Corporate Finance &amp; Risk</option><option>Leadership Development</option><option>Mathematics for Computer Science</option><option>Business Communication</option></select></label>
+                    <label><span>Exam Date *</span><input name="date" type="date" required></label>
+                    <label><span>Start Time *</span><input name="start" type="time" required></label>
+                    <label><span>End Time *</span><input name="end" type="time" required></label>
+                    <label><span>Venue *</span><input name="venue" type="text" maxlength="100" required></label>
+                    <label><span>Invigilator *</span><select name="invigilator" required><option value="">Select invigilator</option><option>Dr. Alice Varrow</option><option>Prof. Robert Henderson</option><option>Dr. Michael Chan</option><option>Dr. Marcus Thorne</option><option>Prof. Sarah Jenkins</option><option>Emma Thompson</option></select></label>
+                    <label><span>Candidates *</span><input name="candidates" type="number" min="1" max="5000" required></label>
+                    <label><span>Maximum Marks *</span><input name="maxMarks" type="number" min="1" max="1000" value="100" required></label>
+                    <label><span>Exam Type *</span><select name="examType" required><option value="">Select type</option><option>Written</option><option>Practical</option><option>Oral</option><option>Open Book</option></select></label>
+                    <label><span>Status *</span><select name="status" required><option>Scheduled</option><option>Ready</option><option>Draft</option><option>Completed</option></select></label>
+                    <label class="schedule-grid-full"><span>Description</span><textarea name="description" maxlength="500" rows="3"></textarea></label>
+                </div>
+                <p id="examFormFeedback" class="schedule-feedback" role="status" aria-live="polite"></p>
+                <div class="schedule-actions"><button id="cancelExamForm" class="schedule-cancel" type="button">Cancel</button><button id="saveExam" class="schedule-save" type="submit">Save Examination</button></div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="schedule-modal" id="examDetailsModal" aria-labelledby="examDetailsTitle">
+        <div class="schedule-modal-content">
+            <button class="schedule-modal-close" type="button" id="examDetailsClose" aria-label="Close">&times;</button>
+            <header><span class="schedule-modal-icon"><img src="../icons/assignment-outline.svg" alt="" width="22" height="22"></span><div><h2 id="examDetailsTitle">Examination Details</h2><p>Read-only examination information.</p></div></header>
+            <div id="examDetails" class="schedule-details-grid"></div>
+            <div class="schedule-actions"><button id="closeExamDetails" class="schedule-cancel" type="button">Close</button></div>
+        </div>
+    </dialog>
+
+    <dialog class="schedule-modal" id="examDeleteModal" aria-labelledby="examDeleteTitle">
+        <div class="schedule-modal-content">
+            <button class="schedule-modal-close" type="button" id="examDeleteClose" aria-label="Close">&times;</button>
+            <header><span class="schedule-modal-icon schedule-danger-icon">&times;</span><div><h2 id="examDeleteTitle">Delete Examination</h2><p id="examDeleteMessage">Remove this examination?</p></div></header>
+            <div class="schedule-actions"><button id="cancelDeleteExam" class="schedule-cancel" type="button">Cancel</button><button id="confirmDeleteExam" class="schedule-delete" type="button">Delete Examination</button></div>
+        </div>
+    </dialog>
+
+    <dialog class="schedule-modal exam-results-modal" id="examResultsModal" aria-labelledby="examResultsTitle">
+        <div class="schedule-modal-content">
+            <button class="schedule-modal-close" type="button" id="examResultsClose" aria-label="Close">&times;</button>
+            <header><span class="schedule-modal-icon"><img src="../icons/tick-circle.svg" alt="" width="22" height="22"></span><div><h2 id="examResultsTitle">Manage Examination Results</h2><p id="examResultsSubtitle"></p></div></header>
+            <div class="exam-results-table-wrap"><table class="exam-results-table"><thead><tr><th>Student</th><th>Student ID</th><th>Marks</th><th>Grade</th><th>Status</th></tr></thead><tbody id="examResultsBody"></tbody></table></div>
+            <div class="schedule-actions"><button id="closeExamResults" class="schedule-cancel" type="button">Close</button><button id="printExamResults" class="schedule-secondary" type="button">Print Results</button><button id="saveExamResults" class="schedule-save" type="button">Save Results</button></div>
+        </div>
+    </dialog>
+    <div id="examToast" class="schedule-toast hidden" role="status" aria-live="polite"></div>
 </body>
 </html>
