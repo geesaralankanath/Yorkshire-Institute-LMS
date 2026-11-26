@@ -24,10 +24,12 @@ $courses = [
     <title>My Courses | Yorkshire Student Portal</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
 
     <script src="dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="courses.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/courses.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+    <script src="announcements.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/announcements.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 
 </head>
 
@@ -133,7 +135,7 @@ $courses = [
                                 <?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?>
                             </p>
                         </div>
-                        <a href="#profile" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">My Profile</a>
+                        <a href="profile.php" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">My Profile</a>
                         <a href="#settings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
                         <a href="#help" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Help &amp; Support</a>
                         <div class="profile-menu-divider my-1"></div>

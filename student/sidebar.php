@@ -6,13 +6,13 @@ $studentSidebarIconPath = $studentSidebarIconPath ?? '../icons/';
 $studentSidebarItems = [
     ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => $studentSidebarHome, 'icon' => 'dashboard.svg'],
     ['key' => 'courses', 'label' => 'Courses', 'href' => 'courses.php', 'icon' => 'book-outline.svg'],
-    ['key' => 'assignments', 'label' => 'Assignments', 'href' => 'dashboard.php#assignments', 'icon' => 'assignment-outline.svg'],
-    ['key' => 'schedule', 'label' => 'Schedule', 'href' => 'dashboard.php#schedule', 'icon' => 'schedule.svg'],
-    ['key' => 'attendance', 'label' => 'Attendance', 'href' => 'dashboard.php#attendance', 'icon' => 'check-correct.svg'],
-    ['key' => 'announcements', 'label' => 'Announcements', 'href' => 'dashboard.php#announcements', 'icon' => 'announcement-megaphone.svg'],
-    ['key' => 'payments', 'label' => 'Payments', 'href' => 'dashboard.php#payments', 'icon' => 'payment-16-regular.svg'],
-    ['key' => 'certificates', 'label' => 'Certificates', 'href' => '#', 'icon' => 'certificate-32-regular.svg'],
-    ['key' => 'profile', 'label' => 'Profile', 'href' => '#', 'icon' => 'user.svg'],
+    ['key' => 'assignments', 'label' => 'Assignments', 'href' => 'assignments.php', 'icon' => 'assignment-outline.svg'],
+    ['key' => 'schedule', 'label' => 'Schedule', 'href' => 'schedule.php', 'icon' => 'schedule.svg'],
+    ['key' => 'attendance', 'label' => 'Attendance', 'href' => 'attendance.php', 'icon' => 'check-correct.svg'],
+    ['key' => 'announcements', 'label' => 'Announcements', 'href' => 'announcements.php', 'icon' => 'announcement-megaphone.svg'],
+    ['key' => 'payments', 'label' => 'Payments', 'href' => 'payments.php', 'icon' => 'payment-16-regular.svg'],
+    ['key' => 'certificates', 'label' => 'Academic Letters', 'href' => 'certificates.php', 'icon' => 'certificate-32-regular.svg'],
+    ['key' => 'profile', 'label' => 'Profile', 'href' => 'profile.php', 'icon' => 'user.svg'],
 ];
 $studentStylesVersion = (string) microtime(true);
 ?>

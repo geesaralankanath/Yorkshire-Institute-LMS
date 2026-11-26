@@ -32,8 +32,10 @@ $courses = [
     <title>Student Dashboard | Yorkshire Student Portal</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
     <script src="dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+    <script src="announcements.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/announcements.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
 <body class="dashboard-page min-h-screen min-w-80 font-sans text-[#20262c] antialiased">
@@ -134,7 +136,7 @@ $courses = [
                                 <?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?>
                             </p>
                         </div>
-                        <a href="#profile" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">My Profile</a>
+                        <a href="profile.php" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">My Profile</a>
                         <a href="#settings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
                         <a href="#help" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Help &amp; Support</a>
                         <div class="profile-menu-divider my-1"></div>
@@ -368,7 +370,7 @@ $courses = [
                                 <h4 class="text-[12px] font-semibold">Career Fair 2026! Register now</h4>
                                 <p class="mt-1 text-[10px] leading-[1.5] text-[#7b868f]">Connect with over 50+ institutional partners.</p>
                             </article>
-                            <a class="smooth-underline mt-5 block text-center text-[10px] font-semibold text-[#496071]" href="#">
+                            <a class="smooth-underline mt-5 block text-center text-[10px] font-semibold text-[#496071]" href="announcements.php">
                                 <span class="smooth-underline-label">View All Announcements</span>
                             </a>
 
@@ -382,27 +384,25 @@ $courses = [
                         </div>
 
                         <div class="p-4">
-                            <p class="text-[10px] font-bold tracking-[.55px] text-[#af7a00]">SECURE TUITION PAYMENTS</p>
+                            <p class="text-[10px] font-bold tracking-[.55px] text-[#af7a00]">TUITION PAYMENT PREVIEW</p>
                             <h3 class="mt-3 text-[16px] font-semibold">Tuition Balance</h3>
                             <div class="mt-4 flex items-end justify-between">
                                 <span class="text-[9px] text-[#7b868e]">Pending Amount</span>
-                                <strong class="text-[20px] tracking-[-.4px]">$2,450.00</strong>
+                                <strong class="text-[20px] tracking-[-.4px]">£1,270.00</strong>
                             </div>
 
                             <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e3e8eb]">
-                                <div class="h-full w-[76%] rounded-full bg-[#385f7d]"></div>
+                                <div class="h-full w-[84%] rounded-full bg-[#385f7d]"></div>
                             </div>
-                            <p class="mt-1 text-right text-[9px] text-[#9099a1]">76% of Semester 1 Paid</p>
+                            <p class="mt-1 text-right text-[9px] text-[#9099a1]">84% of tuition paid</p>
                             <p class="mt-4 text-[8px] text-[#68747d] flex items-center gap-1">
                                 <img src="../icons/time-line.svg" class="inline size-3" alt="Due Date">
-                                Due by: Nov 15, 2026
+                                Next instalment due: Dec 15, 2026
                             </p>
-                            <button class="pay-now-button mt-4 h-9 w-full rounded-md text-[9px] font-semibold" type="button">
-                                <p href="#" class="flex items-center justify-center">
-                                    Pay Now &nbsp;
-                                    <img src="../icons/hand-money-outline.svg" class="ml-1 mg-1 inline size-[6px] items-center" alt="time">
-                                </p>
-                            </button>
+                            <a href="payments.php" class="pay-now-button mt-4 flex h-9 w-full items-center justify-center rounded-md text-[9px] font-semibold">
+                                Pay Now &nbsp;
+                                <img src="../icons/hand-money-outline.svg" class="ml-1 mg-1 inline size-[6px] items-center" alt="" aria-hidden="true">
+                            </a>
                         </div>
                     </section>
                 </aside>

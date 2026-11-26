@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const siteModalTitle = document.getElementById('siteModalTitle');
     const siteModalContent = document.getElementById('siteModalContent');
     const modalLinks = document.querySelectorAll('[data-modal]');
+    const profilePhotoStorageKey = 'yorkshire-student-profile-photo';
 
     const modalDetails = {
         'portal-help': {
@@ -30,6 +31,50 @@ document.addEventListener('DOMContentLoaded', function () {
             content: '<p>Materials for Mathematics For Computer Science will be available here before the session begins.</p><ul><li>Lecture slides</li><li>Reading list</li><li>Practice exercises</li></ul><p>Room 111, Building ABC. Session starts at 14:00.</p>'
         }
     };
+
+    function updateStudentHeaderPhoto(photoUrl) {
+        if (!profileButton) return;
+        const avatar = profileButton.querySelector('span');
+        if (!avatar) return;
+
+        avatar.classList.add('student-profile-shared-avatar');
+        let image = avatar.querySelector('.student-profile-shared-avatar-image');
+        if (!image) {
+            image = document.createElement('img');
+            image.className = 'student-profile-shared-avatar-image';
+            image.alt = '';
+            image.setAttribute('aria-hidden', 'true');
+            image.hidden = true;
+            avatar.appendChild(image);
+        }
+
+        const isSupportedPhoto = typeof photoUrl === 'string'
+            && (/^data:image\/(?:jpeg|png|webp);base64,/i.test(photoUrl) || /^blob:/i.test(photoUrl));
+        if (isSupportedPhoto) {
+            image.src = photoUrl;
+            image.hidden = false;
+        } else {
+            image.removeAttribute('src');
+            image.hidden = true;
+        }
+    }
+
+    if (profileButton) {
+        let savedProfilePhoto = '';
+        try {
+            savedProfilePhoto = localStorage.getItem(profilePhotoStorageKey) || '';
+        } catch (error) {
+            savedProfilePhoto = '';
+        }
+        updateStudentHeaderPhoto(savedProfilePhoto);
+
+        window.addEventListener('yorkshire-student-profile-photo-change', function (event) {
+            updateStudentHeaderPhoto(event.detail && event.detail.photoUrl);
+        });
+        window.addEventListener('storage', function (event) {
+            if (event.key === profilePhotoStorageKey) updateStudentHeaderPhoto(event.newValue || '');
+        });
+    }
 
     function closeProfileMenu() {
         if (!profileButton || !profileMenu) return;
