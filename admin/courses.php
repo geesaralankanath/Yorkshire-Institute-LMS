@@ -18,16 +18,7 @@ if ($adminEmail !== '') {
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
 
-$courses = [
-    ['code' => 'MGT401', 'title' => 'Management Theory & Organizational Behavior', 'department' => 'Management', 'lecturer' => 'Dr. Alice Varrow', 'students' => 286, 'modules' => 24, 'status' => 'Active', 'year' => '2026/27'],
-    ['code' => 'ECON202', 'title' => 'Macroeconomic Analysis', 'department' => 'Economics', 'lecturer' => 'Prof. Robert Henderson', 'students' => 218, 'modules' => 18, 'status' => 'Active', 'year' => '2026/27'],
-    ['code' => 'LEAD305', 'title' => 'Leadership Development', 'department' => 'Leadership', 'lecturer' => 'Dr. Marcus Thorne', 'students' => 164, 'modules' => 12, 'status' => 'Active', 'year' => '2026/27'],
-    ['code' => 'FIN201', 'title' => 'Corporate Finance & Risk', 'department' => 'Finance', 'lecturer' => 'Dr. Michael Chan', 'students' => 192, 'modules' => 20, 'status' => 'Active', 'year' => '2026/27'],
-    ['code' => 'COMM110', 'title' => 'Business Communication', 'department' => 'Management', 'lecturer' => 'Emma Thompson', 'students' => 248, 'modules' => 10, 'status' => 'Archived', 'year' => '2025/26'],
-    ['code' => 'MKT301', 'title' => 'Strategic Marketing', 'department' => 'Marketing', 'lecturer' => 'Dr. Robert Vance', 'students' => 0, 'modules' => 18, 'status' => 'Draft', 'year' => '2026/27'],
-    ['code' => 'MCS102', 'title' => 'Mathematics for Computer Science', 'department' => 'Computer Science', 'lecturer' => 'Prof. Sarah Jenkins', 'students' => 173, 'modules' => 16, 'status' => 'Active', 'year' => '2026/27'],
-    ['code' => 'HRM215', 'title' => 'Human Resource Management', 'department' => 'Management', 'lecturer' => 'James Worthington', 'students' => 135, 'modules' => 14, 'status' => 'Pending', 'year' => '2026/27'],
-];
+$courses = [];
 ?>
 
 <!DOCTYPE html>
@@ -38,7 +29,9 @@ $courses = [
     <title>Courses | Yorkshire Administration</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>(function(){var t='light';try{t=localStorage.getItem('yorkshire-admin-theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t})()</script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
@@ -58,6 +51,7 @@ $courses = [
             <a href="students.php" class="admin-nav-link"><img src="../icons/user.svg" alt="" aria-hidden="true">Students</a>
             <a href="faculty.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">Faculty</a>
             <a href="courses.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">Courses</a>
+            <a href="class_schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
             <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
             <a href="examinations.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Examinations</a>
             <a href="finance.php" class="admin-nav-link"><img src="../icons/payment-16-regular.svg" alt="" aria-hidden="true">Finance</a>
@@ -135,10 +129,10 @@ $courses = [
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Course summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE COURSES</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">142</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/book-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across 9 departments</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ENROLMENTS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">4,218</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Current academic year</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PENDING APPROVAL</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">12</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Course changes and drafts</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEW THIS MONTH</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">8</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">November course additions</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL COURSES</p><strong id="totalCourseStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">8</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/book-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">All course records</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE COURSES</p><strong id="activeCourseStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">5</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Available for enrolment</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">INACTIVE COURSES</p><strong id="inactiveCourseStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">3</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Draft, pending or archived</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL ENROLMENTS</p><strong id="totalEnrollmentStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">1,416</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across all courses</div></article>
             </section>
 
             <section class="admin-panel mt-5 overflow-hidden">
@@ -164,6 +158,9 @@ $courses = [
                             <option>Draft</option>
                             <option>Archived</option>
                         </select>
+                        <select id="courseLecturerFilter" aria-label="Filter by lecturer">
+                            <option value="">All lecturers</option>
+                        </select>
                         <button class="admin-filter-button" type="button" id="clearCourseFilters">Clear</button>
                     </div>
                 </div>
@@ -174,33 +171,13 @@ $courses = [
                             <tr><th>Course</th><th>Course Code</th><th>Department</th><th>Lecturer</th><th>Students</th><th>Modules</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr>
                         </thead>
                         <tbody id="courseTableBody">
-                            <?php foreach ($courses as $course): ?>
-                                <tr data-search="<?= htmlspecialchars(strtolower($course['title'] . ' ' . $course['code'] . ' ' . $course['lecturer']), ENT_QUOTES, 'UTF-8') ?>" data-department="<?= htmlspecialchars($course['department'], ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($course['status'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <td><div class="flex items-center gap-2.5"><span class="admin-course-icon"><?= htmlspecialchars(substr($course['code'], 0, 2), ENT_QUOTES, 'UTF-8') ?></span><span><strong><?= htmlspecialchars($course['title'], ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($course['year'], ENT_QUOTES, 'UTF-8') ?> academic year</small></span></div></td>
-                                    <td><strong class="admin-id"><?= htmlspecialchars($course['code'], ENT_QUOTES, 'UTF-8') ?></strong></td>
-                                    <td><?= htmlspecialchars($course['department'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($course['lecturer'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= (int) $course['students'] ?></td>
-                                    <td><?= (int) $course['modules'] ?></td>
-                                    <td><span class="admin-status status-<?= strtolower($course['status']) ?>"><?= htmlspecialchars($course['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                    <td><button class="admin-row-action" type="button" aria-label="Actions for <?= htmlspecialchars($course['title'], ENT_QUOTES, 'UTF-8') ?>">•••</button></td>
-                                </tr>
-                            <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
 
                 <div class="flex flex-col gap-3 border-t border-[#e2e8ec] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p id="courseResultCount" class="text-[9px] text-[#89949b]">Showing 1–8 of 142 courses</p>
-                    <nav class="admin-pagination" aria-label="Course table pages">
-                        <button type="button" aria-label="Previous page" disabled>&larr;</button>
-                        <button type="button" class="is-active" aria-current="page">1</button>
-                        <button type="button">2</button>
-                        <button type="button">3</button>
-                        <span>...</span>
-                        <button type="button">18</button>
-                        <button type="button" aria-label="Next page">&rarr;</button>
-                    </nav>
+                    <p id="courseResultCount" class="text-[9px] text-[#89949b]"></p>
+                    <nav id="coursePagination" class="admin-pagination" aria-label="Course table pages"></nav>
                 </div>
             </section>
         </main>
@@ -211,5 +188,51 @@ $courses = [
             <span>System Version: v1.0</span>
         </footer>
     </div>
+
+    <dialog class="add-student-modal" id="courseFormModal" aria-labelledby="courseFormModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="courseFormModalClose" type="button" aria-label="Close course form">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/book-outline.svg" alt="" width="22" height="22"></span>
+                <div><h2 id="courseFormModalTitle">Add Course</h2><p id="courseFormModalSubtitle">Create a new course record.</p></div>
+            </header>
+            <form id="courseForm" novalidate>
+                <input name="course_code_original" type="hidden">
+                <div class="add-student-grid">
+                    <label><span>Course Name <b aria-hidden="true">*</b></span><input name="title" type="text" maxlength="120" placeholder="Course name" required></label>
+                    <label><span>Course Code <b aria-hidden="true">*</b></span><input name="code" type="text" maxlength="30" placeholder="MGT401" required></label>
+                    <label style="grid-column:1/-1"><span>Description <b aria-hidden="true">*</b></span><textarea name="description" maxlength="500" rows="3" placeholder="Course description" required></textarea></label>
+                    <label><span>Department <b aria-hidden="true">*</b></span><select name="department" required><option value="">Select department</option><option>Management</option><option>Economics</option><option>Leadership</option><option>Finance</option><option>Marketing</option><option>Computer Science</option></select></label>
+                    <label><span>Assigned Lecturer <b aria-hidden="true">*</b></span><select name="lecturer" required><option value="">Select lecturer</option><option>Dr. Alice Varrow</option><option>Prof. Robert Henderson</option><option>Dr. Marcus Thorne</option><option>Prof. Sarah Jenkins</option><option>James Worthington</option><option>Dr. Michael Chan</option><option>Emma Thompson</option><option>Dr. Robert Vance</option></select></label>
+                    <label><span>Duration <b aria-hidden="true">*</b></span><input name="duration" type="text" maxlength="30" placeholder="14 weeks" required></label>
+                    <label><span>Credits <b aria-hidden="true">*</b></span><input name="credits" type="number" min="1" max="30" placeholder="15" required></label>
+                    <label><span>Start Date <b aria-hidden="true">*</b></span><input name="start_date" type="date" required></label>
+                    <label><span>End Date <b aria-hidden="true">*</b></span><input name="end_date" type="date" required></label>
+                    <label><span>Status <b aria-hidden="true">*</b></span><select name="status" required><option value="">Select status</option><option>Active</option><option>Pending</option><option>Draft</option><option>Archived</option></select></label>
+                </div>
+                <p class="add-student-feedback" id="courseFormFeedback" role="status" aria-live="polite"></p>
+                <div class="add-student-actions"><button id="cancelCourseForm" class="add-student-cancel" type="button">Cancel</button><button id="saveCourse" class="add-student-save" type="submit">Save Course</button></div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="viewCourseModal" aria-labelledby="viewCourseModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="viewCourseModalClose" type="button" aria-label="Close course details">&times;</button>
+            <header class="add-student-modal-header"><span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/book-outline.svg" alt="" width="22" height="22"></span><div><h2 id="viewCourseModalTitle">Course Details</h2><p>Complete course information.</p></div></header>
+            <div id="courseDetails" class="student-details-grid"></div>
+            <div class="add-student-actions"><button id="closeViewCourse" class="add-student-cancel" type="button">Close</button></div>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="deleteCourseModal" aria-labelledby="deleteCourseModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="deleteCourseModalClose" type="button" aria-label="Close delete confirmation">&times;</button>
+            <header class="add-student-modal-header"><span class="add-student-modal-icon delete-student-icon" aria-hidden="true">&times;</span><div><h2 id="deleteCourseModalTitle">Delete Course</h2><p id="deleteCourseMessage">This action removes the course from the frontend list.</p></div></header>
+            <p class="add-student-feedback" id="deleteCourseFeedback" role="status" aria-live="polite"></p>
+            <div class="add-student-actions"><button id="cancelDeleteCourse" class="add-student-cancel" type="button">Cancel</button><button id="confirmDeleteCourse" class="add-student-save is-delete" type="button">Delete Course</button></div>
+        </div>
+    </dialog>
+    <div id="courseToast" class="student-page-toast hidden" role="status" aria-live="polite"></div>
 </body>
 </html>
