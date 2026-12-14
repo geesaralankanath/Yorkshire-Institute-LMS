@@ -30,8 +30,14 @@ body {
 .student-sidebar-logo {
     width: 120px;
     height: 120px;
-    margin-left: 25px;
     object-fit: contain;
+}
+
+#studentSidebar > div:first-child > a,
+#lecturerSidebar > div:first-child > a,
+#adminSidebar > div:first-child > a {
+    flex: 1;
+    justify-content: center;
 }
 
 button,
@@ -3487,7 +3493,6 @@ html.lecturer-portal-html body::-webkit-scrollbar {
 .admin-sidebar-logo {
     width: 108px;
     height: 108px;
-    margin-left: 10px;
     object-fit: contain;
 }
 

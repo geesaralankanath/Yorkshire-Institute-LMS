@@ -1,0 +1,175 @@
+/* Loaded only on lecturer pages. The shared stylesheet supplies the portal palette. */
+#lecturerThemeToggle {
+    flex: none;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+}
+
+#lecturerThemeToggle:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+}
+
+.signin-panel {
+    position: relative;
+}
+
+.signin-panel #lecturerThemeToggle {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+}
+
+html[data-theme="dark"] #lecturerSidebar > div:first-child {
+    background: #e8eef3;
+    border-radius: 10px;
+}
+
+html[data-theme="dark"] :is(dialog, .admin-filter-button, .admin-student-toolbar, .admin-toggle-row,
+    .admin-settings-nav button, .admin-support-link, [class~="bg-white"], [class*=" bg-white/"]) {
+    background: var(--dark-card) !important;
+    color: var(--dark-primary);
+    border-color: var(--dark-border) !important;
+}
+
+html[data-theme="dark"] dialog::backdrop {
+    background: rgb(2 6 23 / 78%);
+}
+
+html[data-theme="dark"] :is([class*="border-[#"], .border-t, .border-b, .admin-toggle-row) {
+    border-color: var(--dark-border) !important;
+}
+
+html[data-theme="dark"] :is([class*=" bg-[#f"], [class*=" bg-[#e"], [class*="bg-[linear-gradient"],
+    .admin-settings-nav button.is-active, .admin-filter-button:hover, [class*="hover:bg-[#"]:hover) {
+    background: #263449 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page :is([class*="text-[#"], .admin-settings-field > span,
+    .admin-toggle-row span strong, .admin-quick-card strong, .admin-attention-panel strong,
+    .admin-settings-nav button, .admin-filter-button) {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page :is(h1, h2, h3, h4, label, strong, input, select, textarea) {
+    color: var(--dark-primary) !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page :is(.admin-settings-nav button.is-active,
+    #openAttendanceLink, a:hover, .admin-filter-button:hover) {
+    color: var(--dark-accent) !important;
+}
+
+/* Keep small labels readable on both the card and raised surfaces. */
+html[data-theme="dark"] {
+    --dark-muted: #becde0;
+    --dark-secondary: #dce6f3;
+}
+
+html[data-theme="dark"] body :is(p, small, .admin-announcement-meta, .admin-student-table td small,
+    .admin-toggle-row span small, .admin-settings-field > span, .access-notice) {
+    color: var(--dark-secondary) !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page :is(.admin-notification-item, .admin-menu-item,
+    .admin-student-table th, .admin-student-table td, .admin-quick-card, .admin-attention-panel,
+    .admin-nav-link, .admin-summary-card, .admin-announcement-row) {
+    color: var(--dark-primary) !important;
+}
+
+html[data-theme="dark"] #lecturerSidebar .admin-nav-link:is(.is-active, :hover, :focus-visible) {
+    background: #17364e !important;
+    color: #91ddff !important;
+}
+
+html[data-theme="dark"] #closeLecturerSidebar {
+    background: #334155 !important;
+    color: white !important;
+}
+
+/* Recolor the portal's icon assets only. Leave photos and the institute logo intact. */
+html[data-theme="dark"] body img[src^="../icons/"]:not([src$="Yorkshire-logo.png"]):not(.object-cover) {
+    filter: brightness(0) invert(1) !important;
+    opacity: 1;
+}
+
+html[data-theme="dark"] .admin-dashboard-page :is(.admin-quick-icon, .admin-summary-icon,
+    .admin-attention-icon, .admin-announcement-icon, .admin-course-icon, .admin-notification-icon) {
+    background: #334b68 !important;
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page :is(.tone-green, .admin-attention-icon) {
+    background: #195044 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page .tone-gold {
+    background: #694916 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page :is(.status-present, .status-in-progress) {
+    background: #16445c !important;
+    color: #baebff !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page .status-late {
+    background: #493817 !important;
+    color: #fde68a !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page .status-absent {
+    background: #44232f !important;
+    color: #fecdd3 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page :is([class*="bg-[#fff3"], [class*="bg-[#fff8"], [class*="bg-[#fff4d"]) {
+    background: #3a3218 !important;
+    color: #fde68a !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page :is([class*="bg-[#edf7"], [class*="bg-[#f0f8"], [class*="text-[#397050"]) {
+    background: #14372a !important;
+    color: #86efac !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page :is([class*="bg-[#fff4f"], [class*="bg-[#fff5f"],
+    [class*="text-[#9b4141"], .text-red-800, #endAttendanceButton),
+html[data-theme="dark"] .signin-feedback {
+    color: #fda4af !important;
+}
+
+html[data-theme="dark"] .admin-dashboard-page [role="alert"] {
+    color: #fecdd3 !important;
+    background: #44232f !important;
+}
+
+html[data-theme="dark"] .schedule-session {
+    border-left-color: var(--dark-accent) !important;
+}
+
+html[data-theme="dark"] :is(input, textarea)::placeholder {
+    color: var(--dark-muted) !important;
+}
+
+html[data-theme="dark"] :is(input, select, textarea):focus-visible {
+    outline: 2px solid var(--dark-accent);
+    outline-offset: 1px;
+}
+
+html[data-theme="dark"] .signin-panel :is(.remember-option, .lecturer-support-divider, .admin-support-link) {
+    color: var(--dark-secondary);
+}
+
+html[data-theme="dark"] .signin-button {
+    background: #0369a1;
+}
+
+html[data-theme="dark"] .signin-button:hover {
+    background: #075985;
+}
+
+html[data-theme="dark"] .visual-panel :is(.visual-footer, .welcome-copy p) {
+    background: transparent !important;
+    color: #f8fafc !important;
+}

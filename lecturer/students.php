@@ -223,11 +223,13 @@ $studentEnrollmentCount = count($students);
 
 <head>
     <meta charset="UTF-8">
+    <script src="theme.js?v=<?= filemtime(__DIR__ . '/theme.js') ?>"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Students | Yorkshire Lecturer Portal</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="theme.css?v=<?= filemtime(__DIR__ . '/theme.css') ?>">
     <script src="lecturer.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/lecturer.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
