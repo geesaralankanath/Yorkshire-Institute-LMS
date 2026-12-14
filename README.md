@@ -86,6 +86,7 @@ The application expects the database tables and relationships represented by the
 ## Security notes
 
 - Do not commit `config/mail.php`, SMTP credentials, database passwords, reset links, or verification codes.
+- Lecturer sign-in requires an active `users` account, a `user_credential.password_hash` created with PHP `password_hash()`, and a matching `lecturer_profiles.users_id` record.
 - Use a unique random reset-signing secret and HTTPS outside local development.
 - Rotate credentials if they have been exposed in chat, logs, screenshots, or source control.
 - Configure production database users with only the permissions the application needs.
