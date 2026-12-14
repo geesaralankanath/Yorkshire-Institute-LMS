@@ -3502,20 +3502,6 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('dashboardDateGreeting').textContent =
             now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' }).toUpperCase();
 
-        const dashboardCollected = 284650;
-        const dashboardTarget = 310000;
-        const dashboardPercent = Math.round(dashboardCollected / dashboardTarget * 100);
-        const dashboardRemaining = dashboardTarget - dashboardCollected;
-        const dashboardMonth = now.toLocaleDateString('en-US', { month:'long', year:'numeric' });
-        if (document.getElementById('dashboardFeeCollected')) {
-            document.getElementById('dashboardFeeCollected').textContent = '$' + dashboardCollected.toLocaleString();
-            document.getElementById('dashboardFeePercent').textContent = dashboardPercent + '%';
-            document.getElementById('dashboardFeeProgress').style.width = dashboardPercent + '%';
-            document.getElementById('dashboardFeeTarget').textContent = 'Target: $' + dashboardTarget.toLocaleString();
-            document.getElementById('dashboardFeeRemaining').textContent = '$' + dashboardRemaining.toLocaleString() + ' remaining';
-            document.getElementById('dashboardFeeMonth').textContent = dashboardMonth;
-        }
-
         const quickActionButton = document.getElementById('adminQuickAction');
         const quickActionMenu = document.getElementById('dashboardQuickActions');
         if (quickActionButton && quickActionMenu) {
@@ -3556,31 +3542,47 @@ document.addEventListener('DOMContentLoaded', function () {
         const growthLabels = document.getElementById('growthChartLabels');
         const studentLine = document.getElementById('growthStudentLine');
         const studentFill = document.getElementById('growthStudentFill');
-        const retentionLine = document.getElementById('growthRetentionLine');
-        const chartDatasets = {
-            3:{ labels:['Sep','Oct','Nov'], students:'M0 176 C120 150 240 118 360 112 C480 106 600 72 720 54', retention:'M0 190 C120 178 240 160 360 154 C480 148 600 136 720 120', fill:'M0 176 C120 150 240 118 360 112 C480 106 600 72 720 54 L720 210 L0 210 Z' },
-            6:{ labels:['Jun','Jul','Aug','Sep','Oct','Nov'], students:'M0 176 C60 168 120 132 180 128 C300 120 360 116 420 96 C540 86 630 72 720 54', retention:'M0 190 C90 182 180 170 270 158 C360 150 450 146 540 132 C630 128 680 120 720 120', fill:'M0 176 C60 168 120 132 180 128 C300 120 360 116 420 96 C540 86 630 72 720 54 L720 210 L0 210 Z' },
-            12:{ labels:['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'], students:'M0 176 C55 168 85 150 120 154 C165 158 180 118 240 128 C300 138 315 108 360 112 C405 116 430 84 480 92 C530 100 555 72 600 78 C650 84 675 48 720 54', retention:'M0 190 C70 184 100 170 150 174 C210 178 250 146 310 154 C370 162 410 138 470 142 C530 146 580 126 630 132 C675 136 700 118 720 120', fill:'M0 176 C55 168 85 150 120 154 C165 158 180 118 240 128 C300 138 315 108 360 112 C405 116 430 84 480 92 C530 100 555 72 600 78 C650 84 675 48 720 54 L720 210 L0 210 Z' }
-        };
-        if (growthSelect) growthSelect.addEventListener('change', function () {
-            const dataset = chartDatasets[growthSelect.value];
-            if (!dataset) return;
-            studentLine.setAttribute('d', dataset.students);
-            studentFill.setAttribute('d', dataset.fill);
-            retentionLine.setAttribute('d', dataset.retention);
-            growthLabels.innerHTML = dataset.labels.map(function (label) { return '<span>' + label + '</span>'; }).join('');
-        });
+        const enrollmentData = Array.isArray(window.adminDashboardEnrollmentData)
+            ? window.adminDashboardEnrollmentData
+            : [];
+        function drawEnrollmentChart(range) {
+            const entries = enrollmentData.slice(-Number(range));
+            if (!entries.length || !growthLabels || !studentLine || !studentFill) return;
+
+            const maxCount = Math.max(1, ...entries.map(function (entry) {
+                return Number(entry.count) || 0;
+            }));
+            const points = entries.map(function (entry, index) {
+                const x = entries.length === 1 ? 360 : index * 720 / (entries.length - 1);
+                const y = 190 - (Number(entry.count) || 0) / maxCount * 145;
+                return x.toFixed(1) + ' ' + y.toFixed(1);
+            });
+            const linePath = 'M' + points.join(' L');
+
+            studentLine.setAttribute('d', linePath);
+            studentFill.setAttribute('d', linePath + ' L720 210 L0 210 Z');
+            growthLabels.innerHTML = entries.map(function (entry) {
+                return '<span>' + escapeHtml(entry.label) + '</span>';
+            }).join('');
+        }
+
+        if (growthSelect) {
+            drawEnrollmentChart(growthSelect.value);
+            growthSelect.addEventListener('change', function () {
+                drawEnrollmentChart(growthSelect.value);
+            });
+        }
 
         const globalSearch = document.getElementById('dashboardGlobalSearch');
         const searchResults = document.getElementById('dashboardSearchResults');
-        const searchData = [
-            { type:'Student', name:'Amaya Mitchell', id:'ST-2846', page:'students.php?action=view&id=ST-2846' },
-            { type:'Student', name:'Daniel Roberts', id:'ST-2845', page:'students.php?action=view&id=ST-2845' },
-            { type:'Faculty', name:'Dr. Alice Varrow', id:'FC-0186', page:'faculty.php?action=view&id=FC-0186' },
-            { type:'Faculty', name:'Prof. Robert Henderson', id:'FC-0185', page:'faculty.php?action=view&id=FC-0185' },
-            { type:'Course', name:'Management Theory & Organizational Behavior', id:'MGT401', page:'courses.php?action=view&id=MGT401' },
-            { type:'Course', name:'Macroeconomic Analysis', id:'ECON202', page:'courses.php?action=view&id=ECON202' }
-        ];
+        const searchData = Array.isArray(window.adminDashboardSearchData)
+            ? window.adminDashboardSearchData
+            : [];
+        const searchRoutes = {
+            Student: 'students.php',
+            Faculty: 'faculty.php',
+            Course: 'courses.php'
+        };
         if (globalSearch && searchResults) {
             globalSearch.addEventListener('input', function () {
                 const query = globalSearch.value.trim().toLowerCase();
@@ -3594,7 +3596,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 }).slice(0, 8);
                 searchResults.innerHTML = matches.length
                     ? matches.map(function (item) {
-                        return '<a href="' + item.page + '"><span>' + escapeHtml(item.type) + '</span><strong>' + escapeHtml(item.name) + '</strong><small>' + escapeHtml(item.id) + '</small></a>';
+                        const route = searchRoutes[item.type];
+                        if (!route) return '';
+                        const href = route + '?action=view&id=' + encodeURIComponent(item.id);
+                        return '<a href="' + href + '"><span>' + escapeHtml(item.type) + '</span><strong>' + escapeHtml(item.name) + '</strong><small>' + escapeHtml(item.id) + '</small></a>';
                     }).join('')
                     : '<div class="dashboard-search-empty">No matching records found.</div>';
                 searchResults.classList.remove('hidden');

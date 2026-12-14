@@ -18,25 +18,213 @@ if ($adminEmail !== '') {
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
 
-$summaryCards = [
-    ['label' => 'Total Students', 'value' => '2,846', 'change' => '+8.2%', 'detail' => 'Compared with last month', 'tone' => 'navy', 'icon' => 'users'],
-    ['label' => 'Active Faculty', 'value' => '186', 'change' => '+3.1%', 'detail' => '12 departments', 'tone' => 'gold', 'icon' => 'faculty'],
-    ['label' => 'Active Courses', 'value' => '142', 'change' => '+5', 'detail' => 'Across 9 programmes', 'tone' => 'blue', 'icon' => 'courses'],
-    ['label' => 'Monthly Revenue', 'value' => '$284K', 'change' => '+12.4%', 'detail' => 'Collection rate 92%', 'tone' => 'green', 'icon' => 'revenue'],
+$summaryCards = [];
+$recentStudents = [];
+$dashboardSearchData = [];
+$events = [];
+$growthSeries = [];
+$growthEnrollmentTotal = 0;
+$dashboardStats = [
+    'total_students' => null,
+    'active_students' => null,
+    'inactive_students' => null,
+    'active_faculty' => null,
+    'active_courses' => null,
 ];
+$dashboardError = '';
 
-$recentStudents = [
-    ['initials' => 'AM', 'name' => 'Amaya Mitchell', 'id' => 'ST-2846', 'program' => 'Business Management', 'date' => 'Nov 19, 2026', 'status' => 'Active'],
-    ['initials' => 'DR', 'name' => 'Daniel Roberts', 'id' => 'ST-2845', 'program' => 'Computer Science', 'date' => 'Nov 18, 2026', 'status' => 'Pending'],
-    ['initials' => 'SN', 'name' => 'Sophie Nguyen', 'id' => 'ST-2844', 'program' => 'Economics', 'date' => 'Nov 18, 2026', 'status' => 'Active'],
-    ['initials' => 'JL', 'name' => 'James Lewis', 'id' => 'ST-2843', 'program' => 'Leadership Studies', 'date' => 'Nov 17, 2026', 'status' => 'Review'],
-];
+try {
+    require_once __DIR__ . '/../config/connection.php';
 
-$events = [
-    ['month' => 'NOV', 'day' => '21', 'title' => 'Faculty Council Meeting', 'meta' => '10:00 AM  •  Conference Hall A'],
-    ['month' => 'NOV', 'day' => '23', 'title' => 'Semester Examination Board', 'meta' => '09:30 AM  •  Examination Centre'],
-    ['month' => 'NOV', 'day' => '25', 'title' => 'Career & Industry Fair', 'meta' => '11:00 AM  •  Main Auditorium'],
-];
+    $statsResult = Database::search(
+        "SELECT
+            (SELECT COUNT(*) FROM student_profiles) AS total_students,
+            (SELECT COUNT(*)
+             FROM student_profiles AS sp
+             INNER JOIN users AS u ON u.id = sp.users_id
+             INNER JOIN status AS s ON s.id = u.status_id
+             WHERE LOWER(TRIM(s.status)) = 'active') AS active_students,
+            (SELECT COUNT(*)
+             FROM student_profiles AS sp
+             INNER JOIN users AS u ON u.id = sp.users_id
+             INNER JOIN status AS s ON s.id = u.status_id
+             WHERE LOWER(TRIM(s.status)) = 'inactive') AS inactive_students,
+            (SELECT COUNT(*)
+             FROM faculty AS f
+             INNER JOIN status AS s ON s.id = f.status_id
+             WHERE LOWER(TRIM(s.status)) = 'active') AS active_faculty,
+            (SELECT COUNT(*)
+             FROM courses AS c
+             INNER JOIN status AS s ON s.id = c.status_id
+             WHERE LOWER(TRIM(s.status)) = 'active') AS active_courses"
+    );
+    $statsRow = $statsResult->fetch_assoc();
+    if (!$statsRow) {
+        throw new RuntimeException('Dashboard statistics query returned no result.');
+    }
+    $dashboardStats = array_map('intval', $statsRow);
+
+    $summaryCards = [
+        ['label' => 'Total Students', 'value' => number_format($dashboardStats['total_students']), 'detail' => 'Registered student profiles', 'tone' => 'navy', 'icon' => 'users'],
+        ['label' => 'Active Faculty', 'value' => number_format($dashboardStats['active_faculty']), 'detail' => 'Active faculty records', 'tone' => 'gold', 'icon' => 'faculty'],
+        ['label' => 'Active Courses', 'value' => number_format($dashboardStats['active_courses']), 'detail' => 'Courses currently active', 'tone' => 'blue', 'icon' => 'courses'],
+        ['label' => 'Active Students', 'value' => number_format($dashboardStats['active_students']), 'detail' => 'Active student accounts', 'tone' => 'green', 'icon' => 'users'],
+    ];
+
+    $studentResult = Database::search(
+        "SELECT sp.student_number, u.first_name, u.last_name, p.programme,
+                DATE_FORMAT(u.created_at, '%b %e, %Y') AS admission_date,
+                COALESCE(s.status, 'Unknown') AS status
+         FROM student_profiles AS sp
+         INNER JOIN users AS u ON u.id = sp.users_id
+         LEFT JOIN programme AS p ON p.id = sp.programme_id
+         LEFT JOIN status AS s ON s.id = u.status_id
+         ORDER BY u.created_at DESC, sp.id DESC
+         LIMIT 4"
+    );
+
+    while ($student = $studentResult->fetch_assoc()) {
+        $firstName = (string) ($student['first_name'] ?? '');
+        $lastName = (string) ($student['last_name'] ?? '');
+        $status = (string) $student['status'];
+        $recentStudents[] = [
+            'initials' => strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1)),
+            'name' => trim($firstName . ' ' . $lastName),
+            'id' => (string) $student['student_number'],
+            'program' => (string) ($student['programme'] ?? 'Programme not assigned'),
+            'date' => (string) ($student['admission_date'] ?? ''),
+            'status' => $status,
+            'status_class' => preg_replace('/[^a-z0-9_-]/', '', strtolower($status)),
+        ];
+    }
+
+    $searchStudents = Database::search(
+        'SELECT u.first_name, u.last_name, sp.student_number
+         FROM student_profiles AS sp
+         INNER JOIN users AS u ON u.id = sp.users_id
+         ORDER BY u.last_name, u.first_name
+         LIMIT 100'
+    );
+    while ($student = $searchStudents->fetch_assoc()) {
+        $dashboardSearchData[] = [
+            'type' => 'Student',
+            'name' => trim((string) $student['first_name'] . ' ' . (string) $student['last_name']),
+            'id' => (string) $student['student_number'],
+        ];
+    }
+
+    $searchFaculty = Database::search(
+        'SELECT faculty_id, faculty_name
+         FROM faculty
+         ORDER BY faculty_name
+         LIMIT 100'
+    );
+    while ($faculty = $searchFaculty->fetch_assoc()) {
+        $dashboardSearchData[] = [
+            'type' => 'Faculty',
+            'name' => (string) $faculty['faculty_name'],
+            'id' => (string) $faculty['faculty_id'],
+        ];
+    }
+
+    $searchCourses = Database::search(
+        'SELECT courses_id, courses_name
+         FROM courses
+         ORDER BY courses_name
+         LIMIT 100'
+    );
+    while ($course = $searchCourses->fetch_assoc()) {
+        $dashboardSearchData[] = [
+            'type' => 'Course',
+            'name' => (string) $course['courses_name'],
+            'id' => (string) $course['courses_id'],
+        ];
+    }
+
+    $scheduleResult = Database::search(
+        "SELECT session_title, session_date, start_time, location
+         FROM class_session
+         WHERE TIMESTAMP(session_date, start_time) >= CURRENT_TIMESTAMP
+            AND LOWER(TRIM(COALESCE(session_status, 'scheduled'))) NOT IN ('completed', 'cancelled', 'canceled')
+         ORDER BY session_date, start_time, id
+         LIMIT 3"
+    );
+
+    while ($session = $scheduleResult->fetch_assoc()) {
+        $sessionDate = new DateTimeImmutable((string) $session['session_date']);
+        $events[] = [
+            'month' => strtoupper($sessionDate->format('M')),
+            'day' => $sessionDate->format('d'),
+            'title' => trim((string) ($session['session_title'] ?? '')) ?: 'Class session',
+            'meta' => date('g:i A', strtotime((string) $session['start_time']))
+                . '  •  ' . (trim((string) ($session['location'] ?? '')) ?: 'Location not set'),
+        ];
+    }
+
+    $monthStart = (new DateTimeImmutable('first day of this month'))->modify('-11 months');
+    $nextMonthStart = (new DateTimeImmutable('first day of next month'));
+    $growthCounts = [];
+    for ($monthOffset = 0; $monthOffset < 12; $monthOffset++) {
+        $month = $monthStart->modify('+' . $monthOffset . ' months');
+        $monthKey = $month->format('Y-m');
+        $growthCounts[$monthKey] = 0;
+        $growthSeries[] = [
+            'label' => $month->format('M'),
+            'count' => 0,
+        ];
+    }
+
+    $growthResult = Database::search(
+        "SELECT DATE_FORMAT(u.created_at, '%Y-%m') AS enrollment_month, COUNT(sp.id) AS enrollment_count
+         FROM student_profiles AS sp
+         INNER JOIN users AS u ON u.id = sp.users_id
+         WHERE u.created_at >= ? AND u.created_at < ?
+         GROUP BY DATE_FORMAT(u.created_at, '%Y-%m')",
+        'ss',
+        [
+            $monthStart->format('Y-m-d 00:00:00'),
+            $nextMonthStart->format('Y-m-d 00:00:00'),
+        ]
+    );
+
+    while ($row = $growthResult->fetch_assoc()) {
+        $monthKey = (string) $row['enrollment_month'];
+        if (array_key_exists($monthKey, $growthCounts)) {
+            $growthCounts[$monthKey] = (int) $row['enrollment_count'];
+        }
+    }
+
+    foreach ($growthSeries as $index => $point) {
+        $monthKey = $monthStart->modify('+' . $index . ' months')->format('Y-m');
+        $growthSeries[$index]['count'] = $growthCounts[$monthKey];
+        $growthEnrollmentTotal += $growthCounts[$monthKey];
+    }
+} catch (Throwable $error) {
+    error_log('Admin dashboard data lookup failed: ' . $error->getMessage());
+    $dashboardError = 'Dashboard data could not be loaded. Check the database connection and required tables.';
+    $summaryCards = [
+        ['label' => 'Total Students', 'value' => '—', 'detail' => 'Database unavailable', 'tone' => 'navy', 'icon' => 'users'],
+        ['label' => 'Active Faculty', 'value' => '—', 'detail' => 'Database unavailable', 'tone' => 'gold', 'icon' => 'faculty'],
+        ['label' => 'Active Courses', 'value' => '—', 'detail' => 'Database unavailable', 'tone' => 'blue', 'icon' => 'courses'],
+        ['label' => 'Active Students', 'value' => '—', 'detail' => 'Database unavailable', 'tone' => 'green', 'icon' => 'users'],
+    ];
+    $recentStudents = [];
+    $dashboardSearchData = [];
+    $events = [];
+    $dashboardStats = [
+        'total_students' => null,
+        'active_students' => null,
+        'inactive_students' => null,
+        'active_faculty' => null,
+        'active_courses' => null,
+    ];
+}
+
+$activeStudentPercentage = $dashboardStats['total_students'] === null
+    ? null
+    : ($dashboardStats['total_students'] > 0
+        ? ($dashboardStats['active_students'] / $dashboardStats['total_students']) * 100
+        : 0);
 ?>
 
 <!DOCTYPE html>
@@ -136,20 +324,9 @@ $events = [
                     <div id="adminNotificationPanel" class="admin-popover absolute right-0 top-full mt-2 hidden w-80" role="region" aria-label="Notifications">
                         <div class="flex items-center justify-between border-b border-[#dde5e9] px-4 py-3">
                             <h2 class="text-[12px] font-semibold">Notifications</h2>
-                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]">4 new</span>
+                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]">Updates</span>
                         </div>
-                        <a href="#" class="admin-notification-item">
-                            <span class="admin-notification-icon bg-[#edf3f7] text-[#315d78]">1</span>
-                            <span><strong>New student application</strong><small>Amaya Mitchell submitted an admission application.</small></span>
-                        </a>
-                        <a href="#" class="admin-notification-item">
-                            <span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]">2</span>
-                            <span><strong>Fee reconciliation required</strong><small>Four transactions need administrative review.</small></span>
-                        </a>
-                        <a href="#" class="admin-notification-item">
-                            <span class="admin-notification-icon bg-[#edf7f1] text-[#397050]">3</span>
-                            <span><strong>Attendance report ready</strong><small>October attendance summary is available.</small></span>
-                        </a>
+                        <p class="px-4 py-5 text-[10px] text-[#89949b]">Notifications are not connected to a database source yet.</p>
                     </div>
                 </div>
 
@@ -199,6 +376,12 @@ $events = [
                 </div>
             </section>
 
+            <?php if ($dashboardError !== ''): ?>
+                <p class="mt-5 rounded-lg border border-[#e8c9c9] bg-[#fff5f5] px-4 py-3 text-[11px] text-[#8b3030]" role="alert">
+                    <?= htmlspecialchars($dashboardError, ENT_QUOTES, 'UTF-8') ?>
+                </p>
+            <?php endif; ?>
+
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Institution summary">
                 <?php foreach ($summaryCards as $card): ?>
                     <article class="admin-summary-card">
@@ -221,7 +404,7 @@ $events = [
                         </div>
                         <div class="mt-4 flex items-end justify-between gap-2 border-t border-[#e6ecef] pt-3">
                             <span class="text-[9px] text-[#87939a]"><?= htmlspecialchars($card['detail'], ENT_QUOTES, 'UTF-8') ?></span>
-                            <strong class="text-[9px] text-[#3d8460]"><?= htmlspecialchars($card['change'], ENT_QUOTES, 'UTF-8') ?></strong>
+                            <strong class="text-[9px] text-[#65737d]"><?= $dashboardError === '' ? 'Live' : 'Unavailable' ?></strong>
                         </div>
                     </article>
                 <?php endforeach; ?>
@@ -232,8 +415,13 @@ $events = [
                     <section class="admin-panel overflow-hidden">
                         <header class="flex items-center justify-between px-4 py-3.5">
                             <div>
-                                <h3 class="text-[15px] font-semibold">Institution Growth</h3>
-                                <p class="mt-0.5 text-[10px] text-[#89949b]">Student enrollment over the last 12 months</p>
+                                <h3 class="text-[15px] font-semibold">Student Enrollments</h3>
+                                <p class="mt-0.5 text-[10px] text-[#89949b]">
+                                    Monthly registrations from student records
+                                    <?php if ($dashboardError === ''): ?>
+                                        · <?= number_format($growthEnrollmentTotal) ?> in the last 12 months
+                                    <?php endif; ?>
+                                </p>
                             </div>
                             <select id="growthRange" class="admin-select" aria-label="Institution growth period">
                                 <option value="12">Last 12 months</option>
@@ -244,12 +432,11 @@ $events = [
                         <div class="border-t border-[#e2e8ec] px-4 pb-4 pt-3">
                             <div class="mb-2 flex items-center justify-between">
                                 <div>
-                                    <strong class="text-[20px] tracking-[-.5px]">2,846</strong>
-                                    <span class="ml-2 text-[9px] font-semibold text-[#3d8460]">+8.2%</span>
+                                    <strong class="text-[20px] tracking-[-.5px]"><?= $dashboardStats['total_students'] === null ? '—' : number_format($dashboardStats['total_students']) ?></strong>
+                                    <span class="ml-2 text-[9px] text-[#7d8991]">total students</span>
                                 </div>
                                 <div class="flex items-center gap-4 text-[9px] text-[#7d8991]">
-                                    <span class="flex items-center gap-1.5"><i class="size-2 rounded-full bg-[#315d78]"></i>Students</span>
-                                    <span class="flex items-center gap-1.5"><i class="size-2 rounded-full bg-[#d8ae4a]"></i>Retention</span>
+                                    <span class="flex items-center gap-1.5"><i class="size-2 rounded-full bg-[#315d78]"></i>New registrations</span>
                                 </div>
                             </div>
                             <div class="admin-chart" role="img" aria-label="Enrollment trend chart">
@@ -261,14 +448,25 @@ $events = [
                                             <stop offset="100%" stop-color="#315d78" stop-opacity=".02"/>
                                         </linearGradient>
                                     </defs>
-                                    <path id="growthStudentFill" d="M0 176 C55 168 85 150 120 154 C165 158 180 118 240 128 C300 138 315 108 360 112 C405 116 430 84 480 92 C530 100 555 72 600 78 C650 84 675 48 720 54 L720 210 L0 210 Z" fill="url(#adminChartFill)"/>
-                                    <path id="growthStudentLine" d="M0 176 C55 168 85 150 120 154 C165 158 180 118 240 128 C300 138 315 108 360 112 C405 116 430 84 480 92 C530 100 555 72 600 78 C650 84 675 48 720 54" fill="none" stroke="#315d78" stroke-width="3" stroke-linecap="round"/>
-                                    <path id="growthRetentionLine" d="M0 190 C70 184 100 170 150 174 C210 178 250 146 310 154 C370 162 410 138 470 142 C530 146 580 126 630 132 C675 136 700 118 720 120" fill="none" stroke="#d8ae4a" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round"/>
+                                    <path id="growthStudentFill" d="M0 190 L720 190 L720 210 L0 210 Z" fill="url(#adminChartFill)"/>
+                                    <path id="growthStudentLine" d="M0 190 L720 190" fill="none" stroke="#315d78" stroke-width="3" stroke-linecap="round"/>
                                 </svg>
                                 <div id="growthChartLabels" class="admin-chart-labels">
-                                    <span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span>
+                                    <?php foreach ($growthSeries as $point): ?>
+                                        <span><?= htmlspecialchars($point['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    <?php endforeach; ?>
                                 </div>
                             </div>
+                            <script>
+                                window.adminDashboardEnrollmentData = <?= json_encode(
+                                    $growthSeries,
+                                    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+                                ) ?>;
+                                window.adminDashboardSearchData = <?= json_encode(
+                                    $dashboardSearchData,
+                                    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+                                ) ?>;
+                            </script>
                         </div>
                     </section>
 
@@ -302,7 +500,7 @@ $events = [
                                             </td>
                                             <td><?= htmlspecialchars($student['program'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><?= htmlspecialchars($student['date'], ENT_QUOTES, 'UTF-8') ?></td>
-                                            <td><span class="admin-status status-<?= strtolower($student['status']) ?>"><?= htmlspecialchars($student['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                                            <td><span class="admin-status status-<?= htmlspecialchars($student['status_class'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($student['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
                                             <td>
                                                 <div class="dashboard-admission-action">
                                                     <button class="admin-row-action dashboard-admission-menu-button" type="button" data-student-id="<?= htmlspecialchars($student['id'], ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-label="Actions for <?= htmlspecialchars($student['name'], ENT_QUOTES, 'UTF-8') ?>">•••</button>
@@ -314,6 +512,9 @@ $events = [
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
+                                    <?php if ($recentStudents === []): ?>
+                                        <tr><td colspan="5" class="px-4 py-6 text-center text-[10px] text-[#89949b]">No student admission records are available.</td></tr>
+                                    <?php endif; ?>
                                 </tbody>
                             </table>
                         </div>
@@ -354,27 +555,30 @@ $events = [
                                     </div>
                                 </a>
                             <?php endforeach; ?>
+                            <?php if ($events === []): ?>
+                                <p class="px-4 py-6 text-[10px] text-[#89949b]">No upcoming class sessions are scheduled.</p>
+                            <?php endif; ?>
                         </div>
                     </section>
 
-                    <section class="admin-panel overflow-hidden" id="dashboardFeeCollection">
+                    <section class="admin-panel overflow-hidden" id="dashboardStudentAccounts">
                         <header class="px-4 py-3.5">
-                            <h3 class="text-[15px] font-semibold">Fee Collection</h3>
-                            <p id="dashboardFeeMonth" class="mt-0.5 text-[10px] text-[#89949b]">November 2026</p>
+                            <h3 class="text-[15px] font-semibold">Student Accounts</h3>
+                            <p class="mt-0.5 text-[10px] text-[#89949b]">Current account status from the database</p>
                         </header>
                         <div class="border-t border-[#e2e8ec] p-4">
                             <div class="flex items-end justify-between">
-                                <div><small class="block text-[8px] font-bold tracking-[.45px] text-[#89949b]">COLLECTED</small><strong id="dashboardFeeCollected" class="mt-1 block text-[22px]">$284,650</strong></div>
-                                <span id="dashboardFeePercent" class="rounded-full bg-[#edf7f1] px-2 py-1 text-[9px] font-bold text-[#397050]">92%</span>
+                                <div><small class="block text-[8px] font-bold tracking-[.45px] text-[#89949b]">ACTIVE</small><strong class="mt-1 block text-[22px]"><?= $dashboardStats['active_students'] === null ? '—' : number_format($dashboardStats['active_students']) ?></strong></div>
+                                <span class="rounded-full bg-[#edf7f1] px-2 py-1 text-[9px] font-bold text-[#397050]"><?= $activeStudentPercentage === null ? '—' : number_format($activeStudentPercentage, 1) . '%' ?></span>
                             </div>
                             <div class="mt-4 h-2 overflow-hidden rounded-full bg-[#e7ecef]">
-                                <div id="dashboardFeeProgress" class="h-full rounded-full bg-[#315d78]" style="width:92%"></div>
+                                <div class="h-full rounded-full bg-[#315d78]" style="width:<?= $activeStudentPercentage === null ? 0 : min(100, $activeStudentPercentage) ?>%"></div>
                             </div>
                             <div class="mt-3 flex justify-between text-[9px] text-[#89949b]">
-                                <span id="dashboardFeeTarget">Target: $310,000</span>
-                                <strong id="dashboardFeeRemaining" class="text-[#65737d]">$25,350 remaining</strong>
+                                <span>Total: <?= $dashboardStats['total_students'] === null ? '—' : number_format($dashboardStats['total_students']) ?></span>
+                                <strong class="text-[#65737d]"><?= $dashboardStats['inactive_students'] === null ? '—' : number_format($dashboardStats['inactive_students']) ?> inactive</strong>
                             </div>
-                            <a class="admin-outline-button mt-4 w-full" href="finance.php" role="button">View Financial Reports</a>
+                            <a class="admin-outline-button mt-4 w-full" href="students.php" role="button">View Student Records</a>
                         </div>
                     </section>
 
