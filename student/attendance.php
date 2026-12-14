@@ -1,10 +1,8 @@
 <?php
-require_once __DIR__ . '/auth.php';
-$student = studentRequireAuth();
+session_start();
 
-$studentName = trim($student['first_name'] . ' ' . $student['last_name']);
-$studentId = (string) $student['student_number'];
-$studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . substr((string) $student['last_name'], 0, 1));
+$studentName = !empty($_SESSION['student_name']) ? trim((string) $_SESSION['student_name']) : 'Student Name';
+$studentId = 'B-12345';
 ?>
 
 <!DOCTYPE html>
@@ -54,7 +52,7 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
                 </div>
                 <div class="relative">
                     <button id="profileButton" class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-[#e7eef3]" type="button" aria-expanded="false" aria-controls="profileMenu">
-                        <span class="grid size-8 place-items-center rounded-full bg-[#dfe8ee] text-[10px] font-bold text-[#23445c]"><?= htmlspecialchars($studentInitials, ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="grid size-8 place-items-center rounded-full bg-[#dfe8ee] text-[10px] font-bold text-[#23445c]">JD</span>
                         <span class="hidden leading-tight sm:block">
                             <strong class="block text-[10px] font-semibold"><?= htmlspecialchars($studentName, ENT_QUOTES, 'UTF-8') ?></strong>
                             <small class="text-[8px] text-[#7c8790]">Student ID: <?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?></small>
@@ -67,12 +65,9 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
                             <p class="profile-menu-student-id mt-0.5 truncate text-[9px]"><?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
                         <a href="profile.php" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">My Profile</a>
-                        <a href="profile.php#accountSettings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
+                        <a href="dashboard.php#settings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
                         <div class="profile-menu-divider my-1"></div>
-                        <form action="process/sign-out-process.php" method="post">
-                            <input type="hidden" name="csrf_token" value="<?= studentEscape(studentCsrfToken()) ?>">
-                            <button type="submit" class="profile-menu-signout block w-full px-3 py-2 text-left text-[10px]" role="menuitem">Sign Out</button>
-                        </form>
+                        <a href="../transition.php?to=signin" class="profile-menu-signout block px-3 py-2 text-[10px]" role="menuitem">Sign Out</a>
                     </div>
                 </div>
             </div>
@@ -95,31 +90,27 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
 
             <section id="attendanceAvailableNow" class="admin-panel student-attendance-availability" aria-labelledby="attendanceAvailableHeading">
                 <header class="student-attendance-panel-heading">
-                    <div><h3 id="attendanceAvailableHeading">Attendance Marking</h3><p>Available sessions cannot be verified from the current database relationships.</p></div>
-                    <span class="attendance-demo-badge">Unavailable</span>
+                    <div><h3 id="attendanceAvailableHeading">Attendance Available Now</h3><p>Only sessions opened by your lecturer can be marked.</p></div>
+                    <span class="attendance-demo-badge">Frontend simulation</span>
                 </header>
-                <div id="attendanceAvailabilityList" class="student-attendance-availability-list" aria-live="polite">
-                    <p class="student-attendance-no-session">Loading attendance information...</p>
-                </div>
+                <div id="attendanceAvailabilityList" class="student-attendance-availability-list" aria-live="polite"></div>
             </section>
-
-            <p id="attendanceDataNotice" class="student-attendance-prototype-note mt-4" role="status" hidden></p>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Attendance summary">
                 <article class="admin-summary-card student-attendance-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">OVERALL ATTENDANCE</p><strong id="overallAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Present + late ÷ recognized marks</div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">OVERALL ATTENDANCE</p><strong id="overallAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0%</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Present and late included</div>
                 </article>
                 <article class="admin-summary-card student-attendance-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PRESENT</p><strong id="presentAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/check-correct.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PRESENT</p><strong id="presentAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/check-correct.svg" alt="" aria-hidden="true"></span></div>
                     <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Classes attended on time</div>
                 </article>
                 <article class="admin-summary-card student-attendance-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ABSENT</p><strong id="absentAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ABSENT</p><strong id="absentAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div>
                     <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Classes not attended</div>
                 </article>
                 <article class="admin-summary-card student-attendance-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">LATE</p><strong id="lateAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">LATE</p><strong id="lateAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div>
                     <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Arrived after class began</div>
                 </article>
             </section>
@@ -128,16 +119,16 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
                 <div class="min-w-0 space-y-5">
                     <section class="admin-panel student-attendance-target-panel">
                         <header class="student-attendance-section-header">
-                            <div><h3>Attendance Overview</h3><p>Percentage from recognized attendance marks. The institutional target is not stored in this database.</p></div>
-                            <span class="attendance-target-label">Institution target <strong>Not recorded</strong></span>
+                            <div><h3>Attendance Target</h3><p>Your progress toward the required class attendance.</p></div>
+                            <span class="attendance-target-label">Required target <strong>80%</strong></span>
                         </header>
                         <div class="student-attendance-target-content">
                             <div class="student-attendance-target-summary">
-                                <span><strong id="attendanceTargetPercent">—</strong><small>Current attendance</small></span>
-                                <span id="attendanceStanding" class="attendance-standing">Loading</span>
+                                <span><strong id="attendanceTargetPercent">0%</strong><small>Current attendance</small></span>
+                                <span id="attendanceStanding" class="attendance-standing">Calculating</span>
                             </div>
-                            <div class="student-attendance-progress" role="progressbar" aria-label="Overall recognized attendance percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                                <span id="attendanceProgressFill"></span>
+                            <div class="student-attendance-progress" role="progressbar" aria-label="Overall attendance target progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                <span id="attendanceProgressFill"></span><i aria-hidden="true"></i>
                             </div>
                             <p id="attendanceTargetMessage" class="student-attendance-target-message"></p>
                         </div>
@@ -151,14 +142,14 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
                         <header class="student-attendance-panel-heading"><div><h3>Attendance by Status</h3><p>Distribution across your recorded sessions.</p></div></header>
                         <div class="student-attendance-chart-content">
                             <div class="admin-donut student-attendance-donut" id="attendanceDonut" role="img" aria-label="Attendance status distribution">
-                                <div><strong id="attendanceDonutPercent">—</strong><small>Attendance</small></div>
+                                <div><strong id="attendanceDonutPercent">0%</strong><small>Attendance</small></div>
                             </div>
                             <div class="student-attendance-chart-legend">
-                                <div><span><i class="legend-present"></i>Present</span><strong id="attendancePresentLegend">—</strong></div>
-                                <div><span><i class="legend-absent"></i>Absent</span><strong id="attendanceAbsentLegend">—</strong></div>
-                                <div><span><i class="legend-late"></i>Late</span><strong id="attendanceLateLegend">—</strong></div>
+                                <div><span><i class="legend-present"></i>Present</span><strong id="attendancePresentLegend">0</strong></div>
+                                <div><span><i class="legend-absent"></i>Absent</span><strong id="attendanceAbsentLegend">0</strong></div>
+                                <div><span><i class="legend-late"></i>Late</span><strong id="attendanceLateLegend">0</strong></div>
                             </div>
-                            <p class="student-attendance-chart-note">Excused and unrecognized statuses are excluded from the percentage.</p>
+                            <p class="student-attendance-chart-note">Excused sessions are excluded from the percentage.</p>
                         </div>
                     </section>
 
@@ -168,12 +159,12 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
                             <label class="student-attendance-month-select"><span class="sr-only">Select month</span><select id="monthlyAttendanceMonth" aria-label="Select attendance month"></select></label>
                         </header>
                         <div class="student-attendance-month-body">
-                            <div class="student-attendance-month-percent"><strong id="monthlyAttendancePercent">—</strong><span>Attendance</span></div>
+                            <div class="student-attendance-month-percent"><strong id="monthlyAttendancePercent">0%</strong><span>Attendance</span></div>
                             <div class="student-attendance-month-stats">
-                                <div><span>Recorded marks</span><strong id="monthlyClassesHeld">—</strong></div>
-                                <div><span>Present</span><strong id="monthlyPresent">—</strong></div>
-                                <div><span>Absent</span><strong id="monthlyAbsent">—</strong></div>
-                                <div><span>Late</span><strong id="monthlyLate">—</strong></div>
+                                <div><span>Classes held</span><strong id="monthlyClassesHeld">0</strong></div>
+                                <div><span>Present</span><strong id="monthlyPresent">0</strong></div>
+                                <div><span>Absent</span><strong id="monthlyAbsent">0</strong></div>
+                                <div><span>Late</span><strong id="monthlyLate">0</strong></div>
                             </div>
                             <div class="student-attendance-month-progress" role="progressbar" aria-label="Monthly attendance percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="monthlyAttendanceFill"></span></div>
                         </div>
@@ -188,30 +179,34 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
 
             <section class="admin-panel student-attendance-course-panel mt-5 overflow-hidden">
                 <header class="student-attendance-panel-heading">
-                    <div><h3>Attendance History</h3><p>Review the attendance marks recorded for your profile.</p></div>
+                    <div><h3>Attendance by Course</h3><p>Review your attendance totals and course history.</p></div>
                     <span id="attendanceCourseCount" class="attendance-demo-badge" aria-live="polite"></span>
                 </header>
-                <div class="student-attendance-filters" aria-label="Attendance history filters">
+                <div class="student-attendance-filters" aria-label="Attendance course filters">
                     <label class="student-attendance-search">
                         <img src="../icons/search-rounded.svg" alt="" aria-hidden="true">
-                        <input id="attendanceCourseSearch" type="search" placeholder="Search status or register" aria-label="Search attendance status or register">
+                        <input id="attendanceCourseSearch" type="search" placeholder="Search course or lecturer" aria-label="Search by course or lecturer">
                     </label>
+                    <select id="attendanceCourseFilter" aria-label="Filter by course"><option value="">All courses</option></select>
+                    <select id="attendanceLecturerFilter" aria-label="Filter by lecturer"><option value="">All lecturers</option></select>
                     <select id="attendanceStatusFilter" aria-label="Filter by attendance status">
                         <option value="">All statuses</option>
+                        <option>Present</option>
+                        <option>Absent</option>
+                        <option>Late</option>
+                        <option>Excused</option>
                     </select>
                     <select id="courseMonthFilter" aria-label="Filter by month"><option value="">All months</option></select>
                     <button class="admin-filter-button" type="button" id="clearAttendanceFilters">Clear Filters</button>
                 </div>
-                <div id="attendanceCourseCards" class="student-attendance-course-grid" aria-live="polite">
-                    <p class="student-attendance-no-session">Loading attendance history...</p>
-                </div>
+                <div id="attendanceCourseCards" class="student-attendance-course-grid" aria-live="polite"></div>
                 <div id="attendanceCourseEmpty" class="student-attendance-empty hidden">
-                    <strong>No attendance records found</strong>
-                    <p>Try changing your search or date/status filters.</p>
+                    <strong>No course attendance found</strong>
+                    <p>Try changing your search or filters.</p>
                 </div>
             </section>
 
-            <p class="student-attendance-prototype-note mt-4"><strong>Schema limitation:</strong> attendance marks link to registers, but registers are not linked to class sessions or courses. Course-wise percentages and session details cannot be calculated from the current schema. Excused and unrecognized statuses are excluded; history dates fall back to register timestamps when a mark time is missing, and timestamps have no recorded time zone.</p>
+            <p class="student-attendance-prototype-note mt-4"><strong>Prototype notice:</strong> attendance entries and attendance marking are frontend simulations for this student profile only; nothing is stored on a server.</p>
         </main>
 
         <footer class="mt-3 flex flex-col gap-3 border-t border-[#d7dfe4] bg-[#f8fafb]/65 px-6 py-4 text-[8px] text-[#7c8790] sm:flex-row sm:items-center sm:justify-between">
@@ -228,7 +223,7 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
             <button class="add-student-modal-close" id="viewAttendanceModalClose" type="button" aria-label="Close attendance details">&times;</button>
             <header class="add-student-modal-header">
                 <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/check-correct.svg" alt="" width="22" height="22"></span>
-                <div><h2 id="viewAttendanceModalTitle">Attendance Record Details</h2><p>Read-only details from your recorded attendance mark.</p></div>
+                <div><h2 id="viewAttendanceModalTitle">Course Attendance History</h2><p>Read-only sample records for this course.</p></div>
             </header>
             <div id="attendanceDetails" class="student-details-grid"></div>
             <div id="attendanceHistory" class="student-attendance-history"></div>
@@ -236,5 +231,20 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
         </div>
     </dialog>
 
+    <dialog class="add-student-modal student-attendance-modal" id="markAttendanceModal" aria-labelledby="markAttendanceModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="markAttendanceModalClose" type="button" aria-label="Close mark attendance confirmation">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/check-correct.svg" alt="" width="22" height="22"></span>
+                <div><h2 id="markAttendanceModalTitle">Confirm Attendance</h2><p>Confirm your presence for this open class session.</p></div>
+            </header>
+            <div id="markAttendanceDetails" class="student-details-grid"></div>
+            <p class="student-attendance-simulation-note">This is a frontend-only simulation. Your selection is not sent to the lecturer or stored permanently.</p>
+            <div class="add-student-actions">
+                <button id="cancelMarkAttendance" class="add-student-cancel" type="button">Cancel</button>
+                <button id="confirmAttendanceButton" class="add-student-save" type="button">Confirm Attendance</button>
+            </div>
+        </div>
+    </dialog>
 </body>
 </html>

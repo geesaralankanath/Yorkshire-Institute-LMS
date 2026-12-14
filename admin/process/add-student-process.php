@@ -157,15 +157,17 @@ $transactionStarted = false;
 
 try {
     $connection = Database::getConnection();
-    $connection->beginTransaction();
+    $connection->begin_transaction();
     $transactionStarted = true;
 
     $emailStatement = $connection->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
-    $emailStatement->execute([$formValues['email']]);
-    $existingEmail = $emailStatement->fetch();
+    $emailStatement->bind_param('s', $formValues['email']);
+    $emailStatement->execute();
+    $existingEmail = $emailStatement->get_result()->fetch_assoc();
+    $emailStatement->close();
 
     if ($existingEmail) {
-        $connection->rollBack();
+        $connection->rollback();
         $transactionStarted = false;
         returnToStudentForm('An account already uses that email address.', true, $formValues, 409);
     }
@@ -177,11 +179,13 @@ try {
             ? 'SELECT id, programme FROM programme WHERE id = ? LIMIT 1'
             : 'SELECT id FROM ' . $table . ' WHERE id = ? LIMIT 1';
         $optionStatement = $connection->prepare($optionQuery);
-        $optionStatement->execute([$optionId]);
-        $option = $optionStatement->fetch();
+        $optionStatement->bind_param('i', $optionId);
+        $optionStatement->execute();
+        $option = $optionStatement->get_result()->fetch_assoc();
+        $optionStatement->close();
 
         if (!$option) {
-            $connection->rollBack();
+            $connection->rollback();
             $transactionStarted = false;
             returnToStudentForm('One of the selected academic options is no longer available. Please choose again.', true, $formValues, 422);
         }
@@ -192,11 +196,13 @@ try {
     }
 
     $statusStatement = $connection->prepare('SELECT id FROM status WHERE status = ? LIMIT 1');
-    $statusStatement->execute([$formValues['account_status']]);
-    $accountStatus = $statusStatement->fetch();
+    $statusStatement->bind_param('s', $formValues['account_status']);
+    $statusStatement->execute();
+    $accountStatus = $statusStatement->get_result()->fetch_assoc();
+    $statusStatement->close();
 
     if (!$accountStatus) {
-        $connection->rollBack();
+        $connection->rollback();
         $transactionStarted = false;
         returnToStudentForm('The selected portal account status is unavailable.', true, $formValues, 422);
     }
@@ -205,18 +211,23 @@ try {
         'INSERT INTO users (email, first_name, last_name, dob, phone, status_id) VALUES (?, ?, ?, ?, ?, ?)'
     );
     $accountStatusId = (int) $accountStatus['id'];
-    $userStatement->execute([
+    $userStatement->bind_param(
+        'sssssi',
         $formValues['email'],
         $formValues['first_name'],
         $formValues['last_name'],
         $formValues['dob'],
         $formValues['phone'],
         $accountStatusId
-    ]);
-    $userId = (int) $connection->lastInsertId();
+    );
+    $userStatement->execute();
+    $userId = (int) $connection->insert_id;
+    $userStatement->close();
 
     $credentialStatement = $connection->prepare('INSERT INTO user_credential (users_id, password_hash) VALUES (?, ?)');
-    $credentialStatement->execute([$userId, $passwordHash]);
+    $credentialStatement->bind_param('is', $userId, $passwordHash);
+    $credentialStatement->execute();
+    $credentialStatement->close();
 
     $studentNumberPrefix = 'STU-' . date('ym');
     $numberStatement = $connection->prepare(
@@ -224,8 +235,10 @@ try {
          FROM student_profiles
          WHERE student_number LIKE CONCAT(?, '%')"
     );
-    $numberStatement->execute([$studentNumberPrefix]);
-    $numberResult = $numberStatement->fetch();
+    $numberStatement->bind_param('s', $studentNumberPrefix);
+    $numberStatement->execute();
+    $numberResult = $numberStatement->get_result()->fetch_assoc();
+    $numberStatement->close();
     $nextSequence = (int) ($numberResult['last_sequence'] ?? 0) + 1;
     $studentNumber = $studentNumberPrefix . str_pad((string) $nextSequence, 2, '0', STR_PAD_LEFT);
 
@@ -237,7 +250,8 @@ try {
     $programmeId = (int) $formValues['programme_id'];
     $intakeId = (int) $formValues['intake_id'];
     $academicStatusId = (int) $formValues['academic_status_id'];
-    $studentStatement->execute([
+    $studentStatement->bind_param(
+        'iiiisis',
         $userId,
         $programmeId,
         $intakeId,
@@ -245,8 +259,10 @@ try {
         $studentNumber,
         $completionYear,
         $formValues['emergency_contact']
-    ]);
-    $studentProfileId = (int) $connection->lastInsertId();
+    );
+    $studentStatement->execute();
+    $studentProfileId = (int) $connection->insert_id;
+    $studentStatement->close();
 
     $connection->commit();
     $transactionStarted = false;
@@ -273,7 +289,7 @@ try {
     );
 } catch (Throwable $error) {
     if ($transactionStarted && $connection) {
-        $connection->rollBack();
+        $connection->rollback();
     }
     error_log('Student account creation database error: ' . $error->getMessage());
     returnToStudentForm('The student account could not be created. Please check the details and try again.', true, $formValues, 500);

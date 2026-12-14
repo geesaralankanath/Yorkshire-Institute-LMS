@@ -1,9 +1,8 @@
 <?php
-require_once __DIR__ . '/auth.php';
-$student = studentRequireAuth();
+session_start();
 
-$studentName = trim($student['first_name'] . ' ' . $student['last_name']);
-$studentId = (string) $student['student_number'];
+$studentName = !empty($_SESSION['student_name']) ? trim((string) $_SESSION['student_name']) : 'Student Name';
+$studentId = 'B-12345';
 $nameParts = preg_split('/\s+/', $studentName, -1, PREG_SPLIT_NO_EMPTY);
 $studentInitials = '';
 foreach (array_slice($nameParts ?: [], 0, 2) as $namePart) {
@@ -79,10 +78,7 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
                         <a href="profile.php" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">My Profile</a>
                         <a href="dashboard.php#settings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
                         <div class="profile-menu-divider my-1"></div>
-                        <form action="process/sign-out-process.php" method="post">
-                            <input type="hidden" name="csrf_token" value="<?= studentEscape(studentCsrfToken()) ?>">
-                            <button type="submit" class="profile-menu-signout block w-full px-3 py-2 text-left text-[10px]" role="menuitem">Sign Out</button>
-                        </form>
+                        <a href="../transition.php?to=signin" class="profile-menu-signout block px-3 py-2 text-[10px]" role="menuitem">Sign Out</a>
                     </div>
                 </div>
             </div>

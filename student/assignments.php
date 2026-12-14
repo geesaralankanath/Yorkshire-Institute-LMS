@@ -1,151 +1,8 @@
 <?php
-require_once __DIR__ . '/auth.php';
-$student = studentRequireAuth();
+session_start();
 
-$studentName = trim((string) $student['first_name'] . ' ' . (string) $student['last_name']);
-$studentId = (string) $student['student_number'];
-$studentProfileId = (int) $student['student_profile_id'];
-$programmeId = filter_var($student['programme_id'] ?? null, FILTER_VALIDATE_INT);
-$studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . substr((string) $student['last_name'], 0, 1));
-$assignments = [];
-$assignmentLoadError = false;
-$assignmentScopeUnavailable = $programmeId === false || $programmeId < 1;
-$currentDate = date('Y-m-d');
-
-if (!$assignmentScopeUnavailable) {
-    try {
-        $currentDate = (string) Database::search('SELECT CURDATE()')->fetchColumn();
-        $assignmentRows = Database::search(
-            'SELECT a.id AS assignment_id, a.title, a.description, a.due_date,
-                    a.total_marks, a.created_at, c.courses_id AS course_code,
-                    c.courses_name, ap.academic_period_name,
-                    lecturer.first_name AS lecturer_first_name,
-                    lecturer.last_name AS lecturer_last_name,
-                    lecturer.email AS lecturer_email, des.designation
-             FROM student_profiles sp
-             INNER JOIN course_offerings co
-                ON co.programme_has_courses_programme_id = sp.programme_id
-             INNER JOIN programme_has_courses phc
-                ON phc.programme_id = co.programme_has_courses_programme_id
-                AND phc.courses_id = co.programme_has_courses_courses_id
-             INNER JOIN assignments a
-                ON a.course_offerings_course_offerings_id = co.course_offerings_id
-             INNER JOIN courses c ON c.courses_id = phc.courses_id
-             LEFT JOIN academic_periods ap ON ap.id = co.academic_periods_id
-             LEFT JOIN users lecturer ON lecturer.id = c.users_id
-             LEFT JOIN lecturer_profiles lp ON lp.users_id = lecturer.id
-             LEFT JOIN designation des ON des.id = lp.designation_id
-             WHERE sp.id = ? AND sp.programme_id = ?
-             ORDER BY (a.due_date IS NULL), a.due_date, a.id DESC',
-            [$studentProfileId, $programmeId]
-        )->fetchAll(PDO::FETCH_ASSOC);
-
-        foreach ($assignmentRows as $row) {
-            $assignmentId = (int) $row['assignment_id'];
-            $lecturerName = trim((string) ($row['lecturer_first_name'] ?? '') . ' ' . (string) ($row['lecturer_last_name'] ?? ''));
-            $assignments[$assignmentId] = [
-                'id' => $assignmentId,
-                'title' => trim((string) ($row['title'] ?? '')) ?: 'Untitled assignment',
-                'description' => trim((string) ($row['description'] ?? '')),
-                'course' => (string) $row['courses_name'],
-                'courseCode' => (string) $row['course_code'],
-                'period' => trim((string) ($row['academic_period_name'] ?? '')),
-                'lecturer' => $lecturerName ?: 'Lecturer not assigned',
-                'lecturerEmail' => trim((string) ($row['lecturer_email'] ?? '')),
-                'designation' => trim((string) ($row['designation'] ?? '')),
-                'assignedAt' => $row['created_at'],
-                'dueAt' => $row['due_date'],
-                'maxMarks' => $row['total_marks'] === null ? null : (float) $row['total_marks'],
-                'history' => [],
-            ];
-        }
-
-        if ($assignments) {
-            $assignmentIds = array_keys($assignments);
-            $placeholders = implode(',', array_fill(0, count($assignmentIds), '?'));
-            $submissionRows = Database::search(
-                "SELECT sub.id, sub.assignments_id, sub.submitted_at,
-                        sub.submission_status, gr.id AS grading_record_id,
-                        gr.marks_awarded, gr.feedback
-                 FROM assignment_submissions sub
-                 LEFT JOIN grading_records gr
-                    ON gr.id = (
-                        SELECT MAX(gr2.id)
-                        FROM grading_records gr2
-                        WHERE gr2.assignment_submissions_id = sub.id
-                    )
-                 WHERE sub.student_profiles_id = ?
-                    AND sub.assignments_id IN ($placeholders)
-                 ORDER BY sub.assignments_id, sub.submitted_at, sub.id",
-                array_merge([$studentProfileId], $assignmentIds)
-            )->fetchAll(PDO::FETCH_ASSOC);
-
-            foreach ($submissionRows as $row) {
-                $assignmentId = (int) $row['assignments_id'];
-                if (!isset($assignments[$assignmentId])) {
-                    continue;
-                }
-
-                $assignments[$assignmentId]['history'][] = [
-                    'submittedAt' => $row['submitted_at'],
-                    'submissionStatus' => trim((string) ($row['submission_status'] ?? '')),
-                    'graded' => $row['grading_record_id'] !== null,
-                    'marks' => $row['marks_awarded'] === null ? null : (float) $row['marks_awarded'],
-                    'feedback' => trim((string) ($row['feedback'] ?? '')),
-                ];
-            }
-        }
-    } catch (Throwable $error) {
-        error_log('Student assignment records lookup failed: ' . $error->getMessage());
-        http_response_code(503);
-        $assignmentLoadError = true;
-        $assignments = [];
-    }
-}
-
-foreach ($assignments as &$assignment) {
-    $historyCount = count($assignment['history']);
-    $latestSubmission = $historyCount > 0 ? $assignment['history'][$historyCount - 1] : null;
-    $assignment['hasSubmission'] = $latestSubmission !== null;
-    $assignment['grade'] = $latestSubmission !== null && $latestSubmission['graded']
-        ? $latestSubmission['marks']
-        : null;
-    $assignment['feedback'] = $latestSubmission !== null && $latestSubmission['graded']
-        ? $latestSubmission['feedback']
-        : '';
-    $recordedSubmissionStatus = trim((string) ($latestSubmission['submissionStatus'] ?? ''));
-    $canonicalSubmissionStatuses = ['pending' => 'Pending', 'submitted' => 'Submitted', 'overdue' => 'Overdue', 'graded' => 'Graded'];
-    $recordedSubmissionStatus = $canonicalSubmissionStatuses[strtolower($recordedSubmissionStatus)] ?? $recordedSubmissionStatus;
-    $assignment['bucket'] = $latestSubmission !== null
-        ? ($latestSubmission['graded'] ? 'Graded' : 'Submitted')
-        : (($assignment['dueAt'] !== null && $assignment['dueAt'] < $currentDate) ? 'Overdue' : 'Pending');
-    $assignment['status'] = $latestSubmission !== null
-        ? ($latestSubmission['graded'] ? 'Graded' : ($recordedSubmissionStatus !== '' ? $recordedSubmissionStatus : 'Submitted'))
-        : $assignment['bucket'];
-    $assignment['isUpcoming'] = !$assignment['hasSubmission']
-        && $assignment['dueAt'] !== null
-        && $assignment['dueAt'] >= $currentDate;
-}
-unset($assignment);
-
-$assignmentJson = json_encode(
-    [
-        'assignments' => array_values($assignments),
-        'loadError' => $assignmentLoadError,
-        'scopeUnavailable' => $assignmentScopeUnavailable,
-    ],
-    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE
-);
-if ($assignmentJson === false) {
-    error_log('Student assignment records could not be encoded for the page.');
-    http_response_code(503);
-    $assignmentLoadError = true;
-    $assignmentJson = '{"assignments":[],"loadError":true,"scopeUnavailable":false}';
-}
-$assignmentStatusCounts = array_count_values(array_column($assignments, 'bucket'));
-$submittedAssignmentCount = count(array_filter($assignments, static function (array $assignment): bool {
-    return $assignment['hasSubmission'];
-}));
+$studentName = !empty($_SESSION['student_name']) ? trim((string) $_SESSION['student_name']) : 'Student Name';
+$studentId = 'B-12345';
 ?>
 
 <!DOCTYPE html>
@@ -187,21 +44,27 @@ $submittedAssignmentCount = count(array_filter($assignments, static function (ar
                 <div class="relative">
                     <button id="notificationButton" class="relative grid size-9 place-items-center rounded-lg text-[#52606b] transition hover:bg-[#e7eef3]" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notificationPanel">
                         <img src="../icons/bell.svg" class="size-5" alt="" aria-hidden="true">
+                        <span class="absolute top-1.5 right-1.5 size-2 rounded-full border-2 border-[#f8fafb] bg-[#d3424d]"></span>
                     </button>
                     <div id="notificationPanel" class="notification-panel absolute top-full right-0 z-40 mt-2 hidden w-80 overflow-hidden rounded-lg border border-[#d9e1e6] bg-white text-[#334653] shadow-lg" role="region" aria-label="Notifications">
                         <div class="notification-panel-header flex items-center justify-between border-b border-[#d9e1e6] px-3 py-2.5">
                             <h2 class="text-[11px] font-semibold">Notifications</h2>
-                            <span class="rounded-full bg-[#eaf2f8] px-2 py-0.5 text-[8px] font-semibold text-[#35617e]">Unread status unavailable</span>
+                            <span class="rounded-full bg-[#eaf2f8] px-2 py-0.5 text-[8px] font-semibold text-[#35617e]">3 new</span>
                         </div>
                         <div class="notification-list max-h-60 overflow-y-auto">
-                            <p class="px-3 py-4 text-[10px] text-[#7b8790]">Notification records and student read state are not available.</p>
+                            <a href="#upcomingDeadlines" class="notification-item flex gap-2.5 px-3 py-3">
+                                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-[#fff1d2]">
+                                    <img src="../icons/assignment-outline.svg" class="size-3.5" alt="" aria-hidden="true">
+                                </span>
+                                <span><strong class="block text-[10px] font-semibold">Keep an eye on your deadlines</strong><span class="mt-0.5 block text-[9px] text-[#7b8790]">Your nearest due dates are listed on this page.</span></span>
+                            </a>
                         </div>
                     </div>
                 </div>
 
                 <div class="relative">
                     <button id="profileButton" class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-[#e7eef3]" type="button" aria-expanded="false" aria-controls="profileMenu">
-                        <span class="grid size-8 place-items-center rounded-full bg-[#dfe8ee] text-[10px] font-bold text-[#23445c]"><?= studentEscape($studentInitials) ?></span>
+                        <span class="grid size-8 place-items-center rounded-full bg-[#dfe8ee] text-[10px] font-bold text-[#23445c]">JD</span>
                         <span class="hidden leading-tight sm:block">
                             <strong class="block text-[10px] font-semibold"><?= htmlspecialchars($studentName, ENT_QUOTES, 'UTF-8') ?></strong>
                             <small class="text-[8px] text-[#7c8790]">Student ID: <?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?></small>
@@ -214,12 +77,9 @@ $submittedAssignmentCount = count(array_filter($assignments, static function (ar
                             <p class="profile-menu-student-id mt-0.5 truncate text-[9px]"><?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
                         <a href="profile.php" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">My Profile</a>
-                        <a href="profile.php#accountSettings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
+                        <a href="dashboard.php#settings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
                         <div class="profile-menu-divider my-1"></div>
-                        <form action="process/sign-out-process.php" method="post">
-                            <input type="hidden" name="csrf_token" value="<?= studentEscape(studentCsrfToken()) ?>">
-                            <button type="submit" class="profile-menu-signout block w-full px-3 py-2 text-left text-[10px]" role="menuitem">Sign Out</button>
-                        </form>
+                        <a href="../transition.php?to=signin" class="profile-menu-signout block px-3 py-2 text-[10px]" role="menuitem">Sign Out</a>
                     </div>
                 </div>
             </div>
@@ -242,19 +102,19 @@ $submittedAssignmentCount = count(array_filter($assignments, static function (ar
             <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Assignment summary">
                 <article class="assignment-stat assignment-stat-primary">
                     <span class="assignment-stat-icon"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span>
-                    <div><small>Total Assignments</small><strong id="totalAssignmentsStat"><?= count($assignments) ?></strong><span>From programme course offerings</span></div>
+                    <div><small>Total Assignments</small><strong id="totalAssignmentsStat">0</strong><span>Across your current courses</span></div>
                 </article>
                 <article class="assignment-stat">
                     <span class="assignment-stat-icon assignment-stat-pending"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span>
-                    <div><small>Pending Assignments</small><strong id="pendingAssignmentsStat"><?= (int) ($assignmentStatusCounts['Pending'] ?? 0) ?></strong><span>Still to be submitted</span></div>
+                    <div><small>Pending Assignments</small><strong id="pendingAssignmentsStat">0</strong><span>Still to be submitted</span></div>
                 </article>
                 <article class="assignment-stat">
                     <span class="assignment-stat-icon assignment-stat-submitted"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span>
-                    <div><small>Submitted Assignments</small><strong id="submittedAssignmentsStat"><?= $submittedAssignmentCount ?></strong><span>Including graded work</span></div>
+                    <div><small>Submitted Assignments</small><strong id="submittedAssignmentsStat">0</strong><span>Including graded work</span></div>
                 </article>
                 <article class="assignment-stat">
                     <span class="assignment-stat-icon assignment-stat-overdue"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span>
-                    <div><small>Overdue Assignments</small><strong id="overdueAssignmentsStat"><?= (int) ($assignmentStatusCounts['Overdue'] ?? 0) ?></strong><span>Deadline has passed</span></div>
+                    <div><small>Overdue Assignments</small><strong id="overdueAssignmentsStat">0</strong><span>Deadline has passed</span></div>
                 </article>
             </section>
 
@@ -263,9 +123,9 @@ $submittedAssignmentCount = count(array_filter($assignments, static function (ar
                     <header class="flex flex-col gap-3 border-b border-[#dfe5e9] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h3 class="text-[15px] font-semibold">Assignment Directory</h3>
-                            <p class="mt-0.5 text-[10px] text-[#89939b]">Select an assignment to view available instructions and recorded submissions.</p>
+                            <p class="mt-0.5 text-[10px] text-[#89939b]">Select an assignment to view instructions or manage your submission.</p>
                         </div>
-                        <span class="assignment-demo-note"><span aria-hidden="true">i</span> Authenticated student records</span>
+                        <span class="assignment-demo-note"><span aria-hidden="true">i</span> Demo data only</span>
                     </header>
 
                     <div class="assignment-filter-bar">
@@ -283,7 +143,7 @@ $submittedAssignmentCount = count(array_filter($assignments, static function (ar
                         <button id="clearAssignmentFilters" class="assignment-clear-button" type="button">Clear filters</button>
                     </div>
 
-                    <div id="assignmentStatusFilters" class="assignment-status-filters" role="group" aria-label="Filter assignments by status">
+                    <div class="assignment-status-filters" role="group" aria-label="Filter assignments by status">
                         <button type="button" class="is-active" data-status-filter="All" aria-pressed="true">All <span id="filterCountAll">0</span></button>
                         <button type="button" data-status-filter="Pending" aria-pressed="false">Pending <span id="filterCountPending">0</span></button>
                         <button type="button" data-status-filter="Submitted" aria-pressed="false">Submitted <span id="filterCountSubmitted">0</span></button>
@@ -296,10 +156,10 @@ $submittedAssignmentCount = count(array_filter($assignments, static function (ar
                             <thead><tr><th scope="col">Assignment</th><th scope="col">Course / Module</th><th scope="col">Lecturer</th><th scope="col">Assigned</th><th scope="col">Due date</th><th scope="col">Status</th><th scope="col">Marks</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
                             <tbody id="assignmentTableBody"></tbody>
                         </table>
-                        <div id="assignmentEmptyState" class="assignment-empty<?= $assignments ? ' hidden' : '' ?>">
+                        <div id="assignmentEmptyState" class="assignment-empty hidden">
                             <span><img src="../icons/search-rounded.svg" alt="" aria-hidden="true"></span>
-                        <strong><?= $assignmentLoadError ? 'Assignments unavailable' : ($assignmentScopeUnavailable ? 'Programme not assigned' : ($assignments ? 'No assignments found' : 'No assignments recorded')) ?></strong>
-                        <p><?= $assignmentLoadError ? 'Course assignment records could not be loaded. Please try again later.' : ($assignmentScopeUnavailable ? 'Your student record has no programme linked to available course offerings.' : ($assignments ? 'Try changing your search or filters.' : 'No assignment records are currently available for your programme.')) ?></p>
+                            <strong>No assignments found</strong>
+                            <p>Try changing your search or filters.</p>
                         </div>
                     </div>
 
@@ -327,7 +187,7 @@ $submittedAssignmentCount = count(array_filter($assignments, static function (ar
                 </aside>
             </div>
 
-            <p class="assignment-prototype-note mt-4"><strong>Submission workflow unavailable:</strong> the current schema has no submission file or notes fields, and does not record whether resubmission is permitted. Uploads and submission changes are disabled rather than simulated.</p>
+            <p class="assignment-prototype-note mt-4"><strong>Prototype notice:</strong> submissions are simulated in this browser session. Selected files are not uploaded or permanently stored.</p>
         </main>
 
         <footer class="mt-3 flex flex-col gap-3 border-t border-[#d7dfe4] bg-[#f8fafb]/65 px-6 py-4 text-[8px] text-[#7c8790] sm:flex-row sm:items-center sm:justify-between">
@@ -352,8 +212,6 @@ $submittedAssignmentCount = count(array_filter($assignments, static function (ar
         </div>
     </dialog>
 
-    <script id="assignmentData" type="application/json"><?= $assignmentJson ?></script>
-
     <dialog class="assignment-dialog" id="assignmentSubmissionDialog" aria-labelledby="submissionDialogTitle">
         <div class="assignment-dialog-content">
             <button class="assignment-dialog-close" type="button" data-close-dialog="assignmentSubmissionDialog" aria-label="Close submission form">&times;</button>
@@ -361,12 +219,22 @@ $submittedAssignmentCount = count(array_filter($assignments, static function (ar
                 <span class="assignment-dialog-icon"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span>
                 <div><p id="submissionModeLabel">SUBMIT ASSIGNMENT</p><h2 id="submissionDialogTitle">Assignment submission</h2><span id="submissionDialogSubtitle"></span></div>
             </header>
-            <div class="assignment-details-content">
-                <p id="submissionUnavailableMessage" class="assignment-history-empty" role="status">Submission storage is unavailable because the database has no file or notes fields. The schema also has no resubmission-permission field. No submission will be recorded from this page.</p>
-                <div class="assignment-dialog-actions">
-                    <button class="assignment-button-secondary" type="button" data-close-dialog="assignmentSubmissionDialog">Close</button>
+            <form id="assignmentSubmissionForm" novalidate>
+                <div class="assignment-form-grid">
+                    <label class="assignment-form-full"><span>Assignment title</span><input id="submissionAssignmentTitle" type="text" readonly></label>
+                    <label><span>Student name</span><input id="submissionStudentName" type="text" value="<?= htmlspecialchars($studentName, ENT_QUOTES, 'UTF-8') ?>" readonly></label>
+                    <label><span>Student ID</span><input id="submissionStudentId" type="text" value="<?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?>" readonly></label>
+                    <label class="assignment-form-full"><span>Submission notes <b>*</b></span><textarea id="submissionNotes" rows="4" maxlength="1200" required placeholder="Add a short note for your lecturer (required)"></textarea><small>Required. Maximum 1,200 characters.</small></label>
+                    <label class="assignment-form-full"><span>Assignment file <b id="submissionFileRequired">*</b></span><input id="submissionFile" type="file" accept=".pdf,.docx,.zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/zip,application/x-zip-compressed"><small>PDF, DOCX, or ZIP. Maximum file size: 20 MB. File selection stays in this browser and is not uploaded.</small></label>
+                    <div id="submissionFileSummary" class="assignment-file-summary assignment-form-full" aria-live="polite">No file selected.</div>
+                    <label class="assignment-form-full"><span>Submission date and time</span><input id="submissionDateTime" type="text" readonly></label>
                 </div>
-            </div>
+                <p id="submissionFormFeedback" class="assignment-form-feedback" role="alert" aria-live="polite"></p>
+                <div class="assignment-dialog-actions">
+                    <button class="assignment-button-secondary" type="button" data-close-dialog="assignmentSubmissionDialog">Cancel</button>
+                    <button id="confirmAssignmentSubmission" class="assignment-button-primary" type="submit">Submit assignment</button>
+                </div>
+            </form>
         </div>
     </dialog>
 

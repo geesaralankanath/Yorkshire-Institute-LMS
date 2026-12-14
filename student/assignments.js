@@ -1,7 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const dataElement = document.getElementById('assignmentData');
-    const pageData = dataElement ? JSON.parse(dataElement.textContent || '{}') : {};
-    const assignments = Array.isArray(pageData.assignments) ? pageData.assignments : [];
     const tableBody = document.getElementById('assignmentTableBody');
     const searchInput = document.getElementById('assignmentSearch');
     const headerSearchInput = document.getElementById('assignmentHeaderSearch');
@@ -19,18 +16,199 @@ document.addEventListener('DOMContentLoaded', function () {
     const detailsContent = document.getElementById('assignmentDetailsContent');
     const detailsSubmitButton = document.getElementById('assignmentDetailsSubmit');
     const submissionDialog = document.getElementById('assignmentSubmissionDialog');
+    const submissionForm = document.getElementById('assignmentSubmissionForm');
+    const submissionTitle = document.getElementById('submissionAssignmentTitle');
+    const submissionNotes = document.getElementById('submissionNotes');
+    const submissionFile = document.getElementById('submissionFile');
+    const submissionDateTime = document.getElementById('submissionDateTime');
+    const submissionFileSummary = document.getElementById('submissionFileSummary');
+    const submissionFileRequired = document.getElementById('submissionFileRequired');
+    const submissionModeLabel = document.getElementById('submissionModeLabel');
     const submissionDialogTitle = document.getElementById('submissionDialogTitle');
     const submissionDialogSubtitle = document.getElementById('submissionDialogSubtitle');
-    const submissionUnavailableMessage = document.getElementById('submissionUnavailableMessage');
+    const submissionFeedback = document.getElementById('submissionFormFeedback');
+    const submitButton = document.getElementById('confirmAssignmentSubmission');
     const historyDialog = document.getElementById('assignmentHistoryDialog');
     const historyTitle = document.getElementById('assignmentHistoryTitle');
     const historySubtitle = document.getElementById('assignmentHistorySubtitle');
     const historyContent = document.getElementById('assignmentHistoryContent');
+    const toast = document.getElementById('assignmentToast');
     const pageSize = 5;
+    const maxFileSize = 20 * 1024 * 1024;
     let activeAssignmentId = null;
     let currentPage = 1;
     let currentStatusFilter = 'All';
-    const standardStatusFilters = new Set(['Pending', 'Submitted', 'Overdue', 'Graded']);
+    let toastTimer;
+
+    function dateFromOffset(days, hour) {
+        const date = new Date();
+        date.setDate(date.getDate() + days);
+        date.setHours(hour, 0, 0, 0);
+        return date;
+    }
+
+    function dateBefore(date, hours) {
+        return new Date(date.getTime() - (hours * 60 * 60 * 1000));
+    }
+
+    const assignments = [
+        {
+            id: 'mgt-case-study',
+            title: 'Case Study: Market Entry',
+            course: 'Business Management',
+            module: 'MGT401 · Management Theory',
+            lecturer: 'Dr. Alice Varrow',
+            assignedAt: dateFromOffset(-12, 9),
+            dueAt: dateFromOffset(1, 12),
+            maxMarks: 100,
+            grade: null,
+            feedback: '',
+            description: 'Prepare a market-entry recommendation for a regional business expanding into a new market.',
+            instructions: 'Submit a structured report covering market selection, customer segments, competitive analysis, entry strategy, and key risks. Include references and a concise executive summary.',
+            attachments: ['Market entry brief.pdf', 'Assessment rubric.pdf'],
+            allowResubmission: true,
+            submission: null,
+            history: []
+        },
+        {
+            id: 'mcs-quant-hw4',
+            title: 'Quantitative Analysis HW4',
+            course: 'Mathematics For Computer Science',
+            module: 'MCS II · Quantitative Analysis',
+            lecturer: 'Prof. Robert Henderson',
+            assignedAt: dateFromOffset(-16, 10),
+            dueAt: dateFromOffset(4, 17),
+            maxMarks: 50,
+            grade: null,
+            feedback: '',
+            description: 'Apply the quantitative methods from this module to the supplied problem set.',
+            instructions: 'Show each calculation and explain your method. A spreadsheet export or a clearly formatted document is acceptable.',
+            attachments: ['Quantitative analysis problem set.pdf'],
+            allowResubmission: true,
+            submission: {
+                submittedAt: dateBefore(dateFromOffset(4, 17), 30),
+                fileName: 'quantitative-analysis-hw4.pdf',
+                fileSize: 428032,
+                fileSource: 'Demo sample record; no file is stored.',
+                notes: 'Completed calculations and included working for each question.'
+            },
+            history: []
+        },
+        {
+            id: 'leadership-ethics',
+            title: 'Leadership Ethics Essay',
+            course: 'Leadership Development',
+            module: 'LEAD305 · Leadership & Ethics',
+            lecturer: 'Dr. Marcus Thorne',
+            assignedAt: dateFromOffset(-24, 9),
+            dueAt: dateFromOffset(-2, 17),
+            maxMarks: 100,
+            grade: null,
+            feedback: '',
+            description: 'Evaluate an ethical leadership challenge and its impact on stakeholders.',
+            instructions: 'Write 1,500–2,000 words. Use at least three academic sources and relate your analysis to the ethical frameworks covered in class.',
+            attachments: ['Essay guidance.docx'],
+            allowResubmission: true,
+            submission: null,
+            history: []
+        },
+        {
+            id: 'finance-budget',
+            title: 'Capital Budgeting Analysis',
+            course: 'Corporate Finance & Risk',
+            module: 'FIN302 · Investment Decisions',
+            lecturer: 'Dr. Michael Chan',
+            assignedAt: dateFromOffset(-8, 11),
+            dueAt: dateFromOffset(3, 17),
+            maxMarks: 75,
+            grade: null,
+            feedback: '',
+            description: 'Compare two investment proposals using appropriate capital budgeting methods.',
+            instructions: 'Calculate NPV and payback period, explain your assumptions, and recommend one proposal. Include workings in an appendix.',
+            attachments: ['Project cash flows.xlsx', 'Finance assignment instructions.pdf'],
+            allowResubmission: true,
+            submission: null,
+            history: []
+        },
+        {
+            id: 'marketing-plan',
+            title: 'Strategic Marketing Plan',
+            course: 'Strategic Marketing',
+            module: 'MKT310 · Marketing Strategy',
+            lecturer: 'Dr. Robert Vance',
+            assignedAt: dateFromOffset(-6, 8),
+            dueAt: dateFromOffset(7, 17),
+            maxMarks: 100,
+            grade: null,
+            feedback: '',
+            description: 'Develop a concise strategic marketing plan for a product or service of your choice.',
+            instructions: 'Include a situation analysis, target audience, positioning, objectives, channel plan, and measurable evaluation criteria.',
+            attachments: ['Marketing plan template.docx'],
+            allowResubmission: false,
+            submission: null,
+            history: []
+        },
+        {
+            id: 'business-comms',
+            title: 'Professional Communication Portfolio',
+            course: 'Business Communication',
+            module: 'BUS210 · Professional Practice',
+            lecturer: 'Emma Thompson',
+            assignedAt: dateFromOffset(-18, 9),
+            dueAt: dateFromOffset(-9, 17),
+            maxMarks: 100,
+            grade: 86,
+            feedback: 'Clear, audience-focused writing. The reflection could further connect your choices to communication theory.',
+            description: 'A portfolio of professional communication samples with a reflective commentary.',
+            instructions: 'Include a formal email, a short business report, and a 500-word reflection on audience and tone.',
+            attachments: ['Portfolio checklist.pdf'],
+            allowResubmission: false,
+            submission: {
+                submittedAt: dateBefore(dateFromOffset(-9, 17), 42),
+                fileName: 'communication-portfolio.docx',
+                fileSize: 612864,
+                fileSource: 'Demo sample record; no file is stored.',
+                notes: 'Portfolio and reflective commentary included.'
+            },
+            history: []
+        },
+        {
+            id: 'macroeconomics-brief',
+            title: 'Economic Policy Brief',
+            course: 'Macroeconomic Analysis',
+            module: 'ECON202 · Applied Economics',
+            lecturer: 'Prof. Sarah Jenkins',
+            assignedAt: dateFromOffset(-10, 10),
+            dueAt: dateFromOffset(1, 17),
+            maxMarks: 60,
+            grade: null,
+            feedback: '',
+            description: 'Write a policy brief explaining the likely impact of a recent fiscal or monetary policy change.',
+            instructions: 'Use current data, explain the transmission mechanism, and present a balanced conclusion in no more than 1,200 words.',
+            attachments: ['Policy brief guide.pdf'],
+            allowResubmission: true,
+            submission: null,
+            history: []
+        },
+        {
+            id: 'leadership-reflection',
+            title: 'Leadership Development Reflection',
+            course: 'Leadership Development',
+            module: 'LEAD305 · Personal Development',
+            lecturer: 'Dr. Marcus Thorne',
+            assignedAt: dateFromOffset(-3, 9),
+            dueAt: dateFromOffset(14, 17),
+            maxMarks: 40,
+            grade: null,
+            feedback: '',
+            description: 'Reflect on your leadership development goals and progress this term.',
+            instructions: 'Use the provided reflection prompts and connect your examples to two leadership concepts from the module.',
+            attachments: ['Reflection prompts.docx'],
+            allowResubmission: true,
+            submission: null,
+            history: []
+        }
+    ];
 
     function escapeHtml(value) {
         return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
@@ -44,96 +222,97 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function dateValue(value) {
-        if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?)?$/.test(value)) return null;
-        const parts = value.slice(0, 10).split('-').map(Number);
-        return new Date(parts[0], parts[1] - 1, parts[2], 12);
+    function getStatus(assignment, referenceTime) {
+        if (assignment.grade !== null) return 'Graded';
+        if (assignment.submission) return 'Submitted';
+        const remaining = assignment.dueAt.getTime() - referenceTime.getTime();
+        if (remaining <= 0) return 'Overdue';
+        if (remaining <= 72 * 60 * 60 * 1000) return 'Due Soon';
+        return 'Pending';
     }
 
-    function formatDate(value) {
-        const date = dateValue(value);
-        return date
-            ? new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(date)
-            : 'Not set';
+    function canSubmit(assignment, referenceTime) {
+        return assignment.grade === null &&
+            assignment.dueAt.getTime() > referenceTime.getTime() &&
+            (!assignment.submission || assignment.allowResubmission);
     }
 
-    function formatMark(value) {
-        if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—';
-        return Number(value).toFixed(2).replace(/\.?0+$/, '');
+    function hasSubmission(assignment) {
+        return Boolean(assignment.submission);
+    }
+
+    function formatDate(date, includeTime) {
+        const options = includeTime
+            ? { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }
+            : { month: 'short', day: 'numeric', year: 'numeric' };
+        return new Intl.DateTimeFormat(undefined, options).format(date);
+    }
+
+    function formatTime(date) {
+        return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
+    }
+
+    function formatFileSize(size) {
+        if (size < 1024) return size + ' B';
+        if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
+        return (size / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
     function statusClass(status) {
-        return 'status-' + status.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        return 'status-' + status.toLowerCase().replace(/\s+/g, '-');
     }
 
     function renderBadge(status) {
         return '<span class="assignment-status-badge ' + statusClass(status) + '">' + escapeHtml(status) + '</span>';
     }
 
-    function findAssignment(id) {
-        return assignments.find(function (assignment) {
-            return String(assignment.id) === String(id);
-        }) || null;
+    function updateSummary() {
+        const statuses = assignments.map(function (assignment) {
+            return getStatus(assignment, new Date());
+        });
+        document.getElementById('totalAssignmentsStat').textContent = String(assignments.length);
+        document.getElementById('pendingAssignmentsStat').textContent = String(statuses.filter(function (status) {
+            return status === 'Pending' || status === 'Due Soon';
+        }).length);
+        document.getElementById('submittedAssignmentsStat').textContent = String(statuses.filter(function (status) {
+            return status === 'Submitted' || status === 'Graded';
+        }).length);
+        document.getElementById('overdueAssignmentsStat').textContent = String(statuses.filter(function (status) {
+            return status === 'Overdue';
+        }).length);
+        document.getElementById('filterCountAll').textContent = String(assignments.length);
+        document.getElementById('filterCountPending').textContent = String(statuses.filter(function (status) {
+            return status === 'Pending' || status === 'Due Soon';
+        }).length);
+        document.getElementById('filterCountSubmitted').textContent = String(statuses.filter(function (status) {
+            return status === 'Submitted';
+        }).length);
+        document.getElementById('filterCountOverdue').textContent = String(statuses.filter(function (status) {
+            return status === 'Overdue';
+        }).length);
+        document.getElementById('filterCountGraded').textContent = String(statuses.filter(function (status) {
+            return status === 'Graded';
+        }).length);
     }
 
-    function updateSummary() {
-        const buckets = assignments.map(function (assignment) {
-            return assignment.bucket || assignment.status;
-        });
-        const counts = {
-            all: assignments.length,
-            pending: buckets.filter(function (status) { return status === 'Pending'; }).length,
-            submitted: assignments.filter(function (assignment) { return assignment.hasSubmission; }).length,
-            overdue: buckets.filter(function (status) { return status === 'Overdue'; }).length,
-            graded: buckets.filter(function (status) { return status === 'Graded'; }).length
-        };
-
-        document.getElementById('totalAssignmentsStat').textContent = String(counts.all);
-        document.getElementById('pendingAssignmentsStat').textContent = String(counts.pending);
-        document.getElementById('submittedAssignmentsStat').textContent = String(counts.submitted);
-        document.getElementById('overdueAssignmentsStat').textContent = String(counts.overdue);
-        document.querySelectorAll('[data-status-filter]').forEach(function (button) {
-            const filter = button.dataset.statusFilter;
-            let count;
-            if (filter === 'All') {
-                count = assignments.length;
-            } else if (filter.startsWith('recorded:')) {
-                const recordedStatus = filter.slice('recorded:'.length);
-                count = assignments.filter(function (assignment) { return assignment.status === recordedStatus; }).length;
-            } else {
-                count = buckets.filter(function (status) { return status === filter; }).length;
-            }
-            const countElement = button.querySelector('span');
-            if (countElement) countElement.textContent = String(count);
-        });
+    function matchesStatus(assignment, selectedStatus, referenceTime) {
+        const status = getStatus(assignment, referenceTime);
+        if (selectedStatus === 'All') return true;
+        if (selectedStatus === 'Pending') return status === 'Pending' || status === 'Due Soon';
+        return status === selectedStatus;
     }
 
     function getFilteredAssignments() {
         const query = searchInput.value.trim().toLowerCase();
         const selectedCourse = courseFilter.value;
-
+        const referenceTime = new Date();
         return assignments.filter(function (assignment) {
-            const searchText = [
-                assignment.title,
-                assignment.course,
-                assignment.courseCode,
-                assignment.period,
-                assignment.lecturer,
-                assignment.description
-            ].join(' ').toLowerCase();
-
-            const matchesStatus = currentStatusFilter === 'All'
-                || (currentStatusFilter.startsWith('recorded:')
-                    ? assignment.status === currentStatusFilter.slice('recorded:'.length)
-                    : (assignment.bucket || assignment.status) === currentStatusFilter);
-
-            return (!query || searchText.includes(query))
-                && (!selectedCourse || assignment.courseCode === selectedCourse)
-                && matchesStatus;
+            const searchText = [assignment.title, assignment.course, assignment.lecturer].join(' ').toLowerCase();
+            return (!query || searchText.includes(query)) &&
+                (!selectedCourse || assignment.course === selectedCourse) &&
+                matchesStatus(assignment, currentStatusFilter, referenceTime);
         }).sort(function (left, right) {
-            if (!left.dueAt) return right.dueAt ? 1 : left.title.localeCompare(right.title);
-            if (!right.dueAt) return -1;
-            return left.dueAt.localeCompare(right.dueAt) || left.title.localeCompare(right.title);
+            return left.dueAt.getTime() - right.dueAt.getTime();
         });
     }
 
@@ -152,27 +331,29 @@ document.addEventListener('DOMContentLoaded', function () {
         currentPage = Math.min(currentPage, pageCount);
         const start = (currentPage - 1) * pageSize;
         const visible = filtered.slice(start, start + pageSize);
+        const referenceTime = new Date();
 
         tableBody.innerHTML = visible.map(function (assignment) {
-            const grade = assignment.grade === null
-                ? '—'
-                : formatMark(assignment.grade) + ' / ' + (assignment.maxMarks === null ? '—' : formatMark(assignment.maxMarks));
-            const detailsId = escapeHtml(assignment.id);
+            const status = getStatus(assignment, referenceTime);
+            const submissionAvailable = canSubmit(assignment, referenceTime);
+            const grade = assignment.grade === null ? '—' : assignment.grade + ' / ' + assignment.maxMarks;
+            const menuLabel = submissionAvailable
+                ? (hasSubmission(assignment) ? 'Edit / resubmit' : 'Submit assignment')
+                : 'Submission locked';
             return '<tr>' +
-                '<td><button class="assignment-title-button" type="button" data-open-assignment="' + detailsId + '">' + escapeHtml(assignment.title) + '</button></td>' +
-                '<td><span class="assignment-course-cell"><strong>' + escapeHtml(assignment.course) + '</strong><small>' +
-                    escapeHtml(assignment.courseCode) + (assignment.period ? ' · ' + escapeHtml(assignment.period) : '') + '</small></span></td>' +
-                '<td>' + escapeHtml([assignment.designation, assignment.lecturer].filter(Boolean).join(' ')) + '</td>' +
-                '<td>' + escapeHtml(formatDate(assignment.assignedAt)) + '</td>' +
-                '<td><strong>' + escapeHtml(formatDate(assignment.dueAt)) + '</strong></td>' +
-                '<td>' + renderBadge(assignment.status) + '</td>' +
+                '<td><button class="assignment-title-button" type="button" data-open-assignment="' + escapeHtml(assignment.id) + '">' + escapeHtml(assignment.title) + '</button></td>' +
+                '<td><span class="assignment-course-cell"><strong>' + escapeHtml(assignment.course) + '</strong><small>' + escapeHtml(assignment.module) + '</small></span></td>' +
+                '<td>' + escapeHtml(assignment.lecturer) + '</td>' +
+                '<td>' + escapeHtml(formatDate(assignment.assignedAt, false)) + '</td>' +
+                '<td><strong>' + escapeHtml(formatDate(assignment.dueAt, true)) + '</strong></td>' +
+                '<td>' + renderBadge(status) + '</td>' +
                 '<td>' + escapeHtml(grade) + '</td>' +
                 '<td><div class="assignment-row-menu-wrap">' +
                     '<button class="assignment-row-menu-button" type="button" data-toggle-actions aria-label="Actions for ' + escapeHtml(assignment.title) + '" aria-expanded="false">•••</button>' +
                     '<div class="assignment-row-menu hidden">' +
-                        '<button type="button" data-assignment-action="details" data-assignment-id="' + detailsId + '">View details</button>' +
-                        '<button type="button" data-assignment-action="history" data-assignment-id="' + detailsId + '">Submission history</button>' +
-                        '<button type="button" data-assignment-action="submit" data-assignment-id="' + detailsId + '">Submission unavailable</button>' +
+                        '<button type="button" data-assignment-action="details" data-assignment-id="' + escapeHtml(assignment.id) + '">View details</button>' +
+                        '<button type="button" data-assignment-action="history" data-assignment-id="' + escapeHtml(assignment.id) + '">Submission history</button>' +
+                        '<button type="button" data-assignment-action="submit" data-assignment-id="' + escapeHtml(assignment.id) + '"' + (submissionAvailable ? '' : ' disabled') + '>' + escapeHtml(menuLabel) + '</button>' +
                     '</div>' +
                 '</div></td>' +
             '</tr>';
@@ -180,16 +361,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         emptyState.classList.toggle('hidden', filtered.length !== 0);
         tableBody.classList.toggle('hidden', filtered.length === 0);
-        if (assignments.length > 0) {
-            emptyState.querySelector('strong').textContent = 'No assignments found';
-            emptyState.querySelector('p').textContent = 'Try changing your search or filters.';
-        } else if (pageData.loadError) {
-            emptyState.querySelector('strong').textContent = 'Assignments unavailable';
-            emptyState.querySelector('p').textContent = 'Course assignment records could not be loaded. Please try again later.';
-        } else if (pageData.scopeUnavailable) {
-            emptyState.querySelector('strong').textContent = 'Programme not assigned';
-            emptyState.querySelector('p').textContent = 'Your student record has no programme linked to available course offerings.';
-        }
         resultCount.textContent = filtered.length === 0
             ? 'Showing 0 of ' + assignments.length + ' assignments'
             : 'Showing ' + (start + 1) + '–' + (start + visible.length) + ' of ' + filtered.length + ' assignments';
@@ -201,170 +372,191 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function populateCourseFilter() {
-        const courses = new Map();
-        assignments.forEach(function (assignment) {
-            if (assignment.courseCode && !courses.has(assignment.courseCode)) {
-                courses.set(assignment.courseCode, assignment.course);
-            }
-        });
-
-        Array.from(courses.entries()).sort(function (left, right) {
-            return left[1].localeCompare(right[1]);
-        }).forEach(function (entry) {
+        const courses = Array.from(new Set(assignments.map(function (assignment) {
+            return assignment.course;
+        }))).sort();
+        courses.forEach(function (course) {
             const option = document.createElement('option');
-            option.value = entry[0];
-            option.textContent = entry[1];
+            option.value = course;
+            option.textContent = course;
             courseFilter.appendChild(option);
         });
     }
 
-    function populateRecordedStatusFilters() {
-        const container = document.getElementById('assignmentStatusFilters');
-        const recordedStatuses = new Set();
-        assignments.forEach(function (assignment) {
-            const status = String(assignment.status || '').trim();
-            const bucket = assignment.bucket || status;
-            if (status && (!standardStatusFilters.has(status) || (assignment.hasSubmission && status !== bucket))) {
-                recordedStatuses.add(status);
-            }
-        });
-
-        Array.from(recordedStatuses).sort().forEach(function (status) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.dataset.statusFilter = 'recorded:' + status;
-            button.setAttribute('aria-pressed', 'false');
-            button.append(document.createTextNode('Recorded: ' + status + ' '));
-            const count = document.createElement('span');
-            count.textContent = '0';
-            button.append(count);
-            container.append(button);
-        });
-    }
-
-    function relativeDeadline(value) {
-        const dueDate = dateValue(value);
-        if (!dueDate) return '';
-        const today = new Date();
-        today.setHours(12, 0, 0, 0);
-        const days = Math.round((dueDate.getTime() - today.getTime()) / 86400000);
-        if (days < 0) return 'Past due';
-        if (days === 0) return 'Due today';
+    function relativeDeadline(dueAt, referenceTime) {
+        const hours = Math.ceil((dueAt.getTime() - referenceTime.getTime()) / (60 * 60 * 1000));
+        if (hours < 24) return 'Due in ' + Math.max(1, hours) + ' hour' + (hours === 1 ? '' : 's');
+        const days = Math.ceil(hours / 24);
         if (days === 1) return 'Due tomorrow';
         return 'Due in ' + days + ' days';
     }
 
     function renderUpcomingDeadlines() {
+        const referenceTime = new Date();
         const upcoming = assignments.filter(function (assignment) {
-            return assignment.isUpcoming;
+            return !assignment.submission &&
+                assignment.grade === null &&
+                assignment.dueAt.getTime() > referenceTime.getTime();
         }).sort(function (left, right) {
-            return left.dueAt.localeCompare(right.dueAt);
+            return left.dueAt.getTime() - right.dueAt.getTime();
         }).slice(0, 5);
 
         if (upcoming.length === 0) {
-            upcomingList.innerHTML = '<p class="upcoming-empty">No upcoming open assignments are recorded.</p>';
+            upcomingList.innerHTML = '<p class="upcoming-empty">You’re all caught up. No upcoming deadlines.</p>';
             return;
         }
 
         upcomingList.innerHTML = upcoming.map(function (assignment) {
-            const dueDate = dateValue(assignment.dueAt);
-            const urgent = dueDate && dueDate.getTime() - new Date().setHours(12, 0, 0, 0) <= 2 * 86400000;
+            const urgent = assignment.dueAt.getTime() - referenceTime.getTime() <= 48 * 60 * 60 * 1000;
+            const date = assignment.dueAt;
             return '<button type="button" class="upcoming-deadline' + (urgent ? ' is-urgent' : '') + '" data-open-assignment="' + escapeHtml(assignment.id) + '">' +
-                '<span class="upcoming-deadline-date"><strong>' + dueDate.getDate() + '</strong><small>' +
-                    escapeHtml(new Intl.DateTimeFormat(undefined, { month: 'short' }).format(dueDate)) + '</small></span>' +
-                '<span class="upcoming-deadline-copy"><strong>' + escapeHtml(assignment.title) + '</strong><small>' +
-                    escapeHtml(assignment.course) + '</small><span>' + escapeHtml(relativeDeadline(assignment.dueAt)) + '</span></span>' +
-            '</button>';
+                '<span class="upcoming-deadline-date"><strong>' + date.getDate() + '</strong><small>' + escapeHtml(new Intl.DateTimeFormat(undefined, { month: 'short' }).format(date)) + '</small></span>' +
+                '<span class="upcoming-deadline-copy"><strong>' + escapeHtml(assignment.title) + '</strong><small>' + escapeHtml(assignment.course) + ' · ' + escapeHtml(formatTime(date)) + '</small><span>' + escapeHtml(relativeDeadline(date, referenceTime)) + '</span></span>' +
+                '</button>';
         }).join('');
     }
 
-    function gradeSummary(historyEntry, maxMarks) {
-        if (!historyEntry || !historyEntry.graded) return 'Not graded';
-        return formatMark(historyEntry.marks) + ' / ' + (maxMarks === null ? 'Maximum not set' : formatMark(maxMarks));
+    function findAssignment(id) {
+        return assignments.find(function (assignment) {
+            return assignment.id === id;
+        }) || null;
     }
 
-    function submissionSummary(assignment) {
-        if (!assignment.history.length) return '<p>No submission record exists.</p>';
-        const latest = assignment.history[assignment.history.length - 1];
-        const recordedStatus = latest.submissionStatus || (latest.graded ? 'Graded' : 'Submitted');
-        return '<p><strong>Submitted:</strong> ' + escapeHtml(formatDate(latest.submittedAt)) + '</p>' +
-            '<p><strong>Record status:</strong> ' + escapeHtml(recordedStatus) + '</p>' +
-            '<p><strong>Marks:</strong> ' + escapeHtml(gradeSummary(latest, assignment.maxMarks)) + '</p>' +
-            (latest.feedback ? '<p><strong>Lecturer feedback:</strong> ' + escapeHtml(latest.feedback) + '</p>' : '');
+    function getSubmissionSummary(assignment) {
+        if (!assignment.submission) {
+            return '<p>No submission recorded yet.</p>';
+        }
+        return '<p><strong>Submitted:</strong> ' + escapeHtml(formatDate(assignment.submission.submittedAt, true)) + '</p>' +
+            '<p><strong>Selected file:</strong> ' + escapeHtml(assignment.submission.fileName) + ' (' + escapeHtml(formatFileSize(assignment.submission.fileSize)) + ')</p>' +
+            '<p><strong>File record:</strong> ' + escapeHtml(assignment.submission.fileSource) + '</p>';
     }
 
     function openDetails(id) {
         const assignment = findAssignment(id);
         if (!assignment) return;
-        activeAssignmentId = String(id);
+        activeAssignmentId = id;
+        const status = getStatus(assignment, new Date());
         detailsTitle.textContent = assignment.title;
         detailsSubtitle.textContent = assignment.course + ' · ' + assignment.lecturer;
-        const lecturerEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(assignment.lecturerEmail)
-            ? '<a href="mailto:' + escapeHtml(assignment.lecturerEmail) + '">' + escapeHtml(assignment.lecturerEmail) + '</a>'
-            : '<span>Not listed</span>';
-        const latest = assignment.history.length ? assignment.history[assignment.history.length - 1] : null;
-
         detailsContent.innerHTML =
-            '<div class="assignment-detail-status"><span>Current status</span><strong>' + renderBadge(assignment.status) + '</strong></div>' +
+            '<div class="assignment-detail-status"><span>Current status</span><strong>' + renderBadge(status) + '</strong></div>' +
             '<div class="assignment-detail-grid">' +
-                '<div><small>Course / module</small><strong>' + escapeHtml(assignment.course + ' · ' + assignment.courseCode) + '</strong></div>' +
-                '<div><small>Academic period</small><strong>' + escapeHtml(assignment.period || 'Not listed') + '</strong></div>' +
-                '<div><small>Lecturer</small><strong>' + escapeHtml([assignment.designation, assignment.lecturer].filter(Boolean).join(' ')) + '</strong></div>' +
-                '<div><small>Lecturer email</small><strong>' + lecturerEmail + '</strong></div>' +
-                '<div><small>Assigned date</small><strong>' + escapeHtml(formatDate(assignment.assignedAt)) + '</strong></div>' +
-                '<div><small>Deadline</small><strong>' + escapeHtml(formatDate(assignment.dueAt)) + '</strong></div>' +
-                '<div><small>Maximum marks</small><strong>' + escapeHtml(assignment.maxMarks === null ? 'Not set' : formatMark(assignment.maxMarks)) + '</strong></div>' +
-                '<div><small>Marks awarded</small><strong>' + escapeHtml(gradeSummary(latest, assignment.maxMarks)) + '</strong></div>' +
+                '<div><small>Course / module</small><strong>' + escapeHtml(assignment.course + ' · ' + assignment.module) + '</strong></div>' +
+                '<div><small>Lecturer</small><strong>' + escapeHtml(assignment.lecturer) + '</strong></div>' +
+                '<div><small>Assigned date</small><strong>' + escapeHtml(formatDate(assignment.assignedAt, true)) + '</strong></div>' +
+                '<div><small>Deadline</small><strong>' + escapeHtml(formatDate(assignment.dueAt, true)) + '</strong></div>' +
+                '<div><small>Maximum marks</small><strong>' + escapeHtml(String(assignment.maxMarks)) + '</strong></div>' +
+                '<div><small>Marks / grade</small><strong>' + escapeHtml(assignment.grade === null ? 'Not graded' : assignment.grade + ' / ' + assignment.maxMarks) + '</strong></div>' +
             '</div>' +
-            '<section class="assignment-detail-section"><h3>Description</h3><p>' + escapeHtml(assignment.description || 'No description is available.') + '</p></section>' +
-            '<section class="assignment-detail-section"><h3>Latest submission</h3>' + submissionSummary(assignment) + '</section>';
+            '<section class="assignment-detail-section"><h3>Description</h3><p>' + escapeHtml(assignment.description) + '</p></section>' +
+            '<section class="assignment-detail-section"><h3>Instructions</h3><p>' + escapeHtml(assignment.instructions) + '</p></section>' +
+            '<section class="assignment-detail-section"><h3>Attachments</h3><div class="assignment-attachment-list">' + assignment.attachments.map(function (attachment) {
+                return '<span>' + escapeHtml(attachment) + '</span>';
+            }).join('') + '</div><p>Reference names only; these demo attachments are not downloadable files.</p></section>' +
+            '<section class="assignment-detail-section"><h3>Submission</h3>' + getSubmissionSummary(assignment) + '</section>';
 
-        detailsSubmitButton.textContent = 'Submission unavailable';
+        const allowed = canSubmit(assignment, new Date());
+        detailsSubmitButton.disabled = !allowed;
+        detailsSubmitButton.textContent = allowed
+            ? (assignment.submission ? 'Edit / resubmit' : 'Submit assignment')
+            : (assignment.grade !== null ? 'Graded · locked' : (assignment.submission ? 'Resubmission locked' : 'Submission closed'));
         if (!detailsDialog.open) detailsDialog.showModal();
     }
 
-    function openSubmissionNotice(id) {
+    function openSubmission(id) {
         const assignment = findAssignment(id);
-        if (!assignment) return;
-        activeAssignmentId = String(id);
-        submissionDialogTitle.textContent = 'Submission unavailable';
-        submissionDialogSubtitle.textContent = assignment.title;
-        submissionUnavailableMessage.textContent = 'A file or note cannot be submitted for "' + assignment.title +
-            '" because the database has no file or notes fields, and does not record resubmission permission. No changes were made.';
+        if (!assignment || !canSubmit(assignment, new Date())) return;
+        activeAssignmentId = id;
+        const editing = Boolean(assignment.submission);
+        submissionForm.reset();
+        submissionTitle.value = assignment.title;
+        submissionNotes.value = editing ? assignment.submission.notes : '';
+        submissionDateTime.value = formatDate(new Date(), true);
+        submissionModeLabel.textContent = editing ? 'EDIT / RESUBMIT' : 'SUBMIT ASSIGNMENT';
+        submissionDialogTitle.textContent = editing ? 'Update your submission' : 'Submit your work';
+        submissionDialogSubtitle.textContent = assignment.course + ' · Due ' + formatDate(assignment.dueAt, true);
+        submissionFileRequired.textContent = editing ? '' : '*';
+        submissionFile.required = !editing;
+        submissionFeedback.textContent = '';
+        submitButton.textContent = editing ? 'Confirm resubmission' : 'Submit assignment';
+        if (editing && assignment.submission.fileName) {
+            submissionFileSummary.innerHTML = 'Current file: <strong>' + escapeHtml(assignment.submission.fileName) + '</strong> (' +
+                escapeHtml(formatFileSize(assignment.submission.fileSize)) + ').<small>Choose a replacement file if needed. The current file is only a simulated browser record.</small>';
+        } else {
+            submissionFileSummary.textContent = 'No file selected.';
+        }
         if (detailsDialog.open) detailsDialog.close();
         if (!submissionDialog.open) submissionDialog.showModal();
+        submissionNotes.focus();
+    }
+
+    function getFileError(file) {
+        if (!file) return '';
+        const extension = file.name.split('.').pop().toLowerCase();
+        const allowedTypes = {
+            pdf: ['application/pdf'],
+            docx: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+            zip: ['application/zip', 'application/x-zip-compressed', 'application/octet-stream']
+        };
+        if (!Object.prototype.hasOwnProperty.call(allowedTypes, extension)) {
+            return 'Choose a PDF, DOCX, or ZIP file.';
+        }
+        if (file.type && allowedTypes[extension].indexOf(file.type) === -1) {
+            return 'The selected file type does not match its file extension.';
+        }
+        if (file.size > maxFileSize) {
+            return 'The selected file is larger than the 20 MB limit.';
+        }
+        if (file.size === 0) {
+            return 'The selected file is empty. Choose a file with content.';
+        }
+        return '';
+    }
+
+    function showToast(message) {
+        toast.textContent = message;
+        toast.classList.remove('hidden', 'is-error');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+            toast.classList.add('hidden');
+        }, 4200);
     }
 
     function openHistory(id) {
         const assignment = findAssignment(id);
         if (!assignment) return;
-        activeAssignmentId = String(id);
+        activeAssignmentId = id;
         historyTitle.textContent = 'Submission history';
         historySubtitle.textContent = assignment.title + ' · ' + assignment.course;
-
-        if (assignment.history.length === 0) {
+        const entries = assignment.history.slice().reverse();
+        if (assignment.submission) entries.unshift(Object.assign({ current: true }, assignment.submission));
+        if (entries.length === 0) {
             historyContent.innerHTML = '<p class="assignment-history-empty">No submission has been recorded for this assignment.</p>';
         } else {
-            historyContent.innerHTML = assignment.history.map(function (entry, index) {
-                const status = entry.graded ? 'Graded' : (entry.submissionStatus || 'Submitted');
-                const marks = entry.graded
-                    ? formatMark(entry.marks) + ' / ' + (assignment.maxMarks === null ? 'Maximum not set' : formatMark(assignment.maxMarks))
-                    : 'Not graded';
+            historyContent.innerHTML = entries.map(function (entry, index) {
+                const status = assignment.grade !== null && entry.current ? 'Graded' : (entry.current ? 'Submitted' : 'Replaced');
                 return '<article class="assignment-history-entry">' +
-                    '<header><h3>Submission ' + (index + 1) + '</h3>' + renderBadge(status) + '</header>' +
-                    '<p><strong>Submission date:</strong> ' + escapeHtml(formatDate(entry.submittedAt)) + '</p>' +
-                    '<p><strong>Marks:</strong> ' + escapeHtml(marks) + '</p>' +
-                    (entry.feedback ? '<p><strong>Lecturer feedback:</strong> ' + escapeHtml(entry.feedback) + '</p>' : '<p>No lecturer feedback is recorded.</p>') +
+                    '<header><h3>' + (entry.current ? 'Current submission' : 'Previous submission ' + index) + '</h3>' + renderBadge(status) + '</header>' +
+                    '<p><strong>Submission date:</strong> ' + escapeHtml(formatDate(entry.submittedAt, true)) + '</p>' +
+                    '<p><strong>Selected filename:</strong> ' + escapeHtml(entry.fileName || 'No file recorded') +
+                    (entry.fileName ? ' (' + escapeHtml(formatFileSize(entry.fileSize || 0)) + ')' : '') + '</p>' +
+                    '<p><strong>File status:</strong> ' + escapeHtml(entry.fileSource || 'Browser selection only; not uploaded.') + '</p>' +
+                    '<p><strong>Submission notes:</strong> ' + escapeHtml(entry.notes || 'No notes recorded.') + '</p>' +
+                    (entry.current && assignment.feedback ? '<p><strong>Lecturer feedback:</strong> ' + escapeHtml(assignment.feedback) + '</p>' : '') +
+                    (entry.current && assignment.grade !== null ? '<p><strong>Grade:</strong> ' + escapeHtml(assignment.grade + ' / ' + assignment.maxMarks) + '</p>' : '') +
                     '</article>';
             }).join('');
         }
         if (!historyDialog.open) historyDialog.showModal();
     }
 
-    populateRecordedStatusFilters();
+    function renderUpcomingAndAssignments() {
+        renderAssignments();
+        renderUpcomingDeadlines();
+    }
+
     populateCourseFilter();
-    renderAssignments();
-    renderUpcomingDeadlines();
+    renderUpcomingAndAssignments();
 
     searchInput.addEventListener('input', function () {
         currentPage = 1;
@@ -446,7 +638,7 @@ document.addEventListener('DOMContentLoaded', function () {
             closeActionMenus();
             if (action === 'details') openDetails(id);
             if (action === 'history') openHistory(id);
-            if (action === 'submit') openSubmissionNotice(id);
+            if (action === 'submit') openSubmission(id);
             return;
         }
 
@@ -460,12 +652,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     detailsSubmitButton.addEventListener('click', function () {
-        if (activeAssignmentId !== null) openSubmissionNotice(activeAssignmentId);
+        if (activeAssignmentId) openSubmission(activeAssignmentId);
     });
 
     document.querySelectorAll('[data-history-for-current]').forEach(function (button) {
         button.addEventListener('click', function () {
-            if (activeAssignmentId !== null) {
+            if (activeAssignmentId) {
                 const id = activeAssignmentId;
                 if (detailsDialog.open) detailsDialog.close();
                 openHistory(id);
@@ -486,6 +678,78 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    submissionFile.addEventListener('change', function () {
+        const file = submissionFile.files[0];
+        submissionFeedback.textContent = '';
+        const error = getFileError(file);
+        if (error) {
+            submissionFeedback.textContent = error;
+            submissionFileSummary.textContent = 'No valid file selected.';
+            submissionFile.value = '';
+            return;
+        }
+        if (file) {
+            submissionFileSummary.innerHTML = '<strong>' + escapeHtml(file.name) + '</strong> (' +
+                escapeHtml(formatFileSize(file.size)) + ').<small>Selected in this browser only — not uploaded or permanently stored.</small>';
+        } else {
+            const assignment = findAssignment(activeAssignmentId);
+            submissionFileSummary.textContent = assignment && assignment.submission
+                ? 'Current file: ' + assignment.submission.fileName + '. Select a replacement or keep the current file.'
+                : 'No file selected.';
+        }
+    });
+
+    submissionForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const assignment = findAssignment(activeAssignmentId);
+        if (!assignment || !canSubmit(assignment, new Date())) {
+            submissionFeedback.textContent = 'This assignment is locked and can no longer be submitted or changed.';
+            return;
+        }
+
+        const notes = submissionNotes.value.trim();
+        const file = submissionFile.files[0] || null;
+        const editing = Boolean(assignment.submission);
+        if (notes.length === 0) {
+            submissionFeedback.textContent = 'Submission notes are required.';
+            submissionNotes.focus();
+            return;
+        }
+        if (!editing && !file) {
+            submissionFeedback.textContent = 'Choose a PDF, DOCX, or ZIP file before submitting.';
+            submissionFile.focus();
+            return;
+        }
+        const fileError = getFileError(file);
+        if (fileError) {
+            submissionFeedback.textContent = fileError;
+            submissionFile.focus();
+            return;
+        }
+
+        const confirmation = editing
+            ? 'Replace your existing submission for "' + assignment.title + '"? This demo will only update the current browser session.'
+            : 'Submit "' + assignment.title + '"? The selected file will not be uploaded or saved permanently.';
+        if (!window.confirm(confirmation)) return;
+
+        if (assignment.submission) {
+            assignment.history.push(Object.assign({}, assignment.submission));
+        }
+        const existing = assignment.submission;
+        assignment.submission = {
+            submittedAt: new Date(),
+            fileName: file ? file.name : existing.fileName,
+            fileSize: file ? file.size : existing.fileSize,
+            fileSource: file ? 'Selected in this browser only; not uploaded.' : existing.fileSource,
+            notes: notes
+        };
+
+        submissionDialog.close();
+        currentPage = 1;
+        renderUpcomingAndAssignments();
+        showToast(editing ? 'Your demo submission was updated.' : 'Your demo assignment was submitted.');
+    });
+
     document.addEventListener('click', function (event) {
         if (!event.target.closest('.assignment-row-menu-wrap')) closeActionMenus();
     });
@@ -493,4 +757,8 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') closeActionMenus();
     });
+
+    window.setInterval(function () {
+        renderUpcomingAndAssignments();
+    }, 60000);
 });

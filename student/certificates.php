@@ -1,9 +1,8 @@
 <?php
-require_once __DIR__ . '/auth.php';
-$student = studentRequireAuth();
+session_start();
 
-$studentName = trim($student['first_name'] . ' ' . $student['last_name']);
-$studentId = (string) $student['student_number'];
+$studentName = !empty($_SESSION['student_name']) ? trim((string) $_SESSION['student_name']) : 'Student Name';
+$studentId = 'B-12345';
 $nameParts = preg_split('/\s+/', $studentName, -1, PREG_SPLIT_NO_EMPTY);
 $studentInitials = '';
 foreach (array_slice($nameParts ?: [], 0, 2) as $namePart) {
@@ -17,7 +16,6 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="<?= studentEscape(studentCsrfToken()) ?>">
     <title>Academic Letters &amp; Documents | Yorkshire Student Portal</title>
     <link rel="icon" type="image/png" href="../icons/Yorkshire-favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -56,7 +54,7 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
                     <div id="notificationPanel" class="notification-panel absolute top-full right-0 z-40 mt-2 hidden w-80 overflow-hidden rounded-lg border border-[#d9e1e6] bg-white text-[#334653] shadow-lg" role="region" aria-label="Notifications">
                         <div class="notification-panel-header flex items-center justify-between border-b border-[#d9e1e6] px-3 py-2.5">
                             <h2 class="text-[11px] font-semibold">Notifications</h2>
-                            <span class="rounded-full bg-[#eaf2f8] px-2 py-0.5 text-[8px] font-semibold text-[#35617e]">Unread status unavailable</span>
+                            <span class="rounded-full bg-[#eaf2f8] px-2 py-0.5 text-[8px] font-semibold text-[#35617e]">0 unread</span>
                         </div>
                         <div class="notification-list max-h-60 overflow-y-auto"></div>
                         <a href="announcements.php" class="notification-panel-footer block border-t border-[#d9e1e6] px-3 py-2.5 text-center text-[9px] font-semibold text-[#35536a] transition hover:bg-[#f4f7f9]">View all announcements</a>
@@ -78,12 +76,9 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
                             <p class="profile-menu-student-id mt-0.5 truncate text-[9px]"><?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
                         <a href="profile.php" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">My Profile</a>
-                        <a href="profile.php#accountSettings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
+                        <a href="dashboard.php#settings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
                         <div class="profile-menu-divider my-1"></div>
-                        <form action="process/sign-out-process.php" method="post">
-                            <input type="hidden" name="csrf_token" value="<?= studentEscape(studentCsrfToken()) ?>">
-                            <button type="submit" class="profile-menu-signout block w-full px-3 py-2 text-left text-[10px]" role="menuitem">Sign Out</button>
-                        </form>
+                        <a href="../transition.php?to=signin" class="profile-menu-signout block px-3 py-2 text-[10px]" role="menuitem">Sign Out</a>
                     </div>
                 </div>
             </div>
@@ -94,41 +89,41 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
                 <div>
                     <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">STUDENT SERVICES</p>
                     <h2 class="mt-1 text-[25px] leading-tight font-semibold tracking-[-.7px] text-[#25313a]">Academic Letters &amp; Documents</h2>
-                    <p class="mt-1 text-[11px] text-[#75818a]">View academic letter services and request history supported by institutional records.</p>
+                    <p class="mt-1 text-[11px] text-[#75818a]">Request, generate, track and download your official academic documents.</p>
                 </div>
-                <button id="requestDocumentButton" class="student-documents-primary-action" type="button" disabled aria-describedby="academicLettersStatus">
+                <button id="requestDocumentButton" class="student-documents-primary-action" type="button">
                     <span aria-hidden="true">+</span> Request Document
                 </button>
             </section>
 
-            <div id="academicLettersStatus" class="student-documents-demo-notice" role="status" aria-live="polite">
+            <div class="student-documents-demo-notice" role="note">
                 <span aria-hidden="true">i</span>
-                <p><strong>Academic letter service unavailable:</strong> the current database has no letter catalogue, student-linked requests, approval/rejection data, or approved-file relationship. Requests and downloads are disabled; no sample data is shown.</p>
+                <p><strong>Frontend prototype:</strong> requests and document previews are demonstrations only. No official records are issued or verified by this page. IDs and verification codes work only in this browser session; all sample changes reset on refresh.</p>
             </div>
 
             <section class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Document request summary">
                 <article class="admin-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL REQUESTS</p><strong id="totalDocumentRequests" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Request records are not available</div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL REQUESTS</p><strong id="totalDocumentRequests" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Requests in this demo session</div>
                 </article>
                 <article class="admin-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">UNDER REVIEW</p><strong id="underReviewDocumentRequests" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Approval status is not stored</div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">UNDER REVIEW</p><strong id="underReviewDocumentRequests" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Awaiting a sample review</div>
                 </article>
                 <article class="admin-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">READY TO DOWNLOAD</p><strong id="readyDocumentCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/certificate-32-regular.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Approved files are not recorded</div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">READY TO DOWNLOAD</p><strong id="readyDocumentCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/certificate-32-regular.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Watermarked demo copies only</div>
                 </article>
                 <article class="admin-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ISSUED DOCUMENTS</p><strong id="issuedDocumentCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/certificate-32-regular.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Issued letters are not recorded</div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ISSUED DOCUMENTS</p><strong id="issuedDocumentCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/certificate-32-regular.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Sample records in this session</div>
                 </article>
             </section>
 
             <div class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_310px]">
                 <section class="admin-panel min-w-0 overflow-hidden" aria-labelledby="documentCatalogueHeading">
                     <header class="student-documents-panel-heading">
-                        <div><h3 id="documentCatalogueHeading">Document Catalogue</h3><p>Letter types will appear here when the institution's catalogue is connected.</p></div>
+                        <div><h3 id="documentCatalogueHeading">Document Catalogue</h3><p>Choose a document to request, or create a clearly watermarked demo preview.</p></div>
                         <span class="student-documents-heading-icon"><img src="../icons/certificate-32-regular.svg" alt="" aria-hidden="true"></span>
                     </header>
                     <div class="student-documents-catalogue-filters">
@@ -136,37 +131,37 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
                         <label><span class="sr-only">Filter catalogue by category</span><select id="catalogueCategoryFilter"><option value="">All categories</option></select></label>
                         <button id="clearCatalogueFilters" class="admin-filter-button" type="button">Clear</button>
                     </div>
-                    <div id="documentCatalogue" class="student-documents-catalogue" aria-live="polite"><p class="student-documents-empty-inline">Letter type records are not available in the current database.</p></div>
-                    <p id="catalogueEmptyState" class="student-documents-empty hidden">Letter type records are unavailable.</p>
+                    <div id="documentCatalogue" class="student-documents-catalogue" aria-live="polite"></div>
+                    <p id="catalogueEmptyState" class="student-documents-empty hidden">No documents match your search.</p>
                 </section>
 
                 <aside class="space-y-5">
                     <section class="admin-panel overflow-hidden" aria-labelledby="recentDocumentsHeading">
                         <header class="student-documents-panel-heading">
-                            <div><h3 id="recentDocumentsHeading">Recent Documents</h3><p>Recently approved letters linked to your account.</p></div>
+                            <div><h3 id="recentDocumentsHeading">Recent Documents</h3><p>Latest demo-ready documents.</p></div>
                         </header>
-                        <div id="recentDocumentList" class="student-documents-recent-list" aria-live="polite"><p class="student-documents-empty-inline">No approved letter records are available.</p></div>
+                        <div id="recentDocumentList" class="student-documents-recent-list" aria-live="polite"></div>
                     </section>
 
                     <section class="admin-panel overflow-hidden" aria-labelledby="verifyDocumentHeading">
                         <header class="student-documents-panel-heading">
-                            <div><h3 id="verifyDocumentHeading">Verify Document</h3><p>Downloads are available only for approved records.</p></div>
+                            <div><h3 id="verifyDocumentHeading">Verify Document</h3><p>Check IDs in this demo session only.</p></div>
                         </header>
                         <form id="documentVerificationForm" class="student-documents-verify-form" novalidate>
                             <label for="documentVerificationInput">Document ID or verification code</label>
-                            <input id="documentVerificationInput" type="text" maxlength="64" autocomplete="off" placeholder="Unavailable" disabled>
-                            <button class="student-documents-outline-action mt-2 w-full" type="submit" disabled>Verify</button>
+                            <input id="documentVerificationInput" type="text" maxlength="64" autocomplete="off" placeholder="e.g. SCL-2026-000072">
+                            <button class="student-documents-outline-action mt-2 w-full" type="submit">Verify</button>
                         </form>
                         <div id="documentVerificationResult" class="student-documents-verification-result" role="status" aria-live="polite" hidden></div>
-                        <p class="student-documents-verification-note">Document verification is unavailable because the database has no issued-letter records.</p>
+                        <p class="student-documents-verification-note">This is not connected to an institutional records system.</p>
                     </section>
                 </aside>
             </div>
 
             <section class="admin-panel mt-5 min-w-0 overflow-hidden" aria-labelledby="myDocumentRequestsHeading">
                 <header class="student-documents-panel-heading">
-                    <div><h3 id="myDocumentRequestsHeading">My Document Requests</h3><p>Student-specific request history and review decisions.</p></div>
-                    <span id="requestRecordCount" class="student-documents-count-pill">Unavailable</span>
+                    <div><h3 id="myDocumentRequestsHeading">My Document Requests</h3><p>Track request progress and open generated demo previews.</p></div>
+                    <span id="requestRecordCount" class="student-documents-count-pill">0 requests</span>
                 </header>
                 <div class="student-documents-request-filters" aria-label="Filter document requests">
                     <label class="student-documents-search"><span class="sr-only">Search requests</span><img src="../icons/search-rounded.svg" alt="" aria-hidden="true"><input id="requestSearch" type="search" placeholder="Request ID, document ID or type"></label>
@@ -186,20 +181,20 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
                 <div class="student-documents-table-footer"><p id="documentRequestResultCount" class="text-[9px] text-[#89949b]" aria-live="polite"></p><nav id="documentRequestPagination" class="admin-pagination" aria-label="Document request pages"></nav></div>
             </section>
 
-            <p class="student-documents-footnote mt-4"><strong>Unavailable:</strong> Request submission, approval details, rejection reasons, and downloads require academic-letter records that are not present in the database.</p>
+            <p class="student-documents-footnote mt-4"><strong>Important:</strong> Every generated file is visibly marked as a prototype. Approval, signatures, seals and verification are not real institutional services.</p>
         </main>
 
         <footer class="mt-3 flex flex-col gap-3 border-t border-[#d7dfe4] bg-[#f8fafb]/65 px-6 py-4 text-[8px] text-[#7c8790] sm:flex-row sm:items-center sm:justify-between">
             <p class="flex items-center gap-1 whitespace-nowrap"><img src="../icons/school-filled.svg" class="size-3 shrink-0" alt="" aria-hidden="true">Yorkshire Institute of Management</p>
             <nav class="flex flex-wrap gap-x-6 gap-y-2"><a href="dashboard.php#portal-help" class="hover:text-[#234b67]">Student Help</a><a href="profile.php" class="hover:text-[#234b67]">Account Profile</a></nav>
-            <span>Academic Letters</span>
+            <span>Academic Letters • Demo</span>
         </footer>
     </div>
 
     <dialog class="schedule-modal student-documents-modal" id="documentRequestModal" aria-labelledby="documentRequestTitle">
         <div class="schedule-modal-content">
             <button class="schedule-modal-close" type="button" data-close-dialog="documentRequestModal" aria-label="Close">&times;</button>
-            <header><span class="schedule-modal-icon"><img src="../icons/certificate-32-regular.svg" alt="" width="22" height="22"></span><div><h2 id="documentRequestTitle">Request an Academic Document</h2><p>This form is unavailable until academic letter request records are supported.</p></div></header>
+            <header><span class="schedule-modal-icon"><img src="../icons/certificate-32-regular.svg" alt="" width="22" height="22"></span><div><h2 id="documentRequestTitle">Request an Academic Document</h2><p>Complete this four-step frontend request. No server submission occurs.</p></div></header>
             <div class="student-documents-stepper" aria-label="Request steps"><span data-request-marker="1">1</span><i></i><span data-request-marker="2">2</span><i></i><span data-request-marker="3">3</span><i></i><span data-request-marker="4">4</span></div>
             <form id="documentRequestForm" novalidate>
                 <section class="student-documents-request-step" data-request-step="1">
@@ -210,7 +205,7 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
                 </section>
                 <section class="student-documents-request-step" data-request-step="2" hidden>
                     <h3>Step 2 · Request details</h3>
-                    <p>Request details cannot be submitted until the institutional request service is available.</p>
+                    <p>These details are used only to create a sample request in this browser session.</p>
                     <div class="student-documents-form-grid">
                         <label class="student-documents-field"><span>Student name</span><input id="requestStudentName" name="studentName" type="text" value="<?= htmlspecialchars($studentName, ENT_QUOTES, 'UTF-8') ?>" readonly></label>
                         <label class="student-documents-field"><span>Student ID</span><input id="requestStudentId" name="studentId" type="text" value="<?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?>" readonly></label>
@@ -221,7 +216,7 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
                         <label class="student-documents-field"><span>Country <small>(if applicable)</small></span><input id="requestCountry" name="country" type="text" maxlength="80" placeholder="Country"></label>
                         <label class="student-documents-field"><span>Delivery format</span><select id="requestDeliveryFormat" name="deliveryFormat" required><option value="Digital PDF">Digital PDF</option><option value="Printed Copy">Printed Copy</option><option value="Both">Both</option></select></label>
                         <label class="student-documents-field"><span>Deadline <small>(optional)</small></span><input id="requestDeadline" name="deadline" type="date"></label>
-                        <label class="student-documents-field student-documents-field-wide"><span>Additional notes <small>(optional)</small></span><textarea id="requestNotes" name="notes" rows="3" maxlength="500" placeholder="Additional request context"></textarea></label>
+                        <label class="student-documents-field student-documents-field-wide"><span>Additional notes <small>(optional)</small></span><textarea id="requestNotes" name="notes" rows="3" maxlength="500" placeholder="Add context that may help with this demo request"></textarea></label>
                     </div>
                     <div id="internshipRequestFields" class="student-documents-special-fields" hidden>
                         <h4>Internship / placement information</h4>
@@ -233,21 +228,21 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
                     </div>
                     <div id="moduleRequestFields" class="student-documents-special-fields" hidden>
                         <h4>Completed module / course</h4>
-                        <label class="student-documents-field"><span>Select completed course</span><select id="requestModule"></select></label>
+                        <label class="student-documents-field"><span>Select completed sample course</span><select id="requestModule"></select></label>
                         <p id="requestModuleHint" class="student-documents-field-hint"></p>
                     </div>
                     <p id="referenceApprovalNotice" class="student-documents-approval-note" hidden><strong>Academic reference:</strong> This request requires academic approval. Submitting does not generate or imply a recommendation.</p>
                 </section>
                 <section class="student-documents-request-step" data-request-step="3" hidden>
                     <h3>Step 3 · Review request</h3>
-                    <p>Review the request details before submission.</p>
+                    <p>Check the details before submitting the sample request.</p>
                     <div id="requestReviewDetails" class="student-documents-review-grid"></div>
-                    <p class="student-documents-inline-demo-note">Requests and approval decisions are not available in the current database.</p>
+                    <p class="student-documents-inline-demo-note">The request status will be submitted in this frontend session only. Students cannot approve their own requests.</p>
                 </section>
                 <section class="student-documents-request-step" data-request-step="4" hidden>
                     <h3>Step 4 · Submit request</h3>
                     <div id="requestFinalReview" class="student-documents-final-review"></div>
-                    <label class="student-documents-confirm-check"><input id="requestDemoConfirm" type="checkbox" required><span>I understand that no request can be submitted until the institutional service is available.</span></label>
+                    <label class="student-documents-confirm-check"><input id="requestDemoConfirm" type="checkbox" required><span>I understand this is a frontend-only request and does not issue an official document.</span></label>
                 </section>
                 <p id="documentRequestFeedback" class="schedule-feedback" role="status" aria-live="polite"></p>
                 <div class="schedule-actions student-documents-request-actions">
@@ -255,7 +250,7 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
                     <button id="requestStepBack" class="schedule-secondary" type="button" hidden>Back</button>
                     <button id="previewRequestDraft" class="schedule-secondary" type="button" hidden>Preview Watermarked Draft</button>
                     <button id="requestStepNext" class="schedule-save" type="button">Continue</button>
-                    <button id="submitDocumentRequest" class="schedule-save" type="button" hidden>Submit Request</button>
+                    <button id="submitDocumentRequest" class="schedule-save" type="button" hidden>Submit Demo Request</button>
                 </div>
             </form>
         </div>
@@ -264,9 +259,9 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
     <dialog class="schedule-modal student-documents-modal" id="requestSuccessModal" aria-labelledby="requestSuccessTitle">
         <div class="schedule-modal-content">
             <button class="schedule-modal-close" type="button" data-close-dialog="requestSuccessModal" aria-label="Close">&times;</button>
-            <header><span class="schedule-modal-icon student-documents-success-icon"><img src="../icons/progress-check.svg" alt="" width="22" height="22"></span><div><h2 id="requestSuccessTitle">Request Not Submitted</h2><p>No request was saved because the required database records are unavailable.</p></div></header>
+            <header><span class="schedule-modal-icon student-documents-success-icon"><img src="../icons/progress-check.svg" alt="" width="22" height="22"></span><div><h2 id="requestSuccessTitle">Request Submitted Successfully</h2><p>This is a sample request ID, not a server-side confirmation.</p></div></header>
             <div id="requestSuccessDetails" class="student-documents-success-details"></div>
-            <div class="student-documents-inline-demo-note mt-4">No request record or approval decision exists.</div>
+            <div class="student-documents-inline-demo-note mt-4">The request has been added to My Document Requests for this browser session. Its status cannot be changed by the student.</div>
             <div class="schedule-actions"><button id="requestSuccessViewRequests" class="schedule-save" type="button">View Requests</button></div>
         </div>
     </dialog>
@@ -285,10 +280,10 @@ $studentInitials = $studentInitials !== '' ? $studentInitials : 'ST';
     <dialog class="schedule-modal student-documents-preview-modal" id="documentPreviewModal" aria-labelledby="documentPreviewTitle">
         <div class="schedule-modal-content">
             <button class="schedule-modal-close" type="button" data-close-dialog="documentPreviewModal" aria-label="Close">&times;</button>
-            <header><span class="schedule-modal-icon"><img src="../icons/certificate-32-regular.svg" alt="" width="22" height="22"></span><div><h2 id="documentPreviewTitle">Approved Letter</h2><p id="documentPreviewSubtitle">Only institutionally approved files can be downloaded.</p></div></header>
+            <header><span class="schedule-modal-icon"><img src="../icons/certificate-32-regular.svg" alt="" width="22" height="22"></span><div><h2 id="documentPreviewTitle">Document Preview</h2><p id="documentPreviewSubtitle">Watermarked frontend demonstration.</p></div></header>
             <div id="documentPreviewBody" class="student-documents-preview-frame"></div>
-            <p class="student-documents-preview-disclaimer">Approved letter files are unavailable in the current database.</p>
-            <div class="schedule-actions"><button id="printDocumentButton" class="schedule-secondary" type="button" disabled>Print / Save as PDF</button><button id="downloadDemoCopyButton" class="schedule-save" type="button" disabled>Download Letter</button><button class="schedule-cancel" type="button" data-close-dialog="documentPreviewModal">Close</button></div>
+            <p class="student-documents-preview-disclaimer">Prototype verification only. This preview is not an officially issued or independently verifiable document.</p>
+            <div class="schedule-actions"><button id="printDocumentButton" class="schedule-secondary" type="button">Print / Save as PDF</button><button id="downloadDemoCopyButton" class="schedule-save" type="button">Download Demo Copy</button><button class="schedule-cancel" type="button" data-close-dialog="documentPreviewModal">Close</button></div>
         </div>
     </dialog>
 

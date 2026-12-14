@@ -1,10 +1,8 @@
 <?php
-require_once __DIR__ . '/auth.php';
-$student = studentRequireAuth();
+session_start();
 
-$studentName = trim($student['first_name'] . ' ' . $student['last_name']);
-$studentId = (string) $student['student_number'];
-$studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . substr((string) $student['last_name'], 0, 1));
+$studentName = !empty($_SESSION['student_name']) ? trim((string) $_SESSION['student_name']) : 'Student Name';
+$studentId = 'B-12345';
 ?>
 
 <!DOCTYPE html>
@@ -49,7 +47,7 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
                     <div id="notificationPanel" class="notification-panel absolute top-full right-0 z-40 mt-2 hidden w-80 overflow-hidden rounded-lg border border-[#d9e1e6] bg-white text-[#334653] shadow-lg" role="region" aria-label="Notifications">
                         <div class="notification-panel-header flex items-center justify-between border-b border-[#d9e1e6] px-3 py-2.5">
                             <h2 class="text-[11px] font-semibold">Notifications</h2>
-                            <span class="rounded-full bg-[#eaf2f8] px-2 py-0.5 text-[8px] font-semibold text-[#35617e]">Unread status unavailable</span>
+                            <span class="rounded-full bg-[#eaf2f8] px-2 py-0.5 text-[8px] font-semibold text-[#35617e]">0 unread</span>
                         </div>
                         <div class="notification-list max-h-60 overflow-y-auto"></div>
                         <a href="announcements.php" class="notification-panel-footer block border-t border-[#d9e1e6] px-3 py-2.5 text-center text-[9px] font-semibold text-[#35536a] transition hover:bg-[#f4f7f9]">View all announcements</a>
@@ -58,7 +56,7 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
 
                 <div class="relative">
                     <button id="profileButton" class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-[#e7eef3]" type="button" aria-expanded="false" aria-controls="profileMenu">
-                        <span class="grid size-8 place-items-center rounded-full bg-[#dfe8ee] text-[10px] font-bold text-[#23445c]"><?= htmlspecialchars($studentInitials, ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="grid size-8 place-items-center rounded-full bg-[#dfe8ee] text-[10px] font-bold text-[#23445c]">JD</span>
                         <span class="hidden leading-tight sm:block">
                             <strong class="block text-[10px] font-semibold"><?= htmlspecialchars($studentName, ENT_QUOTES, 'UTF-8') ?></strong>
                             <small class="text-[8px] text-[#7c8790]">Student ID: <?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?></small>
@@ -71,12 +69,9 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
                             <p class="profile-menu-student-id mt-0.5 truncate text-[9px]"><?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
                         <a href="profile.php" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">My Profile</a>
-                        <a href="profile.php#accountSettings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
+                        <a href="dashboard.php#settings" class="profile-menu-item block px-3 py-2 text-[10px]" role="menuitem">Settings</a>
                         <div class="profile-menu-divider my-1"></div>
-                        <form action="process/sign-out-process.php" method="post">
-                            <input type="hidden" name="csrf_token" value="<?= studentEscape(studentCsrfToken()) ?>">
-                            <button type="submit" class="profile-menu-signout block w-full px-3 py-2 text-left text-[10px]" role="menuitem">Sign Out</button>
-                        </form>
+                        <a href="../transition.php?to=signin" class="profile-menu-signout block px-3 py-2 text-[10px]" role="menuitem">Sign Out</a>
                     </div>
                 </div>
             </div>
@@ -94,38 +89,36 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
 
             <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Announcement summary">
                 <article class="admin-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEW ANNOUNCEMENTS</p><strong id="newAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEW ANNOUNCEMENTS</p><strong id="newAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true"></span></div>
                     <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Published in the past week</div>
                 </article>
                 <article class="admin-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACADEMIC NOTICES</p><strong id="academicAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACADEMIC NOTICES</p><strong id="academicAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div>
                     <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Academic updates and guidance</div>
                 </article>
                 <article class="admin-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">UPCOMING EVENTS</p><strong id="upcomingAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Event dates are not stored</div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">UPCOMING EVENTS</p><strong id="upcomingAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Notices with upcoming dates</div>
                 </article>
                 <article class="admin-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">UNREAD ANNOUNCEMENTS</p><strong id="unreadAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/bell.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Read state is not stored</div>
+                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">UNREAD ANNOUNCEMENTS</p><strong id="unreadAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/bell.svg" alt="" aria-hidden="true"></span></div>
+                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Notices you have not opened</div>
                 </article>
             </section>
 
             <section class="mt-5 admin-panel student-announcement-important-panel overflow-hidden" aria-labelledby="importantAnnouncementsHeading">
                 <header class="student-announcement-panel-heading">
-                    <div><h3 id="importantAnnouncementsHeading">Important Notices</h3><p>Priority is unavailable in the current schema.</p></div>
-                    <span class="student-announcement-priority-label">Priority data unavailable</span>
+                    <div><h3 id="importantAnnouncementsHeading">Important Notices</h3><p>Priority updates from across the institute.</p></div>
+                    <span class="student-announcement-priority-label">Priority</span>
                 </header>
-                <div id="importantAnnouncementList" class="student-announcement-priority-list" aria-live="polite">
-                    <div class="student-announcement-empty"><strong>Priority cannot be determined</strong><span>The database has no important or pinned field.</span></div>
-                </div>
+                <div id="importantAnnouncementList" class="student-announcement-priority-list" aria-live="polite"></div>
             </section>
 
             <div class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
                 <section class="admin-panel min-w-0 overflow-hidden">
                     <header class="student-announcement-panel-heading">
-                        <div><h3>Announcement Directory</h3><p>Open a notice to read its full details.</p></div>
-                        <span id="announcementAvailabilityBadge" class="student-announcement-demo-badge">Audience metadata unavailable</span>
+                        <div><h3>Announcement Directory</h3><p>Open a notice to read the full details and attachments.</p></div>
+                        <span class="student-announcement-demo-badge">Frontend sample data</span>
                     </header>
 
                     <div class="student-announcement-filter-bar">
@@ -135,30 +128,26 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
                             <input id="announcementSearch" type="search" placeholder="Search title, category, department, or content">
                         </label>
                         <label><span class="sr-only">Filter by category</span><select id="announcementCategoryFilter" aria-label="Filter by category"><option value="">All categories</option></select></label>
-                        <label><span class="sr-only">Filter by read status</span><select id="announcementReadFilter" aria-label="Filter by read status" disabled><option value="">Read status unavailable</option></select></label>
+                        <label><span class="sr-only">Filter by read status</span><select id="announcementReadFilter" aria-label="Filter by read status"><option value="">Read and unread</option><option value="unread">Unread</option><option value="read">Read</option></select></label>
                         <label><span class="sr-only">Filter by month</span><select id="announcementMonthFilter" aria-label="Filter by month"><option value="">All months</option></select></label>
                         <button id="clearAnnouncementFilters" class="admin-filter-button" type="button">Clear Filters</button>
                     </div>
 
-                    <div id="announcementList" class="student-announcement-list divide-y divide-[#e2e8ec] border-t border-[#e2e8ec]" aria-live="polite">
-                        <div class="student-announcement-empty"><strong>Announcements are unavailable</strong><span>Student audience and visibility rules are not recorded in the database.</span></div>
-                    </div>
+                    <div id="announcementList" class="student-announcement-list divide-y divide-[#e2e8ec] border-t border-[#e2e8ec]" aria-live="polite"></div>
                     <div class="flex items-center justify-between gap-3 border-t border-[#e2e8ec] px-4 py-3">
-                        <p id="announcementResultCount" class="text-[9px] text-[#89949b]" aria-live="polite">Audience rules unavailable</p>
+                        <p id="announcementResultCount" class="text-[9px] text-[#89949b]" aria-live="polite"></p>
                         <nav id="announcementPagination" class="admin-pagination" aria-label="Announcement pages"></nav>
                     </div>
                 </section>
 
                 <aside class="space-y-5">
                     <section class="admin-panel overflow-hidden" aria-labelledby="upcomingAnnouncementsHeading">
-                        <header class="px-4 py-3.5"><h3 id="upcomingAnnouncementsHeading" class="text-[15px] font-semibold">Upcoming</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Event dates are not stored</p></header>
-                        <div id="upcomingAnnouncementList" class="student-announcement-upcoming-list border-t border-[#e2e8ec]" aria-live="polite">
-                            <p class="student-announcement-upcoming-empty">Event dates are not stored in the announcement schema.</p>
-                        </div>
+                        <header class="px-4 py-3.5"><h3 id="upcomingAnnouncementsHeading" class="text-[15px] font-semibold">Upcoming</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Nearest event and notice dates</p></header>
+                        <div id="upcomingAnnouncementList" class="student-announcement-upcoming-list border-t border-[#e2e8ec]" aria-live="polite"></div>
                     </section>
-                    <section id="announcementSchemaNotice" class="student-announcement-demo-note" role="status">
+                    <section class="student-announcement-demo-note">
                         <span aria-hidden="true">i</span>
-                        <p>Announcements are withheld until their student audience and publication visibility can be verified. Read state, notifications, priority, event dates, and attachments are not represented in the current schema.</p>
+                        <p>Announcements and read states are frontend demonstrations for this student profile. Nothing is sent to or stored on a server.</p>
                     </section>
                 </aside>
             </div>
@@ -174,7 +163,7 @@ $studentInitials = strtoupper(substr((string) $student['first_name'], 0, 1) . su
     <dialog class="schedule-modal student-announcement-dialog" id="announcementDetailsModal" aria-labelledby="announcementDetailsTitle">
         <div class="schedule-modal-content">
             <button class="schedule-modal-close" type="button" id="announcementDetailsClose" aria-label="Close announcement details">&times;</button>
-            <header><span class="schedule-modal-icon"><img src="../icons/announcement-megaphone.svg" alt="" width="22" height="22"></span><div><h2 id="announcementDetailsTitle">Announcement Details</h2><p id="announcementDetailsSubtitle">Read-only institute notice; read status is not stored.</p></div></header>
+            <header><span class="schedule-modal-icon"><img src="../icons/announcement-megaphone.svg" alt="" width="22" height="22"></span><div><h2 id="announcementDetailsTitle">Announcement Details</h2><p id="announcementDetailsSubtitle">Read-only institute notice.</p></div></header>
             <div id="announcementDetails" class="schedule-details-grid student-announcement-details"></div>
             <div class="schedule-actions"><button id="closeAnnouncementDetails" class="schedule-cancel" type="button">Close</button></div>
         </div>

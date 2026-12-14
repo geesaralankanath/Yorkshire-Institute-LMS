@@ -90,22 +90,13 @@ body.dashboard-page #profileButton .student-profile-shared-avatar-image[hidden] 
     color: #b33d47;
 }
 
-#profileMenu button.profile-menu-signout {
-    border: 0;
-    background: transparent;
-    font: inherit;
-    cursor: pointer;
-}
-
 #profileMenu a.profile-menu-item:hover,
 #profileMenu a.profile-menu-item:focus-visible {
     background-color: #b6d3ec !important;
 }
 
 #profileMenu a.profile-menu-signout:hover,
-#profileMenu a.profile-menu-signout:focus-visible,
-#profileMenu button.profile-menu-signout:hover,
-#profileMenu button.profile-menu-signout:focus-visible {
+#profileMenu a.profile-menu-signout:focus-visible {
     background-color: #f7c7c7 !important;
 }
 

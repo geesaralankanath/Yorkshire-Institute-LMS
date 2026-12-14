@@ -303,11 +303,6 @@
     color: #a94f55;
 }
 
-.attendance-standing.is-no-data {
-    background: #edf1f7;
-    color: #647783;
-}
-
 .student-attendance-progress,
 .student-attendance-month-progress {
     position: relative;
@@ -1046,11 +1041,6 @@ html[data-theme="dark"] body.student-attendance-page .admin-status.status-late {
 html[data-theme="dark"] body.student-attendance-page .admin-status.status-excused {
     background: #263449 !important;
     color: #bfdbfe !important;
-}
-
-html[data-theme="dark"] body.student-attendance-page .attendance-standing.is-no-data {
-    background: #263449;
-    color: #cbd5e1;
 }
 
 html[data-theme="dark"] body.student-attendance-page .student-attendance-no-session {

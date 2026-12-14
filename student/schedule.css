@@ -681,12 +681,6 @@ html[data-theme="dark"] body.student-schedule-page .schedule-event.is-ongoing {
     color: #bae6fd;
 }
 
-html[data-theme="dark"] body.student-schedule-page .schedule-event.is-scheduled {
-    border-left-color: #5f8ca4;
-    background: #243846;
-    color: #d1e5ef;
-}
-
 @media print {
     @page {
         margin: 14mm;

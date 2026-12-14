@@ -2,4 +2,3 @@ node_modules/
 dist/
 vendor/
 config/mail.php
-config/database.local.php

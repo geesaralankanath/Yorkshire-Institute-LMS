@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let activeTab = 'all';
 
     function updateCourses() {
-        if (!courseSearch || !emptyState) return;
         const query = (courseSearch.value || '').trim().toLowerCase();
         let visibleCount = 0;
 
@@ -22,9 +21,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (visible) visibleCount += 1;
         });
 
-        emptyState.textContent = cards.length === 0
-            ? 'No current or upcoming course offerings are available for this programme.'
-            : 'No offerings match your current search or filter.';
         emptyState.classList.toggle('hidden', visibleCount !== 0);
     }
 
@@ -44,52 +40,23 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    if (courseSearch) {
-        courseSearch.addEventListener('input', function () {
-            if (headerSearch) headerSearch.value = courseSearch.value;
-            updateCourses();
-        });
-    }
-
+    courseSearch.addEventListener('input', updateCourses);
     if (headerSearch) {
         headerSearch.addEventListener('input', function () {
-            if (courseSearch) courseSearch.value = headerSearch.value;
+            courseSearch.value = headerSearch.value;
             updateCourses();
         });
     }
 
-    if (courseGrid && gridButton && listButton) {
-        gridButton.addEventListener('click', function () {
-            courseGrid.classList.remove('course-list-view');
-            gridButton.setAttribute('aria-pressed', 'true');
-            listButton.setAttribute('aria-pressed', 'false');
-        });
+    gridButton.addEventListener('click', function () {
+        courseGrid.classList.remove('course-list-view');
+        gridButton.setAttribute('aria-pressed', 'true');
+        listButton.setAttribute('aria-pressed', 'false');
+    });
 
-        listButton.addEventListener('click', function () {
-            courseGrid.classList.add('course-list-view');
-            listButton.setAttribute('aria-pressed', 'true');
-            gridButton.setAttribute('aria-pressed', 'false');
-        });
-    }
-
-    updateCourses();
-
-    const siteModal = document.getElementById('siteModal');
-    function clearOfferingQuery() {
-        const url = new URL(window.location.href);
-        if (!url.searchParams.has('offering')) return;
-        url.searchParams.delete('offering');
-        window.history.replaceState(null, '', url.pathname + (url.search ? url.search : '') + url.hash);
-    }
-
-    if (siteModal && !siteModal.classList.contains('hidden')) {
-        const closeButton = siteModal.querySelector('.site-modal-close');
-        if (closeButton) closeButton.focus();
-        siteModal.querySelectorAll('[data-modal-close]').forEach(function (control) {
-            control.addEventListener('click', clearOfferingQuery);
-        });
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') clearOfferingQuery();
-        });
-    }
+    listButton.addEventListener('click', function () {
+        courseGrid.classList.add('course-list-view');
+        listButton.setAttribute('aria-pressed', 'true');
+        gridButton.setAttribute('aria-pressed', 'false');
+    });
 });
