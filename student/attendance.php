@@ -1,10 +1,106 @@
 <?php
+declare(strict_types=1);
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+require_once __DIR__ . '/../config/connection.php';
 session_start();
+header('Cache-Control: no-store');
 
-$studentName = !empty($_SESSION['student_name']) ? trim((string) $_SESSION['student_name']) : 'Student Name';
-$studentId = 'B-12345';
+function checkinResult(int $status, string $message): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['success' => $status === 200, 'message' => $message]);
+    exit;
+}
+
+$post = $_SERVER['REQUEST_METHOD'] === 'POST';
+$user = (int) ($_SESSION['student_id'] ?? 0);
+$profile = (int) ($_SESSION['student_profile_id'] ?? 0);
+if (!$user || !$profile) {
+    if ($post) checkinResult(401, 'Student sign-in required.');
+    http_response_code(401);
+    exit('<p><a href="signin.php" target="_blank" rel="noopener">Sign in as a student</a>, then reload this class link.</p>');
+}
+if ($post && (empty($_SESSION['attendance_csrf']) || !is_string($_POST['csrf_token'] ?? null)
+    || !hash_equals($_SESSION['attendance_csrf'], $_POST['csrf_token']))) {
+    checkinResult(403, 'Reload this page before checking in.');
+}
+$_SESSION['attendance_csrf'] ??= bin2hex(random_bytes(32));
+$id = filter_var(($post ? $_POST : $_GET)['register'] ?? ($post ? null : 0),
+    FILTER_VALIDATE_INT, ['options' => ['min_range' => $post ? 1 : 0]]);
+if ($id === false || ($post && !is_string($_POST['code'] ?? ''))) {
+    checkinResult(422, 'Invalid check-in details.');
+}
+
+try {
+    $db = Database::getConnection();
+    if ($post) $db->begin_transaction();
+    $student = Database::search(
+        "SELECT sp.programme_id, sp.student_number, u.first_name, u.last_name FROM student_profiles sp
+         JOIN users u ON u.id = sp.users_id
+         JOIN status s ON s.id = u.status_id AND s.status = 'active'
+         JOIN academic_status a ON a.id = sp.academic_status_id
+         WHERE sp.id = ? AND sp.users_id = ? AND LOWER(a.academic_status) IN ('active','enrolled')",
+        'ii', [$profile, $user]
+    )->fetch_assoc();
+    if (!$student) checkinResult(403, 'An active student enrolment is required.');
+    $studentName = trim($student['first_name'] . ' ' . $student['last_name']);
+    $studentId = (string) $student['student_number'];
+    $programme = (int) $student['programme_id'];
+    $classes = " FROM attendance_registers r
+        JOIN class_session cs ON cs.id = r.class_session_id
+        JOIN course_offerings co ON co.course_offerings_id = cs.course_offerings_course_offerings_id
+        JOIN courses c ON c.courses_id = co.programme_has_courses_courses_id ";
+    $eligible = $classes . "JOIN status s ON s.id = c.status_id AND s.status = 'active'
+        WHERE co.programme_has_courses_programme_id = ?
+        AND r.closed_at IS NULL AND r.opened_at <= NOW() AND r.expires_at > NOW()
+        AND r.checkin_method IS NOT NULL";
+    if ($post) {
+        // Lock before checking for duplicates so concurrent submissions cannot both insert.
+        $register = Database::search("SELECT r.checkin_method, r.joining_code " . $eligible .
+            " AND r.id = ? FOR UPDATE", 'ii', [$programme, $id])->fetch_assoc();
+        if (!$register) checkinResult(409, 'This class is closed or unavailable for your programme.');
+        $code = strtoupper(trim($_POST['code'] ?? ''));
+        if (($register['checkin_method'] === 'code' || $code !== '')
+            && (empty($register['joining_code']) || !hash_equals($register['joining_code'], $code))) {
+            checkinResult(422, 'Check the joining code with your lecturer.');
+        }
+        if (Database::search('SELECT id FROM attendance_marks WHERE attendance_registers_id = ?
+            AND student_profiles_id = ? FOR UPDATE', 'ii', [$id, $profile])->num_rows) {
+            checkinResult(409, 'You already have an attendance record for this class.');
+        }
+        $insert = $db->prepare("INSERT INTO attendance_marks
+            (attendance_registers_id, student_profiles_id, attendance_status, marked_at)
+            SELECT id, ?, 'Present', NOW() FROM attendance_registers
+            WHERE id = ? AND closed_at IS NULL AND expires_at > NOW()");
+        $insert->bind_param('ii', $profile, $id);
+        $insert->execute();
+        if ($insert->affected_rows !== 1) checkinResult(409, 'Check-in has ended.');
+        $db->commit();
+        checkinResult(200, 'Attendance recorded.');
+    }
+    $columns = "SELECT r.id, c.courses_id, c.courses_name, cs.session_title, cs.session_date, ";
+    $active = Database::search($columns . "r.expires_at, r.checkin_method " . $eligible .
+        " AND (? = 0 OR r.id = ?) ORDER BY r.opened_at DESC", 'iii', [$programme, $id, $id])->fetch_all(MYSQLI_ASSOC);
+    $history = Database::search($columns . "m.marked_at, m.attendance_status " . $classes .
+        "JOIN attendance_marks m ON m.attendance_registers_id = r.id
+         WHERE m.student_profiles_id = ? ORDER BY m.marked_at DESC, m.id DESC",
+        'i', [$profile])->fetch_all(MYSQLI_ASSOC);
+} catch (Throwable $error) {
+    if ($post && isset($db)) $db->rollback();
+    error_log('Student attendance: ' . $error->getMessage());
+    if ($post) checkinResult(503, 'Unable to verify attendance. Refresh and try again.');
+    http_response_code(503);
+    exit('Attendance is unavailable. Please try again later.');
+}
+
+function classLabel(array $row): string
+{
+    return htmlspecialchars(implode(' · ', array_filter([$row['courses_id'], $row['courses_name'],
+        $row['session_title'], $row['session_date']])), ENT_QUOTES, 'UTF-8');
+}
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -44,15 +140,15 @@ $studentId = 'B-12345';
                             <h2 class="text-[11px] font-semibold">Attendance updates</h2>
                             <span class="rounded-full bg-[#eaf2f8] px-2 py-0.5 text-[8px] font-semibold text-[#35617e]">Student</span>
                         </div>
-                        <a href="#attendanceWarnings" class="notification-item flex gap-2.5 px-3 py-3">
+                        <a href="#history" class="notification-item flex gap-2.5 px-3 py-3">
                             <span class="grid size-7 shrink-0 place-items-center rounded-full bg-[#fff4d8]"><img src="../icons/time-line.svg" class="size-3.5" alt="" aria-hidden="true"></span>
-                            <span><strong class="block text-[10px] font-semibold">Review your attendance standing</strong><span class="mt-0.5 block text-[9px] text-[#7b8790]">Course attendance and any warnings are shown below.</span></span>
+                            <span><strong class="block text-[10px] font-semibold">Review your attendance standing</strong><span class="mt-0.5 block text-[9px] text-[#7b8790]">Review your recorded marks below.</span></span>
                         </a>
                     </div>
                 </div>
                 <div class="relative">
                     <button id="profileButton" class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-[#e7eef3]" type="button" aria-expanded="false" aria-controls="profileMenu">
-                        <span class="grid size-8 place-items-center rounded-full bg-[#dfe8ee] text-[10px] font-bold text-[#23445c]">JD</span>
+                        <span class="grid size-8 place-items-center rounded-full bg-[#dfe8ee] text-[10px] font-bold text-[#23445c]"><?= htmlspecialchars(substr($studentName, 0, 1)) ?></span>
                         <span class="hidden leading-tight sm:block">
                             <strong class="block text-[10px] font-semibold"><?= htmlspecialchars($studentName, ENT_QUOTES, 'UTF-8') ?></strong>
                             <small class="text-[8px] text-[#7c8790]">Student ID: <?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?></small>
@@ -74,139 +170,40 @@ $studentId = 'B-12345';
         </header>
 
         <main class="dashboard-scrollbar px-4 py-5 sm:px-6 lg:px-7">
-            <span id="attendanceStudentName" class="hidden"><?= htmlspecialchars($studentName, ENT_QUOTES, 'UTF-8') ?></span>
-            <span id="attendanceStudentId" class="hidden"><?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?></span>
-            <section class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">STUDENT RECORD</p>
-                    <h2 class="mt-1 text-[25px] leading-tight font-semibold tracking-[-.7px] text-[#25313a]">Attendance</h2>
-                    <p class="mt-1 text-[11px] text-[#75818a]">Track your class attendance and attendance percentage.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="attendance-student-chip"><strong>Student</strong><span><?= htmlspecialchars($studentId, ENT_QUOTES, 'UTF-8') ?></span></span>
-                    <button id="printAttendanceButton" class="admin-outline-button student-attendance-print-button px-4" type="button">Print Attendance</button>
-                </div>
+            <h2 class="text-2xl font-semibold">My attendance</h2>
+            <section class="admin-panel mt-5 p-5 text-sm">
+                <h3 class="mb-3 font-semibold">Student check-in</h3>
+                <?php if (!$active): ?>
+                    <p><?= $id ? 'This class is closed or unavailable for your programme.' : 'No check-ins are open.' ?></p>
+                <?php endif; ?>
+                <?php foreach ($active as $row): ?>
+                    <form class="border-t py-4 space-y-3" method="post" data-checkin>
+                        <strong><?= classLabel($row) ?></strong>
+                        <p>Closes <?= htmlspecialchars($row['expires_at']) ?></p>
+                        <?php if (in_array($row['id'], array_column($history, 'id'))): ?>
+                            <p>Attendance already recorded.</p>
+                        <?php else: ?>
+                            <input type="hidden" name="csrf_token" value="<?= $_SESSION['attendance_csrf'] ?>">
+                            <input type="hidden" name="register" value="<?= (int) $row['id'] ?>">
+                            <?php if ($row['checkin_method'] !== 'self'): ?>
+                                <label class="block">Joining code <?= $row['checkin_method'] === 'both' ? '(optional)' : '' ?>
+                                    <input name="code" maxlength="8" pattern="[A-Fa-f0-9]{8}" class="rounded border p-2" <?= $row['checkin_method'] === 'code' ? 'required' : '' ?>>
+                                </label>
+                            <?php endif; ?>
+                            <button class="quick-action-button" type="submit">Check in</button>
+                            <p role="status"></p>
+                        <?php endif; ?>
+                    </form>
+                <?php endforeach; ?>
+                <a class="underline" href="attendance.php">Refresh all classes</a>
             </section>
-
-            <section id="attendanceAvailableNow" class="admin-panel student-attendance-availability" aria-labelledby="attendanceAvailableHeading">
-                <header class="student-attendance-panel-heading">
-                    <div><h3 id="attendanceAvailableHeading">Attendance Available Now</h3><p>Only sessions opened by your lecturer can be marked.</p></div>
-                    <span class="attendance-demo-badge">Frontend simulation</span>
-                </header>
-                <div id="attendanceAvailabilityList" class="student-attendance-availability-list" aria-live="polite"></div>
+            <section id="history" class="admin-panel mt-5 p-5 text-sm">
+                <h3 class="mb-3 font-semibold">My recorded marks</h3>
+                <?php if (!$history): ?><p>No recorded marks yet.</p><?php endif; ?>
+                <?php foreach ($history as $row): ?>
+                    <p class="border-t py-3"><?= classLabel($row) ?> · <strong><?= htmlspecialchars($row['attendance_status'] ?? 'Unspecified') ?></strong> <?= htmlspecialchars($row['marked_at'] ?? '') ?></p>
+                <?php endforeach; ?>
             </section>
-
-            <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Attendance summary">
-                <article class="admin-summary-card student-attendance-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">OVERALL ATTENDANCE</p><strong id="overallAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0%</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Present and late included</div>
-                </article>
-                <article class="admin-summary-card student-attendance-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PRESENT</p><strong id="presentAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/check-correct.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Classes attended on time</div>
-                </article>
-                <article class="admin-summary-card student-attendance-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ABSENT</p><strong id="absentAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Classes not attended</div>
-                </article>
-                <article class="admin-summary-card student-attendance-summary-card">
-                    <div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">LATE</p><strong id="lateAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div>
-                    <div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Arrived after class began</div>
-                </article>
-            </section>
-
-            <div class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-                <div class="min-w-0 space-y-5">
-                    <section class="admin-panel student-attendance-target-panel">
-                        <header class="student-attendance-section-header">
-                            <div><h3>Attendance Target</h3><p>Your progress toward the required class attendance.</p></div>
-                            <span class="attendance-target-label">Required target <strong>80%</strong></span>
-                        </header>
-                        <div class="student-attendance-target-content">
-                            <div class="student-attendance-target-summary">
-                                <span><strong id="attendanceTargetPercent">0%</strong><small>Current attendance</small></span>
-                                <span id="attendanceStanding" class="attendance-standing">Calculating</span>
-                            </div>
-                            <div class="student-attendance-progress" role="progressbar" aria-label="Overall attendance target progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                                <span id="attendanceProgressFill"></span><i aria-hidden="true"></i>
-                            </div>
-                            <p id="attendanceTargetMessage" class="student-attendance-target-message"></p>
-                        </div>
-                    </section>
-
-                    <section id="attendanceWarnings" class="student-attendance-warnings" aria-live="polite"></section>
-                </div>
-
-                <aside class="space-y-5">
-                    <section class="admin-panel student-attendance-chart-panel overflow-hidden">
-                        <header class="student-attendance-panel-heading"><div><h3>Attendance by Status</h3><p>Distribution across your recorded sessions.</p></div></header>
-                        <div class="student-attendance-chart-content">
-                            <div class="admin-donut student-attendance-donut" id="attendanceDonut" role="img" aria-label="Attendance status distribution">
-                                <div><strong id="attendanceDonutPercent">0%</strong><small>Attendance</small></div>
-                            </div>
-                            <div class="student-attendance-chart-legend">
-                                <div><span><i class="legend-present"></i>Present</span><strong id="attendancePresentLegend">0</strong></div>
-                                <div><span><i class="legend-absent"></i>Absent</span><strong id="attendanceAbsentLegend">0</strong></div>
-                                <div><span><i class="legend-late"></i>Late</span><strong id="attendanceLateLegend">0</strong></div>
-                            </div>
-                            <p class="student-attendance-chart-note">Excused sessions are excluded from the percentage.</p>
-                        </div>
-                    </section>
-
-                    <section class="admin-panel student-attendance-month-panel overflow-hidden">
-                        <header class="student-attendance-panel-heading student-attendance-month-heading">
-                            <div><h3>Monthly Attendance</h3><p id="attendanceMonthCaption">Your session summary for the selected month.</p></div>
-                            <label class="student-attendance-month-select"><span class="sr-only">Select month</span><select id="monthlyAttendanceMonth" aria-label="Select attendance month"></select></label>
-                        </header>
-                        <div class="student-attendance-month-body">
-                            <div class="student-attendance-month-percent"><strong id="monthlyAttendancePercent">0%</strong><span>Attendance</span></div>
-                            <div class="student-attendance-month-stats">
-                                <div><span>Classes held</span><strong id="monthlyClassesHeld">0</strong></div>
-                                <div><span>Present</span><strong id="monthlyPresent">0</strong></div>
-                                <div><span>Absent</span><strong id="monthlyAbsent">0</strong></div>
-                                <div><span>Late</span><strong id="monthlyLate">0</strong></div>
-                            </div>
-                            <div class="student-attendance-month-progress" role="progressbar" aria-label="Monthly attendance percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="monthlyAttendanceFill"></span></div>
-                        </div>
-                    </section>
-
-                    <section class="admin-attention-panel student-attendance-next-class">
-                        <span class="admin-attention-icon"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span>
-                        <div><strong>Next Class</strong><p id="nextClassCourse">Loading your next class...</p><small id="nextClassDetails"></small><a href="schedule.php" class="student-attendance-schedule-link">View Schedule</a></div>
-                    </section>
-                </aside>
-            </div>
-
-            <section class="admin-panel student-attendance-course-panel mt-5 overflow-hidden">
-                <header class="student-attendance-panel-heading">
-                    <div><h3>Attendance by Course</h3><p>Review your attendance totals and course history.</p></div>
-                    <span id="attendanceCourseCount" class="attendance-demo-badge" aria-live="polite"></span>
-                </header>
-                <div class="student-attendance-filters" aria-label="Attendance course filters">
-                    <label class="student-attendance-search">
-                        <img src="../icons/search-rounded.svg" alt="" aria-hidden="true">
-                        <input id="attendanceCourseSearch" type="search" placeholder="Search course or lecturer" aria-label="Search by course or lecturer">
-                    </label>
-                    <select id="attendanceCourseFilter" aria-label="Filter by course"><option value="">All courses</option></select>
-                    <select id="attendanceLecturerFilter" aria-label="Filter by lecturer"><option value="">All lecturers</option></select>
-                    <select id="attendanceStatusFilter" aria-label="Filter by attendance status">
-                        <option value="">All statuses</option>
-                        <option>Present</option>
-                        <option>Absent</option>
-                        <option>Late</option>
-                        <option>Excused</option>
-                    </select>
-                    <select id="courseMonthFilter" aria-label="Filter by month"><option value="">All months</option></select>
-                    <button class="admin-filter-button" type="button" id="clearAttendanceFilters">Clear Filters</button>
-                </div>
-                <div id="attendanceCourseCards" class="student-attendance-course-grid" aria-live="polite"></div>
-                <div id="attendanceCourseEmpty" class="student-attendance-empty hidden">
-                    <strong>No course attendance found</strong>
-                    <p>Try changing your search or filters.</p>
-                </div>
-            </section>
-
-            <p class="student-attendance-prototype-note mt-4"><strong>Prototype notice:</strong> attendance entries and attendance marking are frontend simulations for this student profile only; nothing is stored on a server.</p>
         </main>
 
         <footer class="mt-3 flex flex-col gap-3 border-t border-[#d7dfe4] bg-[#f8fafb]/65 px-6 py-4 text-[8px] text-[#7c8790] sm:flex-row sm:items-center sm:justify-between">
@@ -216,35 +213,5 @@ $studentId = 'B-12345';
         </footer>
     </div>
 
-    <div id="attendancePrintArea" class="student-attendance-print-area" aria-hidden="true"></div>
-
-    <dialog class="add-student-modal student-attendance-modal" id="viewAttendanceModal" aria-labelledby="viewAttendanceModalTitle">
-        <div class="add-student-modal-content">
-            <button class="add-student-modal-close" id="viewAttendanceModalClose" type="button" aria-label="Close attendance details">&times;</button>
-            <header class="add-student-modal-header">
-                <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/check-correct.svg" alt="" width="22" height="22"></span>
-                <div><h2 id="viewAttendanceModalTitle">Course Attendance History</h2><p>Read-only sample records for this course.</p></div>
-            </header>
-            <div id="attendanceDetails" class="student-details-grid"></div>
-            <div id="attendanceHistory" class="student-attendance-history"></div>
-            <div class="add-student-actions"><button id="closeViewAttendance" class="add-student-cancel" type="button">Close</button></div>
-        </div>
-    </dialog>
-
-    <dialog class="add-student-modal student-attendance-modal" id="markAttendanceModal" aria-labelledby="markAttendanceModalTitle">
-        <div class="add-student-modal-content">
-            <button class="add-student-modal-close" id="markAttendanceModalClose" type="button" aria-label="Close mark attendance confirmation">&times;</button>
-            <header class="add-student-modal-header">
-                <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/check-correct.svg" alt="" width="22" height="22"></span>
-                <div><h2 id="markAttendanceModalTitle">Confirm Attendance</h2><p>Confirm your presence for this open class session.</p></div>
-            </header>
-            <div id="markAttendanceDetails" class="student-details-grid"></div>
-            <p class="student-attendance-simulation-note">This is a frontend-only simulation. Your selection is not sent to the lecturer or stored permanently.</p>
-            <div class="add-student-actions">
-                <button id="cancelMarkAttendance" class="add-student-cancel" type="button">Cancel</button>
-                <button id="confirmAttendanceButton" class="add-student-save" type="button">Confirm Attendance</button>
-            </div>
-        </div>
-    </dialog>
 </body>
 </html>

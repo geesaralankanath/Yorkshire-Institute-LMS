@@ -1,18 +1,58 @@
 <?php
-$lecturerName = 'Dr. Alice Varrow';
-$lecturerEmail = 'alice.varrow@yorkshire.edu';
-$lecturerId = 'FC-0186';
-$department = 'Business Management';
-$position = 'Professor';
-$courses = [
-    ['code' => 'MGT401', 'title' => 'Management Theory & Organizational Behavior', 'students' => 42],
-    ['code' => 'ECON202', 'title' => 'Macroeconomic Analysis', 'students' => 38],
-    ['code' => 'LEAD305', 'title' => 'Leadership Development', 'students' => 31],
-    ['code' => 'FIN201', 'title' => 'Corporate Finance & Risk', 'students' => 36],
-];
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+require_once __DIR__ . '/auth.php';
+require_lecturer_auth();
+
+try {
+    $accountResult = Database::search(
+        'SELECT u.first_name, u.last_name, u.email, lp.lecturer_number, d.department, des.designation, u.phone, u.profile_photo_url, lp.about, ls.office_location
+         FROM users AS u
+         INNER JOIN lecturer_profiles AS lp ON lp.users_id = u.id
+         LEFT JOIN department d ON d.id = lp.department_id
+         LEFT JOIN designation des ON des.id = lp.designation_id
+         LEFT JOIN lecturer_settings AS ls ON ls.users_id = u.id
+         WHERE u.id = ?
+         LIMIT 1',
+        'i',
+        [(int) $_SESSION['lecturer_id']]
+    );
+    $account = $accountResult->fetch_assoc();
+    if (!$account) {
+        throw new RuntimeException('Lecturer account was not found.');
+    }
+    $courses = Database::search(
+        "SELECT c.courses_id AS code, c.courses_name AS title,
+                COUNT(DISTINCT CASE WHEN LOWER(a.academic_status) IN ('active','enrolled') THEN sp.id END) AS students
+         FROM courses c JOIN status s ON s.id = c.status_id AND s.status = 'active'
+         LEFT JOIN course_offerings co ON co.programme_has_courses_courses_id = c.courses_id
+             AND DATE(co.start_date) <= CURRENT_DATE AND DATE(co.end_date) >= CURRENT_DATE
+         LEFT JOIN student_profiles sp ON sp.programme_id = co.programme_has_courses_programme_id
+         LEFT JOIN academic_status a ON a.id = sp.academic_status_id
+         WHERE c.users_id = ? GROUP BY c.courses_id, c.courses_name ORDER BY c.courses_id",
+        'i', [(int) $_SESSION['lecturer_id']]
+    )->fetch_all(MYSQLI_ASSOC);
+} catch (Throwable $error) {
+    error_log('Lecturer profile load failed: ' . $error->getMessage());
+    http_response_code(503);
+    exit('Your profile is unavailable right now. Please try again later.');
+}
+$lecturerPhone = (string) $account['phone'];
+$officeLocation = (string) ($account['office_location'] ?? '');
+$about = (string) $account['about'];
+$profilePhotoUrl = trim((string) ($account['profile_photo_url'] ?? ''));
+$lecturerName = trim($account['first_name'] . ' ' . $account['last_name']);
+$lecturerEmail = (string) $account['email'];
+$lecturerId = $account['lecturer_number'] ?: 'Not assigned';
+$department = $account['department'] ?: 'Not assigned';
+$position = $account['designation'] ?: 'Not assigned';
+$lecturerNameParts = preg_split('/\s+/u', trim($lecturerName), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+$lecturerInitials = strtoupper(
+    substr((string) ($lecturerNameParts[0] ?? ''), 0, 1)
+    . substr((string) ($lecturerNameParts[count($lecturerNameParts) - 1] ?? ''), 0, 1)
+);
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="lecturer-portal-html">
 
 <head>
     <meta charset="UTF-8">
@@ -25,33 +65,8 @@ $courses = [
 </head>
 
 <body class="admin-dashboard-page min-h-screen min-w-80 font-sans text-[#26323a] antialiased">
-    <div id="lecturerSidebarBackdrop" class="fixed inset-0 z-40 hidden bg-[#071f32]/55 backdrop-blur-[2px] lg:hidden" aria-hidden="true"></div>
+    <?php include __DIR__ . '/sidebar.php'; ?>
 
-    <aside id="lecturerSidebar" class="fixed inset-y-0 left-0 z-50 flex w-[238px] -translate-x-full flex-col border-r border-[#dde5e9] bg-[#f8fafb] px-3 py-4 shadow-xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none" aria-label="Lecturer navigation">
-        <div class="flex items-center justify-between px-2">
-            <a href="dashboard.php" class="flex items-center gap-2.5" aria-label="Yorkshire Institute lecturer portal">
-                <img src="../icons/Yorkshire-logo.png" class="admin-sidebar-logo" alt="Yorkshire Institute">
-            </a>
-            <button id="closeLecturerSidebar" class="grid size-9 place-items-center rounded-lg text-[#63717c] hover:bg-[#eaf0f4] lg:hidden" type="button" aria-label="Close navigation">&times;</button>
-        </div>
-
-        <p class="px-3 pb-2 pt-5 text-[8px] font-bold tracking-[.7px] text-[#929ca3]">TEACHING WORKSPACE</p>
-        <nav class="space-y-1 text-[12px]" aria-label="Main navigation">
-            <a href="dashboard.php" class="admin-nav-link"><img src="../icons/dashboard.svg" alt="" aria-hidden="true">Dashboard</a>
-            <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">My Courses</a>
-            <a href="schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
-            <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
-            <a href="assignments.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Assignments <span class="ml-auto rounded-full bg-[#fff3cd] px-2 py-0.5 text-[8px] font-bold text-[#9a710b]">18</span></a>
-            <a href="students.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">My Students</a>
-            <a href="announcements.php" class="admin-nav-link"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true">Announcements</a>
-            <a href="settings.php" class="admin-nav-link"><img src="../icons/dots-three-vertical-bold.svg" alt="" aria-hidden="true">Settings</a>
-        </nav>
-
-        <div class="mt-auto border-t border-[#dde5e9] px-2 pt-4 text-[8px] leading-[1.55] tracking-[.45px] text-[#8b959e]">
-            <strong class="block font-semibold text-[#66737d]">YORKSHIRE INSTITUTE</strong>
-            &copy; 2026 Lecturer Portal
-        </div>
-    </aside>
 
     <div class="admin-dashboard-shell min-h-screen lg:pl-[238px]">
         <header class="sticky top-0 z-30 flex h-16 items-center border-b border-[#d8e0e5] bg-[#f8fafb]/92 px-4 backdrop-blur-xl md:px-6">
@@ -75,14 +90,14 @@ $courses = [
 
                 <div class="relative">
                     <button id="lecturerProfileButton" class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-[#e7eef3]" type="button" aria-expanded="false" aria-controls="lecturerProfileMenu">
-                        <span id="headerLecturerInitials" class="relative grid size-8 place-items-center overflow-hidden rounded-full bg-[#0a3d61] text-[10px] font-bold text-white"><span id="headerLecturerInitialsText">AV</span><img id="headerLecturerImage" class="absolute inset-0 hidden size-full object-cover" alt=""></span>
+                        <?php lecturer_header_avatar(); ?>
                         <span class="hidden leading-tight sm:block"><strong class="block text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></strong><small class="text-[8px] text-[#7c8790]">Faculty Portal</small></span>
                         <img src="../icons/arrow-head.svg" class="hidden size-3 sm:block" alt="" aria-hidden="true">
                     </button>
                     <div id="lecturerProfileMenu" class="admin-popover absolute right-0 top-full mt-2 hidden w-56 py-1.5" role="menu">
                         <div class="border-b border-[#dde5e9] px-3 py-2"><p class="text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></p><p class="mt-0.5 truncate text-[9px] text-[#89939b]"><?= htmlspecialchars($lecturerEmail, ENT_QUOTES, 'UTF-8') ?></p></div>
                         <a href="settings.php" class="admin-menu-item" role="menuitem">Settings</a>
-                        <a href="index.php" class="admin-menu-item admin-menu-signout" role="menuitem">Sign Out</a>
+                        <?php lecturer_logout_form('admin-menu-item admin-menu-signout', true); ?>
                     </div>
                 </div>
             </div>
@@ -102,13 +117,13 @@ $courses = [
                 <div class="flex flex-col gap-4 bg-[linear-gradient(115deg,#edf4f8,#f8fafb)] p-5 sm:flex-row sm:items-center sm:px-6">
                     <div class="flex shrink-0 flex-col items-center gap-2">
                         <span id="profileAvatar" class="relative grid size-16 place-items-center overflow-hidden rounded-full bg-[#0a3d61] text-[18px] font-bold text-white shadow-sm">
-                            <span id="profileAvatarInitials">AV</span>
-                            <img id="profileAvatarImage" class="absolute inset-0 hidden size-full object-cover" alt="">
+                            <span id="profileAvatarInitials"><?= htmlspecialchars($lecturerInitials, ENT_QUOTES, 'UTF-8') ?></span>
+                            <img id="profileAvatarImage" src="<?= htmlspecialchars($profilePhotoUrl, ENT_QUOTES, 'UTF-8') ?>" class="absolute inset-0 <?= $profilePhotoUrl === '' ? 'hidden' : '' ?> size-full object-cover" alt="">
                         </span>
                         <input id="profileImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose profile photo">
                         <div class="flex items-center gap-2">
                             <button id="chooseProfileImage" class="rounded-md border border-[#d6dee4] bg-white px-2 py-1 text-[8px] font-semibold text-[#35536a] hover:bg-[#f4f7f9]" type="button">Change photo</button>
-                            <button id="removeProfileImage" class="hidden rounded-md border border-[#e5d7d7] bg-white px-2 py-1 text-[8px] font-semibold text-[#975256] hover:bg-[#fff7f7]" type="button">Remove</button>
+                            <button id="removeProfileImage" class="<?= $profilePhotoUrl === '' ? 'hidden' : '' ?> rounded-md border border-[#e5d7d7] bg-white px-2 py-1 text-[8px] font-semibold text-[#975256] hover:bg-[#fff7f7]" type="button">Remove</button>
                         </div>
                         <small class="text-center text-[7px] text-[#89949b]">JPG, PNG or WebP · Max 5 MB</small>
                     </div>
@@ -119,8 +134,8 @@ $courses = [
                         </div>
                         <p id="profileDisplayPosition" class="mt-1 text-[10px] text-[#667984]"><?= htmlspecialchars($position, ENT_QUOTES, 'UTF-8') ?> &middot; <?= htmlspecialchars($department, ENT_QUOTES, 'UTF-8') ?></p>
                         <a id="profileDisplayEmail" href="mailto:<?= htmlspecialchars($lecturerEmail, ENT_QUOTES, 'UTF-8') ?>" class="mt-1 inline-block text-[9px] text-[#315d78] hover:underline"><?= htmlspecialchars($lecturerEmail, ENT_QUOTES, 'UTF-8') ?></a>
-                        <p id="profileContactPreview" class="mt-1 text-[9px] text-[#7b8790]">Phone and office information not added</p>
-                        <p id="profileBioPreview" class="mt-2 hidden max-w-2xl text-[9px] leading-[1.5] text-[#667984]"></p>
+                        <p id="profileContactPreview" class="mt-1 text-[9px] text-[#7b8790]"><?= htmlspecialchars(implode(' · ', array_filter([$lecturerPhone, $officeLocation])), ENT_QUOTES, 'UTF-8') ?: 'Phone and office information not added' ?></p>
+                        <p id="profileBioPreview" class="mt-2 <?= $about === '' ? 'hidden ' : '' ?>max-w-2xl text-[9px] leading-[1.5] text-[#667984]"><?= htmlspecialchars($about, ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
                     <div class="rounded-lg border border-[#d8e2e8] bg-white/75 px-3 py-2 text-left sm:text-right">
                         <small class="block text-[7px] font-bold tracking-[.5px] text-[#8a979f]">FACULTY ID</small>
@@ -137,19 +152,20 @@ $courses = [
             <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
                 <section id="profileForm" class="admin-panel overflow-hidden">
                     <header class="px-4 py-3.5"><h3 class="text-[14px] font-semibold">Personal information</h3><p class="mt-0.5 text-[9px] text-[#89949b]">Update your contact details and lecturer biography.</p></header>
-                    <form id="lecturerProfileForm" class="border-t border-[#e2e8ec] p-4 sm:p-5">
+                    <form method="post" id="lecturerProfileForm" class="border-t border-[#e2e8ec] p-4 sm:p-5">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['lecturer_csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                         <div class="grid gap-4 sm:grid-cols-2">
                             <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Full name</span><input id="profileName" name="name" type="text" required maxlength="100" value="<?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></label>
                             <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">University email</span><input id="profileEmail" name="email" type="email" required value="<?= htmlspecialchars($lecturerEmail, ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></label>
-                            <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Phone number</span><input id="profilePhone" name="phone" type="tel" autocomplete="tel" placeholder="Add a contact number" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></label>
-                            <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Office location</span><input id="profileOffice" name="office" type="text" maxlength="80" placeholder="Add building or room" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></label>
+                            <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Phone number</span><input id="profilePhone" name="phone" type="tel" autocomplete="tel" maxlength="20" value="<?= htmlspecialchars($lecturerPhone, ENT_QUOTES, 'UTF-8') ?>" placeholder="Add a contact number" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></label>
+                            <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Office location</span><input id="profileOffice" name="office_location" type="text" maxlength="80" value="<?= htmlspecialchars($officeLocation, ENT_QUOTES, 'UTF-8') ?>" placeholder="Add building or room" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></label>
                             <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Academic position</span><input type="text" readonly value="<?= htmlspecialchars($position, ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#e1e7eb] bg-[#f7f9fa] px-3 text-[10px] text-[#6d7b84]"></label>
                             <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Department</span><input type="text" readonly value="<?= htmlspecialchars($department, ENT_QUOTES, 'UTF-8') ?>" class="h-10 w-full rounded-lg border border-[#e1e7eb] bg-[#f7f9fa] px-3 text-[10px] text-[#6d7b84]"></label>
-                            <label class="block sm:col-span-2"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">About</span><textarea id="profileBio" name="bio" rows="4" maxlength="600" placeholder="Share a short professional introduction with your students." class="w-full resize-y rounded-lg border border-[#d6dee4] bg-white px-3 py-2.5 text-[10px] leading-[1.5] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></textarea></label>
+                            <label class="block sm:col-span-2"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">About</span><textarea id="profileBio" name="about" rows="4" maxlength="600" placeholder="Share a short professional introduction with your students." class="w-full resize-y rounded-lg border border-[#d6dee4] bg-white px-3 py-2.5 text-[10px] leading-[1.5] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"><?= htmlspecialchars($about, ENT_QUOTES, 'UTF-8') ?></textarea></label>
                         </div>
                         <div class="mt-4 flex flex-col gap-2 border-t border-[#e2e8ec] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                            <p id="profileSaveFeedback" class="min-h-4 text-[9px] text-[#526675]" role="status" aria-live="polite">Profile edits are preview-only and are not saved.</p>
-                            <button class="quick-action-button justify-center px-4" type="submit">Preview changes</button>
+                            <p id="profileSaveFeedback" class="min-h-4 text-[9px] text-[#526675]" role="status" aria-live="polite"></p>
+                            <button class="quick-action-button justify-center px-4" type="submit">Save changes</button>
                         </div>
                     </form>
                 </section>
@@ -158,6 +174,7 @@ $courses = [
                     <section class="admin-panel overflow-hidden">
                         <header class="px-4 py-3.5"><h3 class="text-[14px] font-semibold">Teaching assignments</h3><p class="mt-0.5 text-[9px] text-[#89949b]">Current courses in your portal</p></header>
                         <div class="divide-y divide-[#e2e8ec] border-t border-[#e2e8ec]">
+                            <?php if (!$courses): ?><p class="p-4 text-xs">No active courses assigned.</p><?php endif; ?>
                             <?php foreach ($courses as $course): ?>
                                 <article class="flex items-center gap-3 px-4 py-3">
                                     <span class="admin-course-icon"><?= htmlspecialchars(substr($course['code'], 0, 2), ENT_QUOTES, 'UTF-8') ?></span>
@@ -171,7 +188,7 @@ $courses = [
                     <section class="admin-panel p-4">
                         <div class="flex items-start gap-3">
                             <span class="admin-summary-icon tone-blue"><img src="../icons/verified.png" alt="" aria-hidden="true"></span>
-                            <div><h3 class="text-[11px] font-semibold text-[#394b55]">Account status</h3><p class="mt-1 text-[9px] leading-[1.5] text-[#7b8790]">Your faculty profile is active. Department and academic position are managed by the institute.</p></div>
+                            <div><h3 class="text-[11px] font-semibold text-[#394b55]">Account status</h3><p class="mt-1 text-[9px] leading-[1.5] text-[#7b8790]">Department and academic position are managed by the institute.</p></div>
                         </div>
                     </section>
                 </aside>

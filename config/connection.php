@@ -12,10 +12,11 @@ class Database
     public static function getConnection()
     {
         if (!isset(self::$connection)) {
-            self::$connection = new mysqli("localhost", "root", "2913", "yorkshire-institute_db", 3306);
+            self::$connection = new mysqli("localhost", "root", "Bima_2006", "yorkshire-institute_db", 3306);
 
             if (self::$connection->connect_error) {
-                die("Connection failed: " . self::$connection->connect_error);
+                error_log('Database connection failed: ' . self::$connection->connect_error);
+                throw new RuntimeException('Database connection failed.');
             }
         }
         return self::$connection;

@@ -1,22 +1,130 @@
 <?php
+require_once __DIR__ . '/auth.php';
+require_lecturer_auth();
+
 date_default_timezone_set('Asia/Colombo');
 
-$lecturerName = 'Dr. Alice Varrow';
-$announcements = [
-    ['title' => 'Faculty meeting tomorrow: agenda and venue', 'category' => 'Faculty', 'audience' => 'All faculty', 'course' => '', 'date' => 'Nov 20, 2026', 'views' => 86, 'status' => 'Published', 'body' => 'The semester planning meeting will take place tomorrow at 10:00 AM in Conference Hall A. Please review the agenda before attending.'],
-    ['title' => 'Week 8 case brief is ready', 'category' => 'Course update', 'audience' => 'MGT401 students', 'course' => 'MGT401', 'date' => 'Nov 20, 2026', 'views' => 42, 'status' => 'Published', 'body' => 'The Week 8 case brief is now available in the course materials. Please read the submission instructions before starting your work.'],
-    ['title' => 'Mid-semester assessment reminder', 'category' => 'Academic', 'audience' => 'All my students', 'course' => '', 'date' => 'Nov 19, 2026', 'views' => 0, 'status' => 'Scheduled', 'body' => 'A reminder that mid-semester assessment submissions close at the end of the month. Contact your lecturer if you need support.'],
-    ['title' => 'ECON202 office hours update', 'category' => 'Course update', 'audience' => 'ECON202 students', 'course' => 'ECON202', 'date' => 'Nov 18, 2026', 'views' => 0, 'status' => 'Draft', 'body' => 'Office hours for this week have moved to Room 204. Please bring your questions about the latest problem set.'],
-];
-$statusCounts = ['Published' => 0, 'Scheduled' => 0, 'Draft' => 0];
-$totalViews = 0;
-foreach ($announcements as $announcement) {
-    $statusCounts[$announcement['status']]++;
-    $totalViews += $announcement['views'];
+$lecturerName = (string) $_SESSION['lecturer_name'];
+$lecturerNameParts = preg_split('/\s+/', trim($lecturerName), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+$lecturerInitials = strtoupper(substr($lecturerNameParts[0] ?? '', 0, 1) . substr($lecturerNameParts[1] ?? '', 0, 1));
+$lecturerId = (int) $_SESSION['lecturer_id'];
+$today = date('Y-m-d');
+$announcements = [];
+$statusCounts = ['Published' => 0, 'Expired' => 0];
+$announcementCategories = ['Course update', 'Academic', 'Faculty', 'Attendance', 'Other'];
+$audienceGroups = [];
+$pendingReviews = 0;
+$dataLoadError = false;
+
+try {
+    $announcementResult = Database::search(
+        'SELECT id, title, description, announcement_type, created_at, expiry
+         FROM announcements
+         WHERE users_id = ?
+         ORDER BY created_at DESC, id DESC',
+        'i',
+        [$lecturerId]
+    );
+
+    while ($record = $announcementResult->fetch_assoc()) {
+        $createdAt = trim((string) ($record['created_at'] ?? ''));
+        $createdTimestamp = $createdAt !== '' ? strtotime($createdAt) : false;
+        $expiry = trim((string) ($record['expiry'] ?? ''));
+        $expiryTimestamp = $expiry !== '' ? strtotime($expiry) : false;
+        $expiryLabel = $expiry === ''
+            ? 'No expiry'
+            : ($expiryTimestamp !== false ? 'Expires ' . date('M j, Y', $expiryTimestamp) : 'Expiry date unavailable');
+        $status = $expiryTimestamp !== false && date('Y-m-d', $expiryTimestamp) < $today
+            ? 'Expired'
+            : 'Published';
+        $category = trim((string) ($record['announcement_type'] ?? ''));
+        if ($category !== '' && !in_array($category, $announcementCategories, true)) {
+            $announcementCategories[] = $category;
+        }
+
+        $announcements[] = [
+            'id' => (int) $record['id'],
+            'title' => (string) ($record['title'] ?? ''),
+            'body' => (string) ($record['description'] ?? ''),
+            'category' => $category !== '' ? $category : 'Other',
+            'date' => $createdTimestamp !== false ? date('M j, Y', $createdTimestamp) : 'Date unavailable',
+            'expiry' => $expiry,
+            'expiryLabel' => $expiryLabel,
+            'views' => null,
+            'status' => $status,
+        ];
+        $statusCounts[$status]++;
+    }
+
+    $courseResult = Database::search(
+        "SELECT c.courses_id, COUNT(DISTINCT CASE
+                    WHEN LOWER(academic.academic_status) IN ('active', 'enrolled') THEN sp.id
+                END) AS enrolled_students
+         FROM courses AS c
+         INNER JOIN status AS course_status
+             ON course_status.id = c.status_id AND course_status.status = 'active'
+         INNER JOIN course_offerings AS co
+             ON co.programme_has_courses_courses_id = c.courses_id
+             AND co.start_date <= ? AND co.end_date >= ?
+         LEFT JOIN student_profiles AS sp
+             ON sp.programme_id = co.programme_has_courses_programme_id
+         LEFT JOIN academic_status AS academic
+             ON academic.id = sp.academic_status_id
+         WHERE c.users_id = ?
+         GROUP BY c.courses_id
+         ORDER BY c.courses_id",
+        'ssi',
+        [$today . ' 23:59:59', $today . ' 00:00:00', $lecturerId]
+    );
+    $courseColors = ['bg-[#315d78]', 'bg-[#d5a640]', 'bg-[#54836a]', 'bg-[#5793b7]'];
+    while ($course = $courseResult->fetch_assoc()) {
+        $audienceGroups[] = [
+            'code' => (string) $course['courses_id'],
+            'students' => (int) $course['enrolled_students'],
+            'color' => $courseColors[count($audienceGroups) % count($courseColors)],
+        ];
+    }
+    $maxAudience = max(array_column($audienceGroups, 'students') ?: [0]);
+    foreach ($audienceGroups as &$group) {
+        $group['width'] = $maxAudience > 0
+            ? (int) round($group['students'] / $maxAudience * 100)
+            : 0;
+    }
+    unset($group);
+
+    $pendingResult = Database::search(
+        "SELECT COUNT(*) AS pending_reviews
+         FROM assignments AS a
+         INNER JOIN course_offerings AS co
+             ON co.course_offerings_id = a.course_offerings_course_offerings_id
+         INNER JOIN courses AS c ON c.courses_id = co.programme_has_courses_courses_id
+         INNER JOIN status AS course_status
+             ON course_status.id = c.status_id AND course_status.status = 'active'
+         INNER JOIN assignment_submissions AS submission ON submission.assignments_id = a.id
+         WHERE c.users_id = ?
+           AND NOT EXISTS (
+               SELECT 1
+               FROM grading_records AS grade
+               WHERE grade.assignment_submissions_id = submission.id
+                 AND grade.marks_awarded IS NOT NULL
+           )",
+        'i',
+        [$lecturerId]
+    );
+    $pendingReviews = (int) ($pendingResult->fetch_assoc()['pending_reviews'] ?? 0);
+} catch (Throwable $error) {
+    error_log('Lecturer announcements page data query failed: ' . $error->getMessage());
+    $announcements = [];
+    $statusCounts = ['Published' => 0, 'Expired' => 0];
+    $audienceGroups = [];
+    $pendingReviews = 0;
+    $dataLoadError = true;
 }
+
 ?>
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="lecturer-portal-html">
 
 <head>
     <meta charset="UTF-8">
@@ -29,33 +137,8 @@ foreach ($announcements as $announcement) {
 </head>
 
 <body class="admin-dashboard-page min-h-screen min-w-80 font-sans text-[#26323a] antialiased">
-    <div id="lecturerSidebarBackdrop" class="fixed inset-0 z-40 hidden bg-[#071f32]/55 backdrop-blur-[2px] lg:hidden" aria-hidden="true"></div>
+    <?php include __DIR__ . '/sidebar.php'; ?>
 
-    <aside id="lecturerSidebar" class="fixed inset-y-0 left-0 z-50 flex w-[238px] -translate-x-full flex-col border-r border-[#dde5e9] bg-[#f8fafb] px-3 py-4 shadow-xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none" aria-label="Lecturer navigation">
-        <div class="flex items-center justify-between px-2">
-            <a href="dashboard.php" class="flex items-center gap-2.5" aria-label="Yorkshire Institute lecturer portal">
-                <img src="../icons/Yorkshire-logo.png" class="admin-sidebar-logo" alt="Yorkshire Institute">
-            </a>
-            <button id="closeLecturerSidebar" class="grid size-9 place-items-center rounded-lg text-[#63717c] hover:bg-[#eaf0f4] lg:hidden" type="button" aria-label="Close navigation">&times;</button>
-        </div>
-
-        <p class="px-3 pb-2 pt-5 text-[8px] font-bold tracking-[.7px] text-[#929ca3]">TEACHING WORKSPACE</p>
-        <nav class="space-y-1 text-[12px]" aria-label="Main navigation">
-            <a href="dashboard.php" class="admin-nav-link"><img src="../icons/dashboard.svg" alt="" aria-hidden="true">Dashboard</a>
-            <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">My Courses</a>
-            <a href="schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
-            <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
-            <a href="assignments.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Assignments <span class="ml-auto rounded-full bg-[#fff3cd] px-2 py-0.5 text-[8px] font-bold text-[#9a710b]">18</span></a>
-            <a href="students.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">My Students</a>
-            <a href="announcements.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true">Announcements</a>
-            <a href="settings.php" class="admin-nav-link"><img src="../icons/dots-three-vertical-bold.svg" alt="" aria-hidden="true">Settings</a>
-        </nav>
-
-        <div class="mt-auto border-t border-[#dde5e9] px-2 pt-4 text-[8px] leading-[1.55] tracking-[.45px] text-[#8b959e]">
-            <strong class="block font-semibold text-[#66737d]">YORKSHIRE INSTITUTE</strong>
-            &copy; 2026 Lecturer Portal
-        </div>
-    </aside>
 
     <div class="admin-dashboard-shell min-h-screen lg:pl-[238px]">
         <header class="sticky top-0 z-30 flex h-16 items-center border-b border-[#d8e0e5] bg-[#f8fafb]/92 px-4 backdrop-blur-xl md:px-6">
@@ -68,27 +151,23 @@ foreach ($announcements as $announcement) {
                 <div class="relative">
                     <button id="lecturerNotificationButton" class="admin-icon-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="lecturerNotificationPanel">
                         <img src="../icons/bell.svg" class="size-5" alt="" aria-hidden="true">
-                        <span class="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-[#f8fafb] bg-[#d3424d]"></span>
+                        <?php if ($pendingReviews > 0): ?><span class="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-[#f8fafb] bg-[#d3424d]"></span><?php endif; ?>
                     </button>
                     <div id="lecturerNotificationPanel" class="admin-popover absolute right-0 top-full mt-2 hidden w-80" role="region" aria-label="Notifications">
                         <div class="flex items-center justify-between border-b border-[#dde5e9] px-4 py-3">
                             <h2 class="text-[12px] font-semibold">Notifications</h2>
-                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]">2 new</span>
+                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]"><?= $pendingReviews ?> updates</span>
                         </div>
                         <a href="assignments.php" class="admin-notification-item">
-                            <span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]">18</span>
-                            <span><strong>Submissions ready to grade</strong><small>Student work is waiting for your feedback.</small></span>
-                        </a>
-                        <a href="schedule.php" class="admin-notification-item">
-                            <span class="admin-notification-icon bg-[#edf3f7] text-[#315d78]">!</span>
-                            <span><strong>Faculty meeting reminder</strong><small>Tomorrow at 10:00 AM in Conference Hall A.</small></span>
+                            <span class="admin-notification-icon bg-[#edf3f7] text-[#315d78]"><?= $pendingReviews ?></span>
+                            <span><strong><?= $pendingReviews > 0 ? 'Submissions ready to grade' : 'Grading up to date' ?></strong><small><?= $pendingReviews > 0 ? $pendingReviews . ' submissions are waiting for your feedback.' : 'No submissions are waiting for grading.' ?></small></span>
                         </a>
                     </div>
                 </div>
 
                 <div class="relative">
                     <button id="lecturerProfileButton" class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-[#e7eef3]" type="button" aria-expanded="false" aria-controls="lecturerProfileMenu">
-                        <span class="grid size-8 place-items-center rounded-full bg-[#0a3d61] text-[10px] font-bold text-white">AV</span>
+                        <?php lecturer_header_avatar(); ?>
                         <span class="hidden leading-tight sm:block">
                             <strong class="block text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></strong>
                             <small class="text-[8px] text-[#7c8790]">Faculty Portal</small>
@@ -98,10 +177,10 @@ foreach ($announcements as $announcement) {
                     <div id="lecturerProfileMenu" class="admin-popover absolute right-0 top-full mt-2 hidden w-56 py-1.5" role="menu">
                         <div class="border-b border-[#dde5e9] px-3 py-2">
                             <p class="text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></p>
-                            <p class="mt-0.5 truncate text-[9px] text-[#89939b]">alice.varrow@yorkshire.edu</p>
+                            <p class="mt-0.5 truncate text-[9px] text-[#89939b]"><?= htmlspecialchars((string) $_SESSION['lecturer_email'], ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
                         <a href="settings.php" class="admin-menu-item" role="menuitem">Settings</a>
-                        <a href="index.php" class="admin-menu-item admin-menu-signout" role="menuitem">Sign Out</a>
+                        <?php lecturer_logout_form('admin-menu-item admin-menu-signout', true); ?>
                     </div>
                 </div>
             </div>
@@ -112,22 +191,26 @@ foreach ($announcements as $announcement) {
                 <div>
                     <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">COURSE COMMUNICATIONS</p>
                     <h2 class="mt-1 text-[25px] font-semibold leading-tight tracking-[-.7px] text-[#25313a]">Announcements</h2>
-                    <p class="mt-1 text-[11px] text-[#75818a]">Share updates and important information with your students.</p>
+                    <p class="mt-1 text-[11px] text-[#75818a]">Create and manage announcements saved to your lecturer account.</p>
                 </div>
                 <button id="openAnnouncementComposer" class="quick-action-button" type="button"><span class="text-[16px] leading-none" aria-hidden="true">+</span>New announcement</button>
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Announcement summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PUBLISHED</p><strong id="publishedAnnouncementCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= $statusCounts['Published'] ?></strong></div><span class="admin-summary-icon tone-green"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Visible to your students</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">SCHEDULED</p><strong id="scheduledAnnouncementCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= $statusCounts['Scheduled'] ?></strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Ready for publication</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">DRAFTS</p><strong id="draftAnnouncementCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= $statusCounts['Draft'] ?></strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Not shared with students</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL VIEWS</p><strong id="announcementViewsCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= number_format($totalViews) ?></strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across published posts</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PUBLISHED</p><strong id="publishedAnnouncementCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= $statusCounts['Published'] ?></strong></div><span class="admin-summary-icon tone-green"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Saved published announcements</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">SCHEDULED</p><strong id="scheduledAnnouncementCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Not supported by current schema</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">DRAFTS</p><strong id="draftAnnouncementCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Not supported by current schema</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL VIEWS</p><strong id="announcementViewsCount" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">View tracking unavailable</div></article>
             </section>
+
+            <?php if ($dataLoadError): ?>
+                <p class="mt-4 rounded-lg border border-[#efc5c5] bg-[#fff5f5] px-4 py-3 text-[10px] text-[#9b3d43]" role="alert">Announcement data could not be loaded. Please try again later.</p>
+            <?php endif; ?>
 
             <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
                 <section class="admin-panel min-w-0 overflow-hidden">
                     <header class="flex flex-wrap items-end justify-between gap-3 px-4 py-3.5">
-                        <div><h3 class="text-[14px] font-semibold">Your announcements</h3><p class="mt-0.5 text-[9px] text-[#89949b]">Published posts, scheduled updates, and drafts.</p></div>
+                        <div><h3 class="text-[14px] font-semibold">Your announcements</h3><p class="mt-0.5 text-[9px] text-[#89949b]">Published posts saved to your lecturer account.</p></div>
                         <p id="announcementResultCount" class="text-[9px] text-[#89949b]">Showing <?= count($announcements) ?> announcements</p>
                     </header>
 
@@ -140,17 +223,13 @@ foreach ($announcements as $announcement) {
                             <select id="announcementStatusFilter" aria-label="Filter by status">
                                 <option value="">All statuses</option>
                                 <option value="Published">Published</option>
-                                <option value="Scheduled">Scheduled</option>
-                                <option value="Draft">Draft</option>
+                                <option value="Expired">Expired</option>
                             </select>
-                            <select id="announcementCourseFilter" aria-label="Filter by audience">
-                                <option value="">All audiences</option>
-                                <option value="all">All my students / faculty</option>
-                                <option value="MGT401">MGT401 students</option>
-                                <option value="ECON202">ECON202 students</option>
-                                <option value="LEAD305">LEAD305 students</option>
-                                <option value="FIN201">FIN201 students</option>
-                                <option value="faculty">Faculty</option>
+                            <select id="announcementCategoryFilter" aria-label="Filter by category">
+                                <option value="">All categories</option>
+                                <?php foreach ($announcementCategories as $category): ?>
+                                    <option value="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
                             </select>
                             <button id="clearAnnouncementFilters" class="admin-filter-button" type="button">Clear</button>
                         </div>
@@ -158,59 +237,56 @@ foreach ($announcements as $announcement) {
 
                     <div class="divide-y divide-[#e2e8ec] border-t border-[#e2e8ec]" id="announcementList">
                         <?php foreach ($announcements as $announcement): ?>
-                            <?php $searchText = strtolower($announcement['title'] . ' ' . $announcement['body'] . ' ' . $announcement['audience'] . ' ' . $announcement['category']); ?>
-                            <article class="admin-announcement-row" data-search="<?= htmlspecialchars($searchText, ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($announcement['status'], ENT_QUOTES, 'UTF-8') ?>" data-course="<?= htmlspecialchars($announcement['course'] ?: 'all', ENT_QUOTES, 'UTF-8') ?>" data-category="<?= htmlspecialchars($announcement['category'], ENT_QUOTES, 'UTF-8') ?>" data-views="<?= (int) $announcement['views'] ?>">
+                            <?php
+                            $searchText = strtolower($announcement['title'] . ' ' . $announcement['body'] . ' ' . $announcement['category']);
+                            $statusClass = $announcement['status'] === 'Published' ? 'status-published' : 'status-review';
+                            $expiryLabel = $announcement['expiryLabel'];
+                            ?>
+                            <article class="admin-announcement-row" data-search="<?= htmlspecialchars($searchText, ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($announcement['status'], ENT_QUOTES, 'UTF-8') ?>" data-category="<?= htmlspecialchars($announcement['category'], ENT_QUOTES, 'UTF-8') ?>">
                                 <span class="admin-announcement-icon"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true"></span>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <h4 class="truncate text-[12px] font-semibold"><?= htmlspecialchars($announcement['title'], ENT_QUOTES, 'UTF-8') ?></h4>
-                                        <span class="admin-status status-<?= strtolower($announcement['status']) ?>"><?= htmlspecialchars($announcement['status'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        <span class="admin-status <?= $statusClass ?>"><?= htmlspecialchars($announcement['status'], ENT_QUOTES, 'UTF-8') ?></span>
                                     </div>
                                     <p class="mt-1 line-clamp-2 text-[9px] leading-[1.45] text-[#89949b]"><?= htmlspecialchars($announcement['body'], ENT_QUOTES, 'UTF-8') ?></p>
                                 </div>
                                 <div class="admin-announcement-meta">
                                     <span><?= htmlspecialchars($announcement['category'], ENT_QUOTES, 'UTF-8') ?></span>
-                                    <span><?= htmlspecialchars($announcement['audience'], ENT_QUOTES, 'UTF-8') ?></span>
-                                    <span><?= htmlspecialchars($announcement['date'], ENT_QUOTES, 'UTF-8') ?> &middot; <?= number_format((int) $announcement['views']) ?> views</span>
+                                    <span><?= htmlspecialchars($expiryLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                                    <span><?= htmlspecialchars($announcement['date'], ENT_QUOTES, 'UTF-8') ?> &middot; Views not tracked</span>
                                 </div>
                             </article>
                         <?php endforeach; ?>
                     </div>
-                    <p id="announcementEmptyState" class="hidden border-t border-[#e2e8ec] p-8 text-center text-[10px] text-[#7b8790]">No announcements match your filters.</p>
+                    <p id="announcementEmptyState" class="<?= $announcements ? 'hidden ' : '' ?>border-t border-[#e2e8ec] p-8 text-center text-[10px] text-[#7b8790]"><?= $dataLoadError ? 'Announcements are temporarily unavailable.' : 'You have not published any announcements yet.' ?></p>
                     <div class="flex items-center justify-between border-t border-[#e2e8ec] px-4 py-3 text-[9px] text-[#89949b]">
                         <span>Showing <strong id="announcementVisibleCount"><?= count($announcements) ?></strong> of <span id="announcementTotalCount"><?= count($announcements) ?></span> announcements</span>
-                        <span>Course workspace</span>
+                        <span>Audience targeting is not stored by the current schema</span>
                     </div>
                 </section>
 
                 <aside class="space-y-5">
                     <section class="admin-panel overflow-hidden">
-                        <header class="px-4 py-3.5"><h3 class="text-[14px] font-semibold">Audience reach</h3><p class="mt-0.5 text-[9px] text-[#89949b]">Enrolled students by course group</p></header>
+                        <header class="px-4 py-3.5"><h3 class="text-[14px] font-semibold">Course groups</h3><p class="mt-0.5 text-[9px] text-[#89949b]">Current enrolments available to your courses</p></header>
                         <div class="space-y-4 border-t border-[#e2e8ec] p-4">
-                            <?php
-                            $audienceGroups = [
-                                ['code' => 'MGT401', 'students' => 42, 'width' => 100, 'color' => 'bg-[#315d78]'],
-                                ['code' => 'ECON202', 'students' => 38, 'width' => 90, 'color' => 'bg-[#d5a640]'],
-                                ['code' => 'LEAD305', 'students' => 31, 'width' => 74, 'color' => 'bg-[#54836a]'],
-                                ['code' => 'FIN201', 'students' => 36, 'width' => 86, 'color' => 'bg-[#5793b7]'],
-                            ];
-                            foreach ($audienceGroups as $group):
-                            ?>
+                            <?php foreach ($audienceGroups as $group): ?>
                                 <div><div class="flex justify-between text-[9px]"><strong class="text-[#4c5c65]"><?= htmlspecialchars($group['code'], ENT_QUOTES, 'UTF-8') ?></strong><span class="text-[#7b8790]"><?= (int) $group['students'] ?> students</span></div><div class="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e8edf0]"><div class="h-full rounded-full <?= htmlspecialchars($group['color'], ENT_QUOTES, 'UTF-8') ?>" style="width: <?= (int) $group['width'] ?>%"></div></div></div>
                             <?php endforeach; ?>
+                            <?php if (!$audienceGroups): ?><p class="text-[9px] text-[#89949b]">No current course offerings were found.</p><?php endif; ?>
                         </div>
                     </section>
 
                     <section class="admin-panel p-4">
                         <div class="flex items-start gap-3">
                             <span class="admin-summary-icon tone-blue"><img src="../icons/question.png" alt="" aria-hidden="true"></span>
-                            <div><h3 class="text-[11px] font-semibold text-[#394b55]">Writing a clear update</h3><p class="mt-1 text-[9px] leading-[1.5] text-[#7b8790]">Use a specific title, choose the correct class audience, and include dates or deadlines.</p></div>
+                            <div><h3 class="text-[11px] font-semibold text-[#394b55]">Announcement limits</h3><p class="mt-1 text-[9px] leading-[1.5] text-[#7b8790]">The current database stores published posts only. Audience targeting, drafts, scheduled delivery, and view counts are not supported.</p></div>
                         </div>
                     </section>
 
                     <a href="assignments.php" class="admin-quick-card">
                         <span class="admin-quick-icon"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span>
-                        <div><strong>Assignments</strong><p>Review 18 pending submissions</p></div>
+                        <div><strong>Assignments</strong><p><?= $pendingReviews > 0 ? 'Review ' . $pendingReviews . ' pending submission' . ($pendingReviews === 1 ? '' : 's') : 'No pending submissions' ?></p></div>
                     </a>
                 </aside>
             </div>
@@ -225,24 +301,23 @@ foreach ($announcements as $announcement) {
     </div>
 
     <dialog id="announcementComposer" class="w-[min(90vw,600px)] max-w-none rounded-2xl border border-[#d9e1e6] bg-white p-0 text-[#26323a] shadow-2xl backdrop:bg-[#071f32]/55" aria-labelledby="composerTitle">
-        <form id="announcementForm">
+        <form id="announcementForm" data-endpoint="api/announcements.php">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) ($_SESSION['lecturer_csrf_token'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
             <div class="flex items-start justify-between gap-4 border-b border-[#e2e8ec] px-5 py-4">
                 <div><p class="text-[8px] font-bold tracking-[.7px] text-[#718694]">COURSE COMMUNICATIONS</p><h2 id="composerTitle" class="mt-1 text-[18px] font-semibold">New announcement</h2></div>
                 <button id="closeAnnouncementComposer" class="grid size-8 shrink-0 place-items-center rounded-lg text-[20px] text-[#697780] hover:bg-[#edf2f5]" type="button" aria-label="Close announcement form">&times;</button>
             </div>
             <div class="space-y-4 p-5">
-                <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Announcement title</span><input id="announcementTitle" name="title" type="text" maxlength="100" required placeholder="Add a clear title" class="h-10 w-full rounded-lg border border-[#d6dee4] px-3 text-[10px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></label>
+                <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Announcement title</span><input id="announcementTitle" name="title" type="text" maxlength="45" required placeholder="Add a clear title (up to 45 characters)" class="h-10 w-full rounded-lg border border-[#d6dee4] px-3 text-[10px] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></label>
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Audience</span><select id="announcementAudience" name="audience" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2]"><option value="all">All my students</option><option value="MGT401">MGT401 students</option><option value="ECON202">ECON202 students</option><option value="LEAD305">LEAD305 students</option><option value="FIN201">FIN201 students</option><option value="faculty">Faculty</option></select></label>
                     <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Category</span><select id="announcementCategory" name="category" required class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2]"><option>Course update</option><option>Academic</option><option>Faculty</option><option>Attendance</option><option>Other</option></select></label>
+                    <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Expiry date (optional)</span><input id="announcementExpiry" name="expiry" type="date" class="h-10 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2]"></label>
                 </div>
                 <label class="block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Message</span><textarea id="announcementMessage" name="message" rows="5" maxlength="1200" required placeholder="Write the announcement for your audience..." class="w-full resize-y rounded-lg border border-[#d6dee4] px-3 py-2.5 text-[10px] leading-[1.5] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></textarea></label>
-                <input id="announcementPublishStatus" type="hidden" value="Published">
-                <p class="text-[8px] leading-[1.5] text-[#89949b]">Publishing and drafts are preview-only here; nothing is sent or saved to the portal.</p>
+                <p class="text-[8px] leading-[1.5] text-[#89949b]">Publishing is immediate. The current schema does not store audience targeting, drafts, scheduled delivery, or views; the student announcement page remains separate sample content.</p>
             </div>
-            <div class="flex flex-col-reverse gap-2 border-t border-[#e2e8ec] px-5 py-4 sm:flex-row sm:justify-end">
-                <button class="admin-outline-button px-4" type="submit" data-status="Draft">Save draft</button>
-                <button class="quick-action-button justify-center px-4" type="submit" data-status="Published">Publish announcement</button>
+            <div class="flex justify-end border-t border-[#e2e8ec] px-5 py-4">
+                <button id="publishAnnouncementButton" class="quick-action-button justify-center px-4" type="submit">Publish announcement</button>
             </div>
         </form>
     </dialog>
