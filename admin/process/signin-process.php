@@ -44,9 +44,10 @@ try {
          INNER JOIN status AS s ON s.id = u.status_id
          WHERE u.email = ? AND s.status = 'active'
          LIMIT 1",
+        's',
         [$email]
     );
-    $admin = $result->fetch();
+    $admin = $result->fetch_assoc();
 } catch (Throwable $error) {
     error_log('Administrator sign-in database error: ' . $error->getMessage());
     respond(false, 'Unable to sign in right now. Please try again later.', '', 500);
@@ -75,6 +76,7 @@ if (!$usesPasswordHash || password_needs_rehash($storedPassword, PASSWORD_DEFAUL
         try {
             Database::iud(
                 'UPDATE user_credential SET password_hash = ? WHERE id = ?',
+                'si',
                 [$newHash, (int) $admin['credential_id']]
             );
         } catch (Throwable $error) {

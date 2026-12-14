@@ -51,22 +51,22 @@ try {
     require_once __DIR__ . '/../config/connection.php';
 
     $programmeResults = Database::search('SELECT id, programme FROM programme ORDER BY programme');
-    while ($programme = $programmeResults->fetch()) {
+    while ($programme = $programmeResults->fetch_assoc()) {
         $programmes[] = $programme;
     }
 
     $intakeResults = Database::search('SELECT id, intake FROM intake ORDER BY intake');
-    while ($intake = $intakeResults->fetch()) {
+    while ($intake = $intakeResults->fetch_assoc()) {
         $intakes[] = $intake;
     }
 
     $academicStatusResults = Database::search('SELECT id, academic_status FROM academic_status ORDER BY academic_status');
-    while ($academicStatus = $academicStatusResults->fetch()) {
+    while ($academicStatus = $academicStatusResults->fetch_assoc()) {
         $academicStatuses[] = $academicStatus;
     }
 
     $accountStatusResults = Database::search("SELECT id, status FROM status WHERE status IN ('active', 'inactive') ORDER BY id");
-    while ($accountStatus = $accountStatusResults->fetch()) {
+    while ($accountStatus = $accountStatusResults->fetch_assoc()) {
         $accountStatuses[] = $accountStatus;
     }
 
@@ -82,7 +82,7 @@ try {
          ORDER BY u.created_at DESC"
     );
 
-    while ($student = $databaseStudentResults->fetch()) {
+    while ($student = $databaseStudentResults->fetch_assoc()) {
         $name = trim($student['first_name'] . ' ' . $student['last_name']);
         $students[] = [
             'student_profile_id' => (int) $student['student_profile_id'],
