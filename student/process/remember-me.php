@@ -1,46 +1,51 @@
 <?php
 
-if (session_status() === PHP_SESSION_NONE) {
+const STUDENT_REMEMBER_SECONDS = 2592000;
+
+function studentStartSession(bool $remember = false): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+
+    $remember = $remember || (($_COOKIE['student_remember'] ?? '') === '1');
+    if (isset($_COOKIE['student_remember']) && $_COOKIE['student_remember'] !== '1') {
+        studentSetRememberMeCookie(false);
+    }
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.gc_maxlifetime', (string) STUDENT_REMEMBER_SECONDS);
+
+    if (session_name() !== 'YORKSHIRE_STUDENT') {
+        session_name('YORKSHIRE_STUDENT');
+    }
+
+    $isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+    session_set_cookie_params([
+        'lifetime' => $remember ? STUDENT_REMEMBER_SECONDS : 0,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+
     session_start();
+
+    if ($remember) {
+        studentSetRememberMeCookie(true);
+    }
 }
 
-if (isset($_SESSION['student_id']) || empty($_COOKIE['student_remember'])) {
-    return;
+function studentSetRememberMeCookie(bool $remember): void
+{
+    $isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+    $options = [
+        'expires' => $remember ? time() + STUDENT_REMEMBER_SECONDS : time() - 3600,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ];
+
+    setcookie('student_remember', $remember ? '1' : '', $options);
 }
-
-$parts = explode(':', $_COOKIE['student_remember'], 2);
-
-if (count($parts) !== 2) {
-    return;
-}
-
-[$selector, $token] = $parts;
-
-require_once __DIR__ . '/../../config/connection.php';
-
-$result = Database::search(
-    'SELECT user_id, token_hash FROM user_remember_tokens WHERE selector = ? AND expires_at > NOW() LIMIT 1',
-    's',
-    [$selector]
-);
-$rememberToken = $result->fetch_assoc();
-
-if (!$rememberToken || !hash_equals($rememberToken['token_hash'], hash('sha256', $token))) {
-    setcookie('student_remember', '', time() - 3600, '/');
-    return;
-}
-
-$studentResult = Database::search(
-    'SELECT id, email FROM users WHERE id = ? LIMIT 1',
-    'i',
-    [(int) $rememberToken['user_id']]
-);
-$student = $studentResult->fetch_assoc();
-
-if (!$student) {
-    return;
-}
-
-session_regenerate_id(true);
-$_SESSION['student_id'] = $student['id'];
-$_SESSION['student_email'] = $student['email'];

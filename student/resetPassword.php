@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
 
-session_start();
-require_once __DIR__ . '/../config/connection.php';
+header('Cache-Control: no-store, private');
+header('Referrer-Policy: no-referrer');
+require_once __DIR__ . '/auth.php';
+studentStartSession();
 
 $feedback = '';
 $feedbackIsError = false;
@@ -15,11 +17,7 @@ $resetSecret = '';
 $resetLinkValid = false;
 $codeVerified = false;
 $passwordResetComplete = false;
-$csrfToken = $_SESSION['student_reset_csrf'] ?? '';
-if (!is_string($csrfToken) || strlen($csrfToken) < 32) {
-    $csrfToken = bin2hex(random_bytes(32));
-    $_SESSION['student_reset_csrf'] = $csrfToken;
-}
+$csrfToken = studentCsrfToken('student_reset_csrf');
 
 try {
     $mailConfig = require __DIR__ . '/../config/mail.php';
@@ -53,10 +51,9 @@ function findResetStudent(string $email): ?array
          INNER JOIN status AS s ON s.id = u.status_id
          WHERE LOWER(u.email) = ? AND s.status = 'active'
          LIMIT 1",
-        's',
         [$email]
     );
-    return $result->fetch_assoc() ?: null;
+    return $result->fetch() ?: null;
 }
 
 if ($resetLinkValid) {
@@ -154,10 +151,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $resetLinkValid) {
                              SET c.password_hash = ?, c.verify_code = NULL
                              WHERE LOWER(u.email) = ? AND c.verify_code = ? AND s.status = 'active'"
                         );
-                        $statement->bind_param('sss', $passwordHash, $resetEmail, $storedCode);
-                        $statement->execute();
-                        $updated = $statement->affected_rows === 1;
-                        $statement->close();
+                        $statement->execute([$passwordHash, $resetEmail, $storedCode]);
+                        $updated = $statement->rowCount() === 1;
                         if (!$updated) {
                             throw new RuntimeException('Student password update did not affect one account.');
                         }
@@ -167,6 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $resetLinkValid) {
                             $_SESSION['student_reset_code_hash'],
                             $_SESSION['student_reset_attempts']
                         );
+                        studentClearSession();
                         $codeVerified = false;
                         $passwordResetComplete = true;
                         $feedback = 'Password reset successfully. You can now sign in.';

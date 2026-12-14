@@ -40,21 +40,17 @@ function loadStudentRecord(int $studentProfileId): ?array
          INNER JOIN status AS s ON s.id = u.status_id
          WHERE sp.id = ?
          LIMIT 1",
-        'i',
         [$studentProfileId]
     );
 
-    return $result->fetch_assoc() ?: null;
+    return $result->fetch() ?: null;
 }
 
-function optionExists(mysqli $connection, string $table, int $id): bool
+function optionExists(PDO $connection, string $table, int $id): bool
 {
     $statement = $connection->prepare('SELECT id FROM ' . $table . ' WHERE id = ? LIMIT 1');
-    $statement->bind_param('i', $id);
-    $statement->execute();
-    $exists = (bool) $statement->get_result()->fetch_assoc();
-    $statement->close();
-    return $exists;
+    $statement->execute([$id]);
+    return $statement->fetch() !== false;
 }
 
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
@@ -126,10 +122,8 @@ if ($action === 'reset_password') {
         $connection = Database::getConnection();
         $statement = $connection->prepare('UPDATE user_credential SET password_hash = ? WHERE users_id = ?');
         $userId = (int) $student['user_id'];
-        $statement->bind_param('si', $passwordHash, $userId);
-        $statement->execute();
-        $updated = $statement->affected_rows === 1;
-        $statement->close();
+        $statement->execute([$passwordHash, $userId]);
+        $updated = $statement->rowCount() === 1;
     } catch (Throwable $error) {
         error_log('Student password reset database error: ' . $error->getMessage());
         respondStudentRecord(false, 'The password could not be reset. Please try again.', [], 500);
@@ -275,36 +269,32 @@ if (!in_array($values['account_status'], ['active', 'inactive'], true)) {
 
 try {
     $connection = Database::getConnection();
-    $connection->begin_transaction();
+    $connection->beginTransaction();
     $transactionStarted = true;
 
     $emailStatement = $connection->prepare('SELECT id FROM users WHERE email = ? AND id <> ? LIMIT 1');
     $userId = (int) $student['user_id'];
-    $emailStatement->bind_param('si', $values['email'], $userId);
-    $emailStatement->execute();
-    $emailExists = (bool) $emailStatement->get_result()->fetch_assoc();
-    $emailStatement->close();
+    $emailStatement->execute([$values['email'], $userId]);
+    $emailExists = $emailStatement->fetch() !== false;
     if ($emailExists) {
-        $connection->rollback();
+        $connection->rollBack();
         $transactionStarted = false;
         respondStudentRecord(false, 'An account already uses that email address.', [], 409);
     }
 
     foreach (['programme' => 'programme_id', 'intake' => 'intake_id', 'academic_status' => 'academic_status_id'] as $table => $field) {
         if (!optionExists($connection, $table, (int) $values[$field])) {
-            $connection->rollback();
+            $connection->rollBack();
             $transactionStarted = false;
             respondStudentRecord(false, 'One of the selected academic options is no longer available.', [], 422);
         }
     }
 
     $statusStatement = $connection->prepare('SELECT id FROM status WHERE status = ? LIMIT 1');
-    $statusStatement->bind_param('s', $values['account_status']);
-    $statusStatement->execute();
-    $accountStatus = $statusStatement->get_result()->fetch_assoc();
-    $statusStatement->close();
+    $statusStatement->execute([$values['account_status']]);
+    $accountStatus = $statusStatement->fetch();
     if (!$accountStatus) {
-        $connection->rollback();
+        $connection->rollBack();
         $transactionStarted = false;
         respondStudentRecord(false, 'The selected portal status is unavailable.', [], 422);
     }
@@ -313,8 +303,7 @@ try {
         'UPDATE users SET email = ?, first_name = ?, last_name = ?, phone = ?, dob = ?, status_id = ? WHERE id = ?'
     );
     $accountStatusId = (int) $accountStatus['id'];
-    $userStatement->bind_param(
-        'sssssii',
+    $userStatement->execute([
         $values['email'],
         $values['first_name'],
         $values['last_name'],
@@ -322,9 +311,7 @@ try {
         $values['dob'],
         $accountStatusId,
         $userId
-    );
-    $userStatement->execute();
-    $userStatement->close();
+    ]);
 
     $profileStatement = $connection->prepare(
         'UPDATE student_profiles
@@ -334,24 +321,21 @@ try {
     $programmeId = (int) $values['programme_id'];
     $intakeId = (int) $values['intake_id'];
     $academicStatusId = (int) $values['academic_status_id'];
-    $profileStatement->bind_param(
-        'iiiisi',
+    $profileStatement->execute([
         $programmeId,
         $intakeId,
         $academicStatusId,
         $completionYear,
         $values['emergency_contact'],
         $studentProfileId
-    );
-    $profileStatement->execute();
-    $profileStatement->close();
+    ]);
 
     $connection->commit();
     $transactionStarted = false;
     $updatedStudent = loadStudentRecord($studentProfileId);
 } catch (Throwable $error) {
     if (!empty($transactionStarted) && isset($connection)) {
-        $connection->rollback();
+        $connection->rollBack();
     }
     error_log('Student profile update database error: ' . $error->getMessage());
     respondStudentRecord(false, 'Student details could not be saved. Please try again.', [], 500);
