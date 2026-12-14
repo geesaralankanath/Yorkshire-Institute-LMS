@@ -4,7 +4,7 @@ Yorkshire Institute LMS is a PHP and MySQL learning management system with separ
 
 ## Features
 
-- **Student portal:** PDO-backed sign-in, role-protected sessions, profile editing and photo uploads, student-specific dashboard data, courses, and email-based password recovery.
+- **Student portal:** sign-in, dashboard, courses, and email-based password recovery.
 - **Lecturer portal:** dashboard, courses, students, assignments, announcements, attendance, schedule, profile, and settings.
 - **Admin portal:** dashboard, student and faculty management, courses, class schedules, attendance, examinations, finance, announcements, and settings.
 - **Password recovery:** reset links expire after 30 minutes and require an emailed 8-character verification code. Reset emails are sent through PHPMailer and SMTP.
@@ -12,7 +12,7 @@ Yorkshire Institute LMS is a PHP and MySQL learning management system with separ
 
 ## Requirements
 
-- PHP 8.1 or later with `pdo_mysql` enabled.
+- PHP 8.1 or later with `mysqli` and `mysqlnd` enabled.
 - MySQL or MariaDB.
 - Composer.
 - Node.js and npm (needed to build the Tailwind CSS output).
@@ -27,15 +27,13 @@ Yorkshire Institute LMS is a PHP and MySQL learning management system with separ
 
 2. **Create the database.**
 
-   The MySQL Workbench model is in [`yorkshire_db.mwb`](./yorkshire_db.mwb). Use MySQL Workbench to open the model, create/forward-engineer the schema into your MySQL server, and create the database named `yorkshire-institute_db` (or use the database name you configure for the application).
+   The MySQL Workbench model is in [`Yorkshire-LMS.mwb`](./Yorkshire-LMS.mwb). Use MySQL Workbench to open the model, create/forward-engineer the schema into your MySQL server, and create the database named `yorkshire-institute_db` (or use the database name you configure for the application).
 
    This repository does not include a `.sql` schema dump. If you have an existing database dump, import it into your MySQL server instead.
 
 3. **Configure the database connection.**
 
-   Configure the `DB_USER` and `DB_PASSWORD` environment variables for the PHP process. The optional `DB_HOST`, `DB_PORT`, and `DB_NAME` variables default to `localhost`, `3306`, and `yorkshire-institute_db`. Keep credentials out of source control. The shared connection uses PDO with native prepared statements and `utf8mb4`.
-
-   For local XAMPP development when Apache or PHP CLI cannot inherit environment variables, create the Git-ignored `config/database.local.php` file returning an array with `host`, `port`, `database`, `username`, and `password` keys. This fallback is loaded only for localhost requests or PHP CLI running under XAMPP on Windows, and is disabled when `APP_ENV` is set to anything other than `local`. Environment variables take precedence. Set `APP_ENV=production` in deployed Apache and CLI processes.
+   Update the host, username, password, database name, and port used by the `Database` class in [`config/connection.php`](./config/connection.php) to match your MySQL server. Keep real credentials private and do not commit them.
 
 4. **Build the Tailwind CSS file.**
 
@@ -85,12 +83,9 @@ Yorkshire Institute LMS is a PHP and MySQL learning management system with separ
 
 The application expects the database tables and relationships represented by the Workbench model. Sign-in pages and reset flows require a working database connection. Password reset additionally requires valid SMTP settings, Composer dependencies, and a reachable `appBaseUrl`.
 
-The student dashboard shows empty states when the live database has no enrollment, class, assignment, attendance, announcement, or finance records. The current schema has no grading scale or tuition-charge ledger, so GPA and an outstanding tuition balance are not inferred from payment transactions. Remember-me uses a persistent, HttpOnly PHP session cookie and requires no additional database table.
-
 ## Security notes
 
 - Do not commit `config/mail.php`, SMTP credentials, database passwords, reset links, or verification codes.
 - Use a unique random reset-signing secret and HTTPS outside local development.
-- Student profile images are restricted to validated JPG, PNG, and WEBP uploads under `student/uploads/profile-photos`.
 - Rotate credentials if they have been exposed in chat, logs, screenshots, or source control.
 - Configure production database users with only the permissions the application needs.
