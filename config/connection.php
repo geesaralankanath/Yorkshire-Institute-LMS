@@ -7,13 +7,55 @@ class Database
 
     public static function getConnection(): PDO
     {
-        if (!isset(self::$connection)) {
-            self::$connection = new mysqli("localhost", "root", "2913", "yorkshire-institute_db", 3306);
-
-            if (self::$connection->connect_error) {
-                die("Connection failed: " . self::$connection->connect_error);
-            }
+        if (self::$connection !== null) {
+            return self::$connection;
         }
+
+        $localConfig = self::loadLocalConfig();
+        $username = getenv('DB_USER');
+        $password = getenv('DB_PASSWORD');
+        if ($username === false) {
+            $username = $localConfig['username'] ?? false;
+        }
+        if ($password === false) {
+            $password = $localConfig['password'] ?? false;
+        }
+        if (!is_string($username) || $username === '' || !is_string($password)) {
+            throw new RuntimeException('Database credentials must be configured with DB_USER and DB_PASSWORD.');
+        }
+
+        $host = getenv('DB_HOST');
+        if ($host === false || $host === '') {
+            $host = $localConfig['host'] ?? 'localhost';
+        }
+        $database = getenv('DB_NAME');
+        if ($database === false || $database === '') {
+            $database = $localConfig['database'] ?? 'yorkshire-institute_db';
+        }
+        $portValue = getenv('DB_PORT');
+        if ($portValue === false || $portValue === '') {
+            $portValue = $localConfig['port'] ?? '3306';
+        }
+        $port = filter_var($portValue, FILTER_VALIDATE_INT);
+
+        if (!is_string($host) || $host === '' || !is_string($database) || $database === '' || $port === false || $port < 1 || $port > 65535) {
+            throw new InvalidArgumentException('Database host, name, or port configuration is invalid.');
+        }
+
+        $dsn = sprintf(
+            'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
+            $host,
+            $port,
+            $database
+        );
+
+        self::$connection = new PDO($dsn, $username, $password, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_STRINGIFY_FETCHES => false,
+        ]);
+
         return self::$connection;
     }
 
