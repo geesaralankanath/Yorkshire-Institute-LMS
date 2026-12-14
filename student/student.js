@@ -44,8 +44,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 body: new URLSearchParams({
                     email: form.elements.email.value.trim(),
                     password: form.elements.password.value,
-                    remember: remember.checked ? '1' : '0'
-                })
+                    remember: remember.checked ? '1' : '0',
+                    csrf_token: form.elements.csrf_token.value
+                }),
+                credentials: 'same-origin',
+                cache: 'no-store'
             });
 
             const contentType = response.headers.get('content-type') || '';
@@ -141,6 +144,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     'Accept': 'application/json',
                     'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
                 },
+                credentials: 'same-origin',
+                cache: 'no-store',
                 body: new URLSearchParams(new FormData(form))
             });
             const contentType = response.headers.get('content-type') || '';
@@ -216,6 +221,17 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    const resetCodeForm = document.getElementById('resetCodeForm');
+    if (resetCodeForm) {
+        resetCodeForm.addEventListener('submit', function () {
+            const button = resetCodeForm.querySelector('button[type="submit"]');
+            if (!button) return;
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+            button.textContent = 'Verifying code...';
+        });
+    }
+
     const form = document.getElementById('resetForm');
     const password = document.getElementById('newPassword');
     const confirmation = document.getElementById('confirmPassword');
@@ -260,9 +276,15 @@ document.addEventListener('DOMContentLoaded', function () {
         password.focus();
     });
 
-    form.addEventListener('submit', function () {
+    form.addEventListener('submit', function (event) {
         checkPasswords();
-        // The server validates and updates the password before the page reloads.
+        if (!form.checkValidity() || submit.disabled) {
+            event.preventDefault();
+            form.reportValidity();
+            return;
+        }
+        submit.disabled = true;
+        submit.setAttribute('aria-busy', 'true');
     });
 
     successClose.addEventListener('click', function () {

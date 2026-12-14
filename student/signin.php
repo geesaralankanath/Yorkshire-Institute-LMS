@@ -1,10 +1,16 @@
 <?php
-session_start();
-if (empty($_SESSION['student_reset_csrf'])) {
-    $_SESSION['student_reset_csrf'] = bin2hex(random_bytes(32));
-}
-$email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QUOTES, 'UTF-8') : '';
+header('Cache-Control: no-store, private');
+require_once __DIR__ . '/auth.php';
+studentStartSession();
 
+if (!empty($_SESSION['student_id'])) {
+    header('Location: dashboard.php');
+    exit;
+}
+
+$loginCsrfToken = studentCsrfToken('student_login_csrf');
+$resetCsrfToken = studentCsrfToken('student_reset_csrf');
+$email = trim((string) ($_POST['email'] ?? ''));
 ?>
 
 <!DOCTYPE html>
@@ -48,11 +54,12 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
                 </header>
 
                 <form id="signinForm" action="signin.php" method="post" aria-label="Student sign-in form">
+                    <input type="hidden" name="csrf_token" value="<?= studentEscape($loginCsrfToken) ?>">
                     <div class="form-field">
                         <label for="email">University Email</label>
                         <div class="input-wrap">
                             <img class="input-icon" src="../icons/email.png" alt="" aria-hidden="true" width="50" height="50">
-                            <input type="email" name="email" id="email" value="<?= $email ?>" placeholder="student.name@yorkshire.edu"
+                            <input type="email" name="email" id="email" value="<?= studentEscape($email) ?>" placeholder="student.name@yorkshire.edu"
                                 autocomplete="username"
                                 required>
                         </div>
@@ -125,7 +132,7 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
 
             <section class="forgot-modal-step" data-forgot-step="email">
                 <form class="forgot-modal-form" id="forgotPasswordForm" novalidate>
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['student_reset_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="csrf_token" value="<?= studentEscape($resetCsrfToken) ?>">
                     <label for="forgotEmail">University Email</label>
                     <div class="forgot-modal-input">
                         <img src="../icons/email.png" alt="" aria-hidden="true" width="17" height="17">
@@ -154,13 +161,10 @@ $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email']), ENT_QU
             <h2 id="helpdeskModalTitle">IT Helpdesk</h2>
 
             <div id="helpdeskModalContent">
-                <p>Need help with your student account or portal access? Contact the IT Helpdesk for assistance with sign-in, passwords, and technical issues.</p>
+                <p>Support contact details are not configured for this portal. Please use the institute's official support channel.</p>
                 <div class="site-modal-contact">
-                    <strong>Email</strong>
-                    <a href="mailto:support@yorkshire-institute.example">support@yorkshire-institute.example</a>
-                    <strong>Phone</strong>
-                    <a href="tel:+94721234567">+94 72 123 4567</a>
-                    <small>Monday to Friday, 9:00 AM - 5:00 PM.</small>
+                    <strong>IT Helpdesk</strong>
+                    <span>Contact details not configured</span>
                 </div>
                 
             </div>
