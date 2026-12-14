@@ -1,117 +1,22 @@
 <?php
-declare(strict_types=1);
-
-require_once __DIR__ . '/auth.php';
-require_lecturer_auth();
-
 date_default_timezone_set('Asia/Colombo');
 
-$lecturerName = (string) $_SESSION['lecturer_name'];
-$lecturerId = (int) $_SESSION['lecturer_id'];
-$todayDate = date('Y-m-d');
+$lecturerName = 'Dr. Alice Varrow';
+$classes = [
+    ['day' => 1, 'time' => '09:00 AM', 'end' => '10:30 AM', 'code' => 'LEAD305', 'course' => 'Leadership Development', 'room' => 'Room 302', 'color' => 'green'],
+    ['day' => 2, 'time' => '10:00 AM', 'end' => '11:30 AM', 'code' => 'FIN201', 'course' => 'Corporate Finance & Risk', 'room' => 'Room 118', 'color' => 'blue'],
+    ['day' => 5, 'time' => '09:00 AM', 'end' => '10:30 AM', 'code' => 'MGT401', 'course' => 'Management Theory & Organizational Behavior', 'room' => 'Lecture Hall 2', 'color' => 'navy'],
+    ['day' => 5, 'time' => '11:00 AM', 'end' => '12:30 PM', 'code' => 'ECON202', 'course' => 'Macroeconomic Analysis', 'room' => 'Room 204', 'color' => 'gold'],
+];
 $weekStart = new DateTimeImmutable('monday this week');
 $weekEnd = $weekStart->modify('+4 days');
 $today = (int) date('N');
-$classes = [];
-$todayClasses = [];
-$coursesThisWeek = [];
-$roomsThisWeek = [];
-$enrolledStudents = 0;
-$pendingGradingTotal = 0;
-$dataLoadError = false;
-
-try {
-    $classResult = Database::search(
-        "SELECT cs.id, cs.session_date, cs.start_time, cs.end_time, cs.location,
-                cs.session_title, c.courses_id, c.courses_name
-         FROM class_session AS cs
-         INNER JOIN course_offerings AS co
-             ON co.course_offerings_id = cs.course_offerings_course_offerings_id
-         INNER JOIN courses AS c ON c.courses_id = co.programme_has_courses_courses_id
-         INNER JOIN status AS course_status
-             ON course_status.id = c.status_id AND course_status.status = 'active'
-         WHERE c.users_id = ? AND cs.session_date >= ? AND cs.session_date <= ?
-         ORDER BY cs.session_date, cs.start_time, cs.id",
-        'iss',
-        [$lecturerId, $weekStart->format('Y-m-d'), $weekEnd->format('Y-m-d')]
-    );
-    while ($session = $classResult->fetch_assoc()) {
-        $sessionDate = (string) $session['session_date'];
-        $startTime = (string) ($session['start_time'] ?? '');
-        $endTime = (string) ($session['end_time'] ?? '');
-        $sessionData = [
-            'id' => (int) $session['id'],
-            'day' => (int) (new DateTimeImmutable($sessionDate))->format('N'),
-            'date' => $sessionDate,
-            'time' => $startTime !== '' ? (new DateTimeImmutable($startTime))->format('g:i A') : 'Time not set',
-            'end' => $endTime !== '' ? (new DateTimeImmutable($endTime))->format('g:i A') : 'End time not set',
-            'code' => (string) $session['courses_id'],
-            'course' => (string) ($session['session_title'] ?: $session['courses_name']),
-            'room' => trim((string) ($session['location'] ?? '')),
-        ];
-        $classes[] = $sessionData;
-        $coursesThisWeek[$sessionData['code']] = true;
-        if ($sessionData['room'] !== '') {
-            $roomsThisWeek[$sessionData['room']] = true;
-        }
-        if ($sessionDate === $todayDate) {
-            $todayClasses[] = $sessionData;
-        }
-    }
-
-    $enrollmentResult = Database::search(
-        "SELECT c.courses_id,
-                COUNT(DISTINCT CASE WHEN ast.id IS NOT NULL THEN sp.id END) AS enrolled_students
-         FROM courses AS c
-         INNER JOIN status AS course_status
-             ON course_status.id = c.status_id AND course_status.status = 'active'
-         LEFT JOIN course_offerings AS co
-             ON co.programme_has_courses_courses_id = c.courses_id
-             AND co.start_date <= ? AND co.end_date >= ?
-         LEFT JOIN student_profiles AS sp
-             ON sp.programme_id = co.programme_has_courses_programme_id
-         LEFT JOIN academic_status AS ast
-             ON ast.id = sp.academic_status_id
-             AND LOWER(ast.academic_status) IN ('active', 'enrolled')
-         WHERE c.users_id = ?
-         GROUP BY c.courses_id",
-        'ssi',
-        [$todayDate . ' 23:59:59', $todayDate . ' 00:00:00', $lecturerId]
-    );
-    while ($course = $enrollmentResult->fetch_assoc()) {
-        $enrolledStudents += (int) $course['enrolled_students'];
-    }
-
-    $pendingResult = Database::search(
-        "SELECT COUNT(DISTINCT submission.id) AS pending_submissions
-         FROM assignments AS a
-         INNER JOIN course_offerings AS co
-             ON co.course_offerings_id = a.course_offerings_course_offerings_id
-         INNER JOIN courses AS c ON c.courses_id = co.programme_has_courses_courses_id
-         INNER JOIN status AS course_status
-             ON course_status.id = c.status_id AND course_status.status = 'active'
-         INNER JOIN assignment_submissions AS submission ON submission.assignments_id = a.id
-         LEFT JOIN grading_records AS grade
-             ON grade.assignment_submissions_id = submission.id
-             AND grade.marks_awarded IS NOT NULL
-         WHERE c.users_id = ? AND grade.id IS NULL",
-        'i',
-        [$lecturerId]
-    );
-    $pendingGradingTotal = (int) ($pendingResult->fetch_assoc()['pending_submissions'] ?? 0);
-} catch (Throwable $error) {
-    error_log('Lecturer schedule page data query failed: ' . $error->getMessage());
-    $classes = [];
-    $todayClasses = [];
-    $coursesThisWeek = [];
-    $roomsThisWeek = [];
-    $enrolledStudents = 0;
-    $pendingGradingTotal = 0;
-    $dataLoadError = true;
-}
+$todayClasses = array_filter($classes, static function (array $class) use ($today): bool {
+    return $class['day'] === $today;
+});
 ?>
 <!DOCTYPE html>
-<html lang="en" class="lecturer-portal-html">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -124,8 +29,33 @@ try {
 </head>
 
 <body class="admin-dashboard-page min-h-screen min-w-80 font-sans text-[#26323a] antialiased">
-    <?php include __DIR__ . '/sidebar.php'; ?>
+    <div id="lecturerSidebarBackdrop" class="fixed inset-0 z-40 hidden bg-[#071f32]/55 backdrop-blur-[2px] lg:hidden" aria-hidden="true"></div>
 
+    <aside id="lecturerSidebar" class="fixed inset-y-0 left-0 z-50 flex w-[238px] -translate-x-full flex-col border-r border-[#dde5e9] bg-[#f8fafb] px-3 py-4 shadow-xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none" aria-label="Lecturer navigation">
+        <div class="flex items-center justify-between px-2">
+            <a href="dashboard.php" class="flex items-center gap-2.5" aria-label="Yorkshire Institute lecturer portal">
+                <img src="../icons/Yorkshire-logo.png" class="admin-sidebar-logo" alt="Yorkshire Institute">
+            </a>
+            <button id="closeLecturerSidebar" class="grid size-9 place-items-center rounded-lg text-[#63717c] hover:bg-[#eaf0f4] lg:hidden" type="button" aria-label="Close navigation">&times;</button>
+        </div>
+
+        <p class="px-3 pb-2 pt-5 text-[8px] font-bold tracking-[.7px] text-[#929ca3]">TEACHING WORKSPACE</p>
+        <nav class="space-y-1 text-[12px]" aria-label="Main navigation">
+            <a href="dashboard.php" class="admin-nav-link"><img src="../icons/dashboard.svg" alt="" aria-hidden="true">Dashboard</a>
+            <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">My Courses</a>
+            <a href="schedule.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
+            <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
+            <a href="assignments.php" class="admin-nav-link"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Assignments <span class="ml-auto rounded-full bg-[#fff3cd] px-2 py-0.5 text-[8px] font-bold text-[#9a710b]">18</span></a>
+            <a href="students.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">My Students</a>
+            <a href="announcements.php" class="admin-nav-link"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true">Announcements</a>
+            <a href="settings.php" class="admin-nav-link"><img src="../icons/dots-three-vertical-bold.svg" alt="" aria-hidden="true">Settings</a>
+        </nav>
+
+        <div class="mt-auto border-t border-[#dde5e9] px-2 pt-4 text-[8px] leading-[1.55] tracking-[.45px] text-[#8b959e]">
+            <strong class="block font-semibold text-[#66737d]">YORKSHIRE INSTITUTE</strong>
+            &copy; 2026 Lecturer Portal
+        </div>
+    </aside>
 
     <div class="admin-dashboard-shell min-h-screen lg:pl-[238px]">
         <header class="sticky top-0 z-30 flex h-16 items-center border-b border-[#d8e0e5] bg-[#f8fafb]/92 px-4 backdrop-blur-xl md:px-6">
@@ -138,29 +68,27 @@ try {
                 <div class="relative">
                     <button id="lecturerNotificationButton" class="admin-icon-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="lecturerNotificationPanel">
                         <img src="../icons/bell.svg" class="size-5" alt="" aria-hidden="true">
-                        <?php if ($pendingGradingTotal > 0): ?><span class="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-[#f8fafb] bg-[#d3424d]"></span><?php endif; ?>
+                        <span class="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-[#f8fafb] bg-[#d3424d]"></span>
                     </button>
                     <div id="lecturerNotificationPanel" class="admin-popover absolute right-0 top-full mt-2 hidden w-80" role="region" aria-label="Notifications">
                         <div class="flex items-center justify-between border-b border-[#dde5e9] px-4 py-3">
                             <h2 class="text-[12px] font-semibold">Notifications</h2>
-                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]"><?= $pendingGradingTotal ?> to review</span>
+                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]">2 new</span>
                         </div>
-                        <?php if ($dataLoadError): ?>
-                            <p class="px-4 py-4 text-[10px] text-[#89949b]" role="status">Notifications could not be loaded.</p>
-                        <?php elseif ($pendingGradingTotal > 0): ?>
-                            <a href="assignments.php" class="admin-notification-item">
-                                <span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]"><?= $pendingGradingTotal ?></span>
-                                <span><strong>Submissions ready to grade</strong><small><?= $pendingGradingTotal ?> submission<?= $pendingGradingTotal === 1 ? '' : 's' ?> are waiting for review.</small></span>
-                            </a>
-                        <?php else: ?>
-                            <p class="px-4 py-4 text-[10px] text-[#89949b]">No submissions are waiting for review.</p>
-                        <?php endif; ?>
+                        <a href="assignments.php" class="admin-notification-item">
+                            <span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]">8</span>
+                            <span><strong>Submissions ready to grade</strong><small>8 students submitted the MGT401 case study.</small></span>
+                        </a>
+                        <a href="announcements.php" class="admin-notification-item">
+                            <span class="admin-notification-icon bg-[#edf3f7] text-[#315d78]">!</span>
+                            <span><strong>Faculty meeting reminder</strong><small>Tomorrow at 10:00 AM in Conference Hall A.</small></span>
+                        </a>
                     </div>
                 </div>
 
                 <div class="relative">
                     <button id="lecturerProfileButton" class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-[#e7eef3]" type="button" aria-expanded="false" aria-controls="lecturerProfileMenu">
-                        <?php lecturer_header_avatar(); ?>
+                        <span class="grid size-8 place-items-center rounded-full bg-[#0a3d61] text-[10px] font-bold text-white">AV</span>
                         <span class="hidden leading-tight sm:block">
                             <strong class="block text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></strong>
                             <small class="text-[8px] text-[#7c8790]">Faculty Portal</small>
@@ -170,10 +98,10 @@ try {
                     <div id="lecturerProfileMenu" class="admin-popover absolute right-0 top-full mt-2 hidden w-56 py-1.5" role="menu">
                         <div class="border-b border-[#dde5e9] px-3 py-2">
                             <p class="text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></p>
-                            <p class="mt-0.5 truncate text-[9px] text-[#89939b]"><?= htmlspecialchars((string) $_SESSION['lecturer_email'], ENT_QUOTES, 'UTF-8') ?></p>
+                            <p class="mt-0.5 truncate text-[9px] text-[#89939b]">alice.varrow@yorkshire.edu</p>
                         </div>
                         <a href="settings.php" class="admin-menu-item" role="menuitem">Settings</a>
-                        <?php lecturer_logout_form('admin-menu-item admin-menu-signout', true); ?>
+                        <a href="index.php" class="admin-menu-item admin-menu-signout" role="menuitem">Sign Out</a>
                     </div>
                 </div>
             </div>
@@ -203,22 +131,18 @@ try {
                 </div>
             </section>
 
-            <?php if ($dataLoadError): ?>
-                <p class="mt-4 rounded-lg border border-[#f0c9c9] bg-[#fff7f7] px-4 py-3 text-[10px] text-[#8b3c3c]" role="alert">Schedule data could not be loaded. Please try again later.</p>
-            <?php endif; ?>
-
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Schedule summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">SESSIONS THIS WEEK</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= count($classes) ?></strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across <?= count($coursesThisWeek) ?> courses</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">SESSIONS THIS WEEK</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= count($classes) ?></strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across 4 courses</div></article>
                 <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TODAY&rsquo;S CLASSES</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= count($todayClasses) ?></strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]"><?= $todayClasses ? 'Check today’s sessions below' : 'No classes scheduled today' ?></div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ENROLLED STUDENTS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= $enrolledStudents ?></strong></div><span class="admin-summary-icon tone-green"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across current course offerings</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ROOMS THIS WEEK</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= count($roomsThisWeek) ?></strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/location-fill.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Distinct teaching locations scheduled</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ENROLLED STUDENTS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">147</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across your active courses</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ROOMS THIS WEEK</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]">4</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/location-fill.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Teaching locations assigned</div></article>
             </section>
 
             <section class="admin-panel mt-5 overflow-hidden" aria-labelledby="weeklyScheduleTitle">
                 <header class="flex flex-col gap-2 border-b border-[#e2e8ec] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h3 id="weeklyScheduleTitle" class="text-[15px] font-semibold">Weekly timetable</h3>
-                        <p id="scheduleResultCount" class="mt-0.5 text-[9px] text-[#89949b]"><?= count($classes) ?> scheduled session<?= count($classes) === 1 ? '' : 's' ?> this week</p>
+                        <p id="scheduleResultCount" class="mt-0.5 text-[9px] text-[#89949b]"><?= count($classes) ?> scheduled sessions this week</p>
                     </div>
                     <span class="flex items-center gap-1.5 text-[8px] text-[#859199]"><i class="size-2 rounded-full bg-[#315d78]"></i> Scheduled class</span>
                 </header>
@@ -232,7 +156,7 @@ try {
                         });
                         $isToday = $dayNumber === $today;
                         ?>
-                        <section class="min-h-56 rounded-xl border <?= $isToday ? 'border-[#9db6c7] bg-[#f7fafc]' : 'border-[#e1e7eb] bg-white/65' ?> p-3" data-schedule-day="<?= $dayNumber ?>"                         data-today="<?= $isToday ? 'true' : 'false' ?>" aria-label="<?= htmlspecialchars($date->format('l, F j'), ENT_QUOTES, 'UTF-8') ?>">
+                        <section class="min-h-56 rounded-xl border <?= $isToday ? 'border-[#9db6c7] bg-[#f7fafc]' : 'border-[#e1e7eb] bg-white/65' ?> p-3" data-schedule-day="<?= $dayNumber ?>" data-today="<?= $isToday ? 'true' : 'false' ?>" aria-label="<?= htmlspecialchars($date->format('l, F j'), ENT_QUOTES, 'UTF-8') ?>">
                             <header class="mb-3 flex items-center justify-between border-b border-[#e8edf0] pb-2.5">
                                 <span>
                                     <strong class="block text-[10px] font-semibold text-[#394b55]"><?= htmlspecialchars($date->format('l'), ENT_QUOTES, 'UTF-8') ?></strong>

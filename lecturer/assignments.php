@@ -1,116 +1,20 @@
 <?php
-
-declare(strict_types=1);
-
-require_once __DIR__ . '/auth.php';
-require_lecturer_auth();
-
 date_default_timezone_set('Asia/Colombo');
 
-$lecturerName = (string) $_SESSION['lecturer_name'];
-$lecturerId = (int) $_SESSION['lecturer_id'];
-$today = date('Y-m-d');
-$assignments = [];
-$dueSoonAssignments = [];
-$totalSubmissions = 0;
-$pendingReviews = 0;
-$dataLoadError = false;
-
-try {
-    $assignmentResult = Database::search(
-        "SELECT a.id, a.title, a.description, a.due_date, a.total_marks,
-                c.courses_id, c.courses_name,
-                (
-                    SELECT COUNT(*)
-                    FROM assignment_submissions AS submission
-                    WHERE submission.assignments_id = a.id
-                ) AS submitted_count,
-                (
-                    SELECT COUNT(*)
-                    FROM assignment_submissions AS submission
-                    WHERE submission.assignments_id = a.id
-                      AND NOT EXISTS (
-                          SELECT 1
-                          FROM grading_records AS grade
-                          WHERE grade.assignment_submissions_id = submission.id
-                            AND grade.marks_awarded IS NOT NULL
-                      )
-                ) AS pending_count,
-                (
-                    SELECT MAX(submission.submitted_at)
-                    FROM assignment_submissions AS submission
-                    WHERE submission.assignments_id = a.id
-                ) AS last_submitted
-         FROM assignments AS a
-         INNER JOIN course_offerings AS co
-             ON co.course_offerings_id = a.course_offerings_course_offerings_id
-         INNER JOIN courses AS c ON c.courses_id = co.programme_has_courses_courses_id
-         INNER JOIN status AS course_status
-             ON course_status.id = c.status_id AND course_status.status = 'active'
-         WHERE c.users_id = ?
-         ORDER BY a.due_date IS NULL, a.due_date, a.id",
-        'i',
-        [$lecturerId]
-    );
-
-    while ($assignment = $assignmentResult->fetch_assoc()) {
-        $dueDate = (string) ($assignment['due_date'] ?? '');
-        if ($dueDate === '') {
-            $dueLabel = 'No due date';
-        } elseif ($dueDate < $today) {
-            $dueLabel = 'Overdue · ' . (new DateTimeImmutable($dueDate))->format('M j, Y');
-        } elseif ($dueDate === $today) {
-            $dueLabel = 'Due today · ' . (new DateTimeImmutable($dueDate))->format('M j, Y');
-        } else {
-            $dueLabel = (new DateTimeImmutable($dueDate))->format('M j, Y');
-        }
-
-        $submitted = (int) $assignment['submitted_count'];
-        $pending = (int) $assignment['pending_count'];
-        $lastSubmitted = (string) ($assignment['last_submitted'] ?? '');
-        $assignments[] = [
-            'id' => (int) $assignment['id'],
-            'title' => (string) ($assignment['title'] ?? 'Untitled assignment'),
-            'code' => (string) $assignment['courses_id'],
-            'course' => (string) $assignment['courses_name'],
-            'description' => trim((string) ($assignment['description'] ?? '')),
-            'dueDate' => $dueDate,
-            'due' => $dueLabel,
-            'totalMarks' => (float) ($assignment['total_marks'] ?? 0),
-            'submitted' => $submitted,
-            'pending' => $pending,
-            'updated' => $lastSubmitted !== ''
-                ? 'Last submission ' . (new DateTimeImmutable($lastSubmitted))->format('M j, Y')
-                : 'No submissions yet',
-            'status' => $pending > 0 ? 'Needs grading' : ($submitted > 0 ? 'Graded' : 'No submissions'),
-        ];
-        $totalSubmissions += $submitted;
-        $pendingReviews += $pending;
-
-        if ($dueDate !== '' && $dueDate >= $today) {
-            $dueSoonAssignments[] = end($assignments);
-        }
-    }
-
-    $dueSoonAssignments = array_slice($dueSoonAssignments, 0, 3);
-} catch (Throwable $error) {
-    error_log('Lecturer assignments page data query failed: ' . $error->getMessage());
-    $assignments = [];
-    $dueSoonAssignments = [];
-    $totalSubmissions = 0;
-    $pendingReviews = 0;
-    $dataLoadError = true;
-}
-
-$gradedSubmissions = max($totalSubmissions - $pendingReviews, 0);
-$gradingProgress = $totalSubmissions > 0
-    ? (int) round($gradedSubmissions / $totalSubmissions * 100)
-    : 0;
-$gradingProgressLabel = $totalSubmissions > 0 ? $gradingProgress . '%' : '—';
-$courseCodes = array_values(array_unique(array_column($assignments, 'code')));
+$lecturerName = 'Dr. Alice Varrow';
+$assignments = [
+    ['title' => 'Case Study: Market Entry', 'code' => 'MGT401', 'course' => 'Management Theory & Organizational Behavior', 'type' => 'Case study', 'due' => 'Nov 20, 2026', 'submitted' => 28, 'pending' => 8, 'updated' => 'Last submission today, 9:14 AM'],
+    ['title' => 'Macroeconomic Analysis HW4', 'code' => 'ECON202', 'course' => 'Macroeconomic Analysis', 'type' => 'Problem set', 'due' => 'Nov 24, 2026', 'submitted' => 24, 'pending' => 6, 'updated' => 'Last submission yesterday'],
+    ['title' => 'Leadership Ethics Essay', 'code' => 'LEAD305', 'course' => 'Leadership Development', 'type' => 'Essay', 'due' => 'Nov 27, 2026', 'submitted' => 19, 'pending' => 4, 'updated' => 'Last submission Nov 19'],
+    ['title' => 'Risk Model Project', 'code' => 'FIN201', 'course' => 'Corporate Finance & Risk', 'type' => 'Project', 'due' => 'Nov 30, 2026', 'submitted' => 12, 'pending' => 0, 'updated' => 'All submissions reviewed'],
+];
+$totalSubmissions = array_sum(array_column($assignments, 'submitted'));
+$pendingReviews = array_sum(array_column($assignments, 'pending'));
+$gradedSubmissions = $totalSubmissions - $pendingReviews;
+$gradingProgress = (int) round(($gradedSubmissions / $totalSubmissions) * 100);
 ?>
 <!DOCTYPE html>
-<html lang="en" class="lecturer-portal-html">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -123,8 +27,33 @@ $courseCodes = array_values(array_unique(array_column($assignments, 'code')));
 </head>
 
 <body class="admin-dashboard-page min-h-screen min-w-80 font-sans text-[#26323a] antialiased">
-    <?php include __DIR__ . '/sidebar.php'; ?>
+    <div id="lecturerSidebarBackdrop" class="fixed inset-0 z-40 hidden bg-[#071f32]/55 backdrop-blur-[2px] lg:hidden" aria-hidden="true"></div>
 
+    <aside id="lecturerSidebar" class="fixed inset-y-0 left-0 z-50 flex w-[238px] -translate-x-full flex-col border-r border-[#dde5e9] bg-[#f8fafb] px-3 py-4 shadow-xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none" aria-label="Lecturer navigation">
+        <div class="flex items-center justify-between px-2">
+            <a href="dashboard.php" class="flex items-center gap-2.5" aria-label="Yorkshire Institute lecturer portal">
+                <img src="../icons/Yorkshire-logo.png" class="admin-sidebar-logo" alt="Yorkshire Institute">
+            </a>
+            <button id="closeLecturerSidebar" class="grid size-9 place-items-center rounded-lg text-[#63717c] hover:bg-[#eaf0f4] lg:hidden" type="button" aria-label="Close navigation">&times;</button>
+        </div>
+
+        <p class="px-3 pb-2 pt-5 text-[8px] font-bold tracking-[.7px] text-[#929ca3]">TEACHING WORKSPACE</p>
+        <nav class="space-y-1 text-[12px]" aria-label="Main navigation">
+            <a href="dashboard.php" class="admin-nav-link"><img src="../icons/dashboard.svg" alt="" aria-hidden="true">Dashboard</a>
+            <a href="courses.php" class="admin-nav-link"><img src="../icons/book-outline.svg" alt="" aria-hidden="true">My Courses</a>
+            <a href="schedule.php" class="admin-nav-link"><img src="../icons/schedule.svg" alt="" aria-hidden="true">Class Schedule</a>
+            <a href="attendance.php" class="admin-nav-link"><img src="../icons/check-correct.svg" alt="" aria-hidden="true">Attendance</a>
+            <a href="assignments.php" class="admin-nav-link is-active" aria-current="page"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true">Assignments <span class="ml-auto rounded-full bg-[#fff3cd] px-2 py-0.5 text-[8px] font-bold text-[#9a710b]">18</span></a>
+            <a href="students.php" class="admin-nav-link"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true">My Students</a>
+            <a href="announcements.php" class="admin-nav-link"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true">Announcements</a>
+            <a href="settings.php" class="admin-nav-link"><img src="../icons/dots-three-vertical-bold.svg" alt="" aria-hidden="true">Settings</a>
+        </nav>
+
+        <div class="mt-auto border-t border-[#dde5e9] px-2 pt-4 text-[8px] leading-[1.55] tracking-[.45px] text-[#8b959e]">
+            <strong class="block font-semibold text-[#66737d]">YORKSHIRE INSTITUTE</strong>
+            &copy; 2026 Lecturer Portal
+        </div>
+    </aside>
 
     <div class="admin-dashboard-shell min-h-screen lg:pl-[238px]">
         <header class="sticky top-0 z-30 flex h-16 items-center border-b border-[#d8e0e5] bg-[#f8fafb]/92 px-4 backdrop-blur-xl md:px-6">
@@ -137,29 +66,27 @@ $courseCodes = array_values(array_unique(array_column($assignments, 'code')));
                 <div class="relative">
                     <button id="lecturerNotificationButton" class="admin-icon-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="lecturerNotificationPanel">
                         <img src="../icons/bell.svg" class="size-5" alt="" aria-hidden="true">
-                        <?php if ($pendingReviews > 0): ?><span class="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-[#f8fafb] bg-[#d3424d]"></span><?php endif; ?>
+                        <span class="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-[#f8fafb] bg-[#d3424d]"></span>
                     </button>
                     <div id="lecturerNotificationPanel" class="admin-popover absolute right-0 top-full mt-2 hidden w-80" role="region" aria-label="Notifications">
                         <div class="flex items-center justify-between border-b border-[#dde5e9] px-4 py-3">
                             <h2 class="text-[12px] font-semibold">Notifications</h2>
-                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]"><?= $pendingReviews ?> to review</span>
+                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]">2 new</span>
                         </div>
-                        <?php if ($dataLoadError): ?>
-                            <p class="px-4 py-4 text-[10px] text-[#89949b]" role="status">Notifications could not be loaded.</p>
-                        <?php elseif ($pendingReviews > 0): ?>
-                            <a href="#assignmentTable" class="admin-notification-item">
-                                <span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]"><?= $pendingReviews ?></span>
-                                <span><strong>Submissions ready to grade</strong><small><?= $pendingReviews ?> submission<?= $pendingReviews === 1 ? '' : 's' ?> are waiting for review.</small></span>
-                            </a>
-                        <?php else: ?>
-                            <p class="px-4 py-4 text-[10px] text-[#89949b]">No submissions are waiting for review.</p>
-                        <?php endif; ?>
+                        <a href="#assignmentTable" class="admin-notification-item">
+                            <span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]">8</span>
+                            <span><strong>Submissions ready to grade</strong><small>8 students submitted the MGT401 case study.</small></span>
+                        </a>
+                        <a href="schedule.php" class="admin-notification-item">
+                            <span class="admin-notification-icon bg-[#edf3f7] text-[#315d78]">!</span>
+                            <span><strong>Next class reminder</strong><small>Review your upcoming class schedule.</small></span>
+                        </a>
                     </div>
                 </div>
 
                 <div class="relative">
                     <button id="lecturerProfileButton" class="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-[#e7eef3]" type="button" aria-expanded="false" aria-controls="lecturerProfileMenu">
-                        <?php lecturer_header_avatar(); ?>
+                        <span class="grid size-8 place-items-center rounded-full bg-[#0a3d61] text-[10px] font-bold text-white">AV</span>
                         <span class="hidden leading-tight sm:block">
                             <strong class="block text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></strong>
                             <small class="text-[8px] text-[#7c8790]">Faculty Portal</small>
@@ -169,10 +96,10 @@ $courseCodes = array_values(array_unique(array_column($assignments, 'code')));
                     <div id="lecturerProfileMenu" class="admin-popover absolute right-0 top-full mt-2 hidden w-56 py-1.5" role="menu">
                         <div class="border-b border-[#dde5e9] px-3 py-2">
                             <p class="text-[10px] font-semibold"><?= htmlspecialchars($lecturerName, ENT_QUOTES, 'UTF-8') ?></p>
-                            <p class="mt-0.5 truncate text-[9px] text-[#89939b]"><?= htmlspecialchars((string) $_SESSION['lecturer_email'], ENT_QUOTES, 'UTF-8') ?></p>
+                            <p class="mt-0.5 truncate text-[9px] text-[#89939b]">alice.varrow@yorkshire.edu</p>
                         </div>
                         <a href="settings.php" class="admin-menu-item" role="menuitem">Settings</a>
-                        <?php lecturer_logout_form('admin-menu-item admin-menu-signout', true); ?>
+                        <a href="index.php" class="admin-menu-item admin-menu-signout" role="menuitem">Sign Out</a>
                     </div>
                 </div>
             </div>
@@ -188,15 +115,11 @@ $courseCodes = array_values(array_unique(array_column($assignments, 'code')));
                 <a href="courses.php" class="admin-outline-button inline-flex items-center gap-2 px-4"><img src="../icons/book-outline.svg" class="size-3.5" alt="" aria-hidden="true">View courses</a>
             </section>
 
-            <?php if ($dataLoadError): ?>
-                <p class="mt-4 rounded-lg border border-[#f0c9c9] bg-[#fff7f7] px-4 py-3 text-[10px] text-[#8b3c3c]" role="alert">Assignment data could not be loaded. Please try again later.</p>
-            <?php endif; ?>
-
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Assignment summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ASSIGNMENTS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= count($assignments) ?></strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across <?= count($courseCodes) ?> active courses</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE ASSIGNMENTS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= count($assignments) ?></strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across 4 courses</div></article>
                 <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEEDS GRADING</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= $pendingReviews ?></strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Student submissions pending</div></article>
                 <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">SUBMISSIONS RECEIVED</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= $totalSubmissions ?></strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across your active assignments</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">GRADING PROGRESS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= $gradingProgressLabel ?></strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 h-1.5 overflow-hidden rounded-full bg-[#e7ecef]"><div class="h-full rounded-full bg-[#397050]" style="width: <?= $gradingProgress ?>%"></div></div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">GRADING PROGRESS</p><strong class="mt-2 block text-[24px] leading-none tracking-[-.7px]"><?= $gradingProgress ?>%</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 h-1.5 overflow-hidden rounded-full bg-[#e7ecef]"><div class="h-full rounded-full bg-[#397050]" style="width: <?= $gradingProgress ?>%"></div></div></article>
             </section>
 
             <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
@@ -205,7 +128,7 @@ $courseCodes = array_values(array_unique(array_column($assignments, 'code')));
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h3 class="text-[14px] font-semibold text-[#33444e]">Assignment list</h3>
-                                <p class="mt-0.5 text-[9px] text-[#89949b]">Review submitted work and saved grades.</p>
+                                <p class="mt-0.5 text-[9px] text-[#89949b]">Review submission status and grading progress.</p>
                             </div>
                             <span id="assignmentResultCount" class="text-[9px] text-[#89949b]">Showing <?= count($assignments) ?> assignments</span>
                         </div>
@@ -225,7 +148,7 @@ $courseCodes = array_values(array_unique(array_column($assignments, 'code')));
                                     <span class="sr-only">Filter by course</span>
                                     <select id="assignmentCourseFilter" class="admin-select h-9 w-full sm:w-36">
                                         <option value="">All courses</option>
-                                        <?php foreach ($courseCodes as $code): ?>
+                                        <?php foreach (array_unique(array_column($assignments, 'code')) as $code): ?>
                                             <option value="<?= htmlspecialchars($code, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($code, ENT_QUOTES, 'UTF-8') ?></option>
                                         <?php endforeach; ?>
                                     </select>
@@ -240,36 +163,31 @@ $courseCodes = array_values(array_unique(array_column($assignments, 'code')));
                             <thead><tr><th>Assignment</th><th>Course</th><th>Due date</th><th>Submissions</th><th>Needs grading</th><th>Status</th><th><span class="sr-only">Review</span></th></tr></thead>
                             <tbody id="assignmentTableBody">
                                 <?php foreach ($assignments as $assignment): ?>
-                                    <?php
-                                    $status = $assignment['status'];
-                                    $statusClass = $status === 'Needs grading' ? 'status-review' : ($status === 'Graded' ? 'status-completed' : 'status-scheduled');
-                                    ?>
-                                    <tr data-assignment-id="<?= (int) $assignment['id'] ?>" data-search="<?= htmlspecialchars(strtolower($assignment['title'] . ' ' . $assignment['course'] . ' ' . $assignment['code'] . ' ' . $assignment['description']), ENT_QUOTES, 'UTF-8') ?>" data-course="<?= htmlspecialchars($assignment['code'], ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>">
-                                        <td><div class="flex items-center gap-2.5"><span class="admin-course-icon"><?= htmlspecialchars(substr($assignment['code'], 0, 2), ENT_QUOTES, 'UTF-8') ?></span><span><strong><?= htmlspecialchars($assignment['title'], ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($assignment['description'] !== '' ? $assignment['description'] : 'Assignment', ENT_QUOTES, 'UTF-8') ?></small></span></div></td>
+                                    <?php $status = $assignment['pending'] > 0 ? 'Needs grading' : 'Graded'; ?>
+                                    <tr data-search="<?= htmlspecialchars(strtolower($assignment['title'] . ' ' . $assignment['course'] . ' ' . $assignment['code'] . ' ' . $assignment['type']), ENT_QUOTES, 'UTF-8') ?>" data-course="<?= htmlspecialchars($assignment['code'], ENT_QUOTES, 'UTF-8') ?>" data-status="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>">
+                                        <td><div class="flex items-center gap-2.5"><span class="admin-course-icon"><?= htmlspecialchars(substr($assignment['code'], 0, 2), ENT_QUOTES, 'UTF-8') ?></span><span><strong><?= htmlspecialchars($assignment['title'], ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars($assignment['type'], ENT_QUOTES, 'UTF-8') ?></small></span></div></td>
                                         <td><strong class="admin-id"><?= htmlspecialchars($assignment['code'], ENT_QUOTES, 'UTF-8') ?></strong><small class="mt-1 block max-w-36 truncate text-[8px] text-[#99a2a7]"><?= htmlspecialchars($assignment['course'], ENT_QUOTES, 'UTF-8') ?></small></td>
                                         <td><strong class="block text-[10px] text-[#59666f]"><?= htmlspecialchars($assignment['due'], ENT_QUOTES, 'UTF-8') ?></strong><small class="mt-1 block text-[8px] text-[#99a2a7]"><?= htmlspecialchars($assignment['updated'], ENT_QUOTES, 'UTF-8') ?></small></td>
                                         <td><?= (int) $assignment['submitted'] ?></td>
                                         <td><strong class="<?= $assignment['pending'] > 0 ? 'text-[#9a710b]' : 'text-[#397050]' ?>"><?= (int) $assignment['pending'] ?></strong></td>
-                                        <td><span class="admin-status <?= $statusClass ?>"><?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?></span></td>
+                                        <td><span class="admin-status <?= $assignment['pending'] > 0 ? 'status-review' : 'status-completed' ?>"><?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?></span></td>
                                         <td><button class="review-assignment-button text-[9px] font-semibold text-[#244f6b] hover:underline" type="button"
                                             data-title="<?= htmlspecialchars($assignment['title'], ENT_QUOTES, 'UTF-8') ?>"
-                                            data-assignment-id="<?= (int) $assignment['id'] ?>"
                                             data-course="<?= htmlspecialchars($assignment['course'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-code="<?= htmlspecialchars($assignment['code'], ENT_QUOTES, 'UTF-8') ?>"
-                                            data-type="<?= htmlspecialchars($assignment['description'] !== '' ? $assignment['description'] : 'Assignment', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-type="<?= htmlspecialchars($assignment['type'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-due="<?= htmlspecialchars($assignment['due'], ENT_QUOTES, 'UTF-8') ?>"
                                             data-submitted="<?= (int) $assignment['submitted'] ?>"
-                                            data-pending="<?= (int) $assignment['pending'] ?>"
-                                            data-total-marks="<?= htmlspecialchars((string) $assignment['totalMarks'], ENT_QUOTES, 'UTF-8') ?>">Review</button></td>
+                                            data-pending="<?= (int) $assignment['pending'] ?>">Review</button></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
-                    <p id="assignmentEmptyState" class="<?= $assignments ? 'hidden' : 'border-t border-[#e2e8ec] p-8 text-center text-[10px] text-[#7b8790]' ?>"><?= $dataLoadError ? 'Assignment data is temporarily unavailable.' : 'No assignments are available for your courses.' ?></p>
+                    <p id="assignmentEmptyState" class="hidden border-t border-[#e2e8ec] p-8 text-center text-[10px] text-[#7b8790]">No assignments match your filters.</p>
                     <div class="flex items-center justify-between border-t border-[#e2e8ec] px-4 py-3 text-[9px] text-[#89949b]">
                         <span>Showing <strong id="assignmentVisibleCount"><?= count($assignments) ?></strong> of <?= count($assignments) ?> assignments</span>
-                        <span>Current lecturer courses</span>
+                        <span>Academic year 2026/27</span>
                     </div>
                 </section>
 
@@ -280,22 +198,19 @@ $courseCodes = array_values(array_unique(array_column($assignments, 'code')));
                             <p class="mt-0.5 text-[9px] text-[#89949b]">Upcoming student deadlines</p>
                         </header>
                         <div class="divide-y divide-[#e2e8ec] border-t border-[#e2e8ec]">
-                            <?php foreach ($dueSoonAssignments as $assignment): ?>
+                            <?php foreach (array_slice($assignments, 0, 3) as $assignment): ?>
                                 <article class="flex items-start gap-3 px-4 py-3">
                                     <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-[#fff4d8] text-[#9a710b]"><img src="../icons/time-line.svg" class="size-4" alt="" aria-hidden="true"></span>
                                     <div class="min-w-0"><h4 class="truncate text-[10px] font-semibold text-[#3d4d56]"><?= htmlspecialchars($assignment['title'], ENT_QUOTES, 'UTF-8') ?></h4><p class="mt-1 text-[8px] text-[#89949b]"><?= htmlspecialchars($assignment['code'], ENT_QUOTES, 'UTF-8') ?> &middot; Due <?= htmlspecialchars($assignment['due'], ENT_QUOTES, 'UTF-8') ?></p></div>
                                 </article>
                             <?php endforeach; ?>
-                            <?php if (!$dueSoonAssignments): ?>
-                                <p class="px-4 py-4 text-[9px] text-[#89949b]"><?= $dataLoadError ? 'Upcoming deadlines could not be loaded.' : 'No upcoming assignment deadlines.' ?></p>
-                            <?php endif; ?>
                         </div>
                     </section>
 
                     <section class="admin-panel p-4">
                         <div class="flex items-center justify-between">
                             <div><h3 class="text-[12px] font-semibold">Grading progress</h3><p class="mt-1 text-[9px] text-[#89949b]">Across all submissions</p></div>
-                            <span class="rounded-full bg-[#edf7f1] px-2 py-1 text-[8px] font-bold text-[#397050]"><?= $gradingProgressLabel ?></span>
+                            <span class="rounded-full bg-[#edf7f1] px-2 py-1 text-[8px] font-bold text-[#397050]"><?= $gradingProgress ?>%</span>
                         </div>
                         <div class="mt-4 h-2 overflow-hidden rounded-full bg-[#e7ecef]"><div class="h-full rounded-full bg-[#397050]" style="width: <?= $gradingProgress ?>%"></div></div>
                         <div class="mt-3 flex justify-between text-[8px] text-[#89949b]"><span><?= $gradedSubmissions ?> graded</span><strong class="text-[#65737d]"><?= $pendingReviews ?> remaining</strong></div>
@@ -327,7 +242,7 @@ $courseCodes = array_values(array_unique(array_column($assignments, 'code')));
         </div>
         <div class="p-5">
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div class="rounded-lg bg-[#f5f8fa] p-3"><small class="block text-[8px] font-bold text-[#89949b]">DESCRIPTION</small><strong id="reviewDialogType" class="mt-1 block text-[10px]"></strong></div>
+                <div class="rounded-lg bg-[#f5f8fa] p-3"><small class="block text-[8px] font-bold text-[#89949b]">TYPE</small><strong id="reviewDialogType" class="mt-1 block text-[10px]"></strong></div>
                 <div class="rounded-lg bg-[#f5f8fa] p-3"><small class="block text-[8px] font-bold text-[#89949b]">DUE</small><strong id="reviewDialogDue" class="mt-1 block text-[10px]"></strong></div>
                 <div class="rounded-lg bg-[#f5f8fa] p-3"><small class="block text-[8px] font-bold text-[#89949b]">SUBMITTED</small><strong id="reviewDialogSubmitted" class="mt-1 block text-[10px]"></strong></div>
                 <div class="rounded-lg bg-[#fff8e7] p-3"><small class="block text-[8px] font-bold text-[#9a710b]">TO REVIEW</small><strong id="reviewDialogPending" class="mt-1 block text-[10px] text-[#9a710b]"></strong></div>
@@ -336,51 +251,65 @@ $courseCodes = array_values(array_unique(array_column($assignments, 'code')));
                 <section>
                     <div class="flex items-center justify-between">
                         <h3 class="text-[11px] font-semibold">Student submissions</h3>
-                        <span id="submissionCountLabel" class="text-[8px] text-[#89949b]">0 submissions</span>
+                        <span id="submissionCountLabel" class="text-[8px] text-[#89949b]">3 submissions</span>
                     </div>
-                    <div id="assignmentSubmissionList" class="mt-2 divide-y divide-[#e8edf0] rounded-lg border border-[#e2e8ec]" aria-live="polite">
-                        <p class="px-3 py-3 text-[9px] text-[#89949b]">Choose an assignment to load submissions.</p>
+                    <div id="assignmentSubmissionList" class="mt-2 divide-y divide-[#e8edf0] rounded-lg border border-[#e2e8ec]">
+                        <button class="submission-row flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-[#f7f9fa]" type="button" data-name="Amaya Mitchell" data-id="ST-2846" data-file="Amaya-Mitchell-Market-Entry.pdf" data-submitted="Nov 19, 9:14 AM" data-status="Needs review" data-mark="" aria-pressed="true">
+                            <span class="admin-avatar">AM</span>
+                            <span class="min-w-0 flex-1"><strong class="block truncate text-[9px]">Amaya Mitchell</strong><small class="mt-0.5 block text-[8px] text-[#89949b]">Nov 19, 9:14 AM</small></span>
+                            <span class="submission-status admin-status status-review">Needs review</span>
+                        </button>
+                        <button class="submission-row flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-[#f7f9fa]" type="button" data-name="Daniel Roberts" data-id="ST-2845" data-file="Daniel-Roberts-Market-Entry.docx" data-submitted="Nov 19, 10:42 AM" data-status="Needs review" data-mark="" aria-pressed="false">
+                            <span class="admin-avatar">DR</span>
+                            <span class="min-w-0 flex-1"><strong class="block truncate text-[9px]">Daniel Roberts</strong><small class="mt-0.5 block text-[8px] text-[#89949b]">Nov 19, 10:42 AM</small></span>
+                            <span class="submission-status admin-status status-review">Needs review</span>
+                        </button>
+                        <button class="submission-row flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-[#f7f9fa]" type="button" data-name="Sophie Nguyen" data-id="ST-2844" data-file="Sophie-Nguyen-Market-Entry.pdf" data-submitted="Nov 18, 3:21 PM" data-status="Graded" data-mark="86" aria-pressed="false">
+                            <span class="admin-avatar">SN</span>
+                            <span class="min-w-0 flex-1"><strong class="block truncate text-[9px]">Sophie Nguyen</strong><small class="mt-0.5 block text-[8px] text-[#89949b]">Nov 18, 3:21 PM</small></span>
+                            <span class="submission-status admin-status status-completed">Graded · 86</span>
+                        </button>
                     </div>
                 </section>
 
                 <section class="rounded-lg border border-[#e2e8ec] p-4">
                     <div class="flex items-start justify-between gap-3 border-b border-[#e8edf0] pb-3">
                         <div>
-                            <p id="submissionStudentId" class="text-[8px] font-bold tracking-[.45px] text-[#89949b]"></p>
-                            <h3 id="submissionStudentName" class="mt-1 text-[12px] font-semibold">Choose a submission</h3>
+                            <p id="submissionStudentId" class="text-[8px] font-bold tracking-[.45px] text-[#89949b]">ST-2846</p>
+                            <h3 id="submissionStudentName" class="mt-1 text-[12px] font-semibold">Amaya Mitchell</h3>
                         </div>
-                        <span id="submissionStatusBadge" class="admin-status status-scheduled">No submission selected</span>
+                        <span id="submissionStatusBadge" class="admin-status status-review">Needs review</span>
                     </div>
                     <div class="mt-3">
-                        <p class="text-[8px] font-bold tracking-[.35px] text-[#89949b]">SUBMISSION ATTACHMENT</p>
+                        <p class="text-[8px] font-bold tracking-[.35px] text-[#89949b]">SUBMITTED FILE</p>
                         <div class="mt-1.5 flex items-center gap-2 rounded-lg bg-[#f5f8fa] px-3 py-2.5">
                             <img src="../icons/assignment-outline.svg" class="size-4 shrink-0" alt="" aria-hidden="true">
-                            <span id="submissionFileName" class="min-w-0 flex-1 truncate text-[9px] font-semibold text-[#455861]">No uploaded file is linked to this submission.</span>
+                            <span id="submissionFileName" class="min-w-0 flex-1 truncate text-[9px] font-semibold text-[#455861]">Amaya-Mitchell-Market-Entry.pdf</span>
+                            <button id="downloadSubmissionButton" class="rounded border border-[#d6dee4] bg-white px-2.5 py-1.5 text-[8px] font-semibold text-[#315d78] hover:bg-[#edf3f7]" type="button">Download</button>
                         </div>
                     </div>
-                    <form id="assignmentGradeForm" class="mt-4" data-endpoint="api/assignment-review.php">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) ($_SESSION['lecturer_csrf_token'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                    <form id="assignmentGradeForm" class="mt-4">
                         <div class="grid gap-3 sm:grid-cols-[120px_minmax(0,1fr)]">
                             <label class="block">
                                 <span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Mark</span>
                                 <div class="flex h-10 items-center rounded-lg border border-[#d6dee4] bg-white px-3 focus-within:border-[#7e9cb2] focus-within:ring-2 focus-within:ring-[#2f6e9a]/10">
-                                    <input id="submissionMark" name="mark" type="number" min="0" max="100" step="0.01" required placeholder="0" class="min-w-0 flex-1 border-0 bg-transparent text-[11px] outline-none" disabled>
-                                    <span id="submissionMarkMaximum" class="text-[9px] text-[#89949b]">/—</span>
+                                    <input id="submissionMark" name="mark" type="number" min="0" max="100" required placeholder="0" class="min-w-0 flex-1 border-0 bg-transparent text-[11px] outline-none">
+                                    <span class="text-[9px] text-[#89949b]">/100</span>
                                 </div>
                             </label>
                             <label class="block">
                                 <span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Feedback</span>
-                                <textarea id="submissionFeedback" name="feedback" rows="3" maxlength="500" placeholder="Write feedback for the student..." class="w-full resize-y rounded-lg border border-[#d6dee4] bg-white px-3 py-2 text-[9px] leading-[1.5] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10" disabled></textarea>
+                                <textarea id="submissionFeedback" name="feedback" rows="3" maxlength="500" placeholder="Write feedback for the student..." class="w-full resize-y rounded-lg border border-[#d6dee4] bg-white px-3 py-2 text-[9px] leading-[1.5] outline-none focus:border-[#7e9cb2] focus:ring-2 focus:ring-[#2f6e9a]/10"></textarea>
                             </label>
                         </div>
                         <p id="assignmentGradeFeedback" class="mt-3 min-h-4 text-[9px] text-[#89949b]" role="status"></p>
                         <div class="mt-2 flex justify-end">
-                            <button id="saveAssignmentGrade" class="quick-action-button h-9" type="submit" disabled>Save grade</button>
+                            <button id="saveAssignmentGrade" class="quick-action-button h-9" type="submit">Save grade</button>
                         </div>
                     </form>
                 </section>
             </div>
-            <p class="mt-4 text-[8px] leading-[1.5] text-[#89949b]">Grades and feedback are saved to the database. Uploaded files cannot be downloaded because the current submission schema has no file reference.</p>
+            <p class="mt-4 text-[8px] leading-[1.5] text-[#89949b]">Download and grading actions are sample UI preview data and are not saved.</p>
         </div>
         </div>
     </dialog>

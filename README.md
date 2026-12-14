@@ -90,7 +90,6 @@ The student dashboard shows empty states when the live database has no enrollmen
 ## Security notes
 
 - Do not commit `config/mail.php`, SMTP credentials, database passwords, reset links, or verification codes.
-- Lecturer sign-in requires an active `users` account, a `user_credential.password_hash` created with PHP `password_hash()`, and a matching `lecturer_profiles.users_id` record.
 - Use a unique random reset-signing secret and HTTPS outside local development.
 - Student profile images are restricted to validated JPG, PNG, and WEBP uploads under `student/uploads/profile-photos`.
 - Rotate credentials if they have been exposed in chat, logs, screenshots, or source control.
