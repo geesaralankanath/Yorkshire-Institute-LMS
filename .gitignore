@@ -2,3 +2,4 @@ node_modules/
 dist/
 vendor/
 config/mail.php
+config/connection.php
