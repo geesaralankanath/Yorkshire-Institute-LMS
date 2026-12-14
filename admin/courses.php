@@ -19,6 +19,11 @@ if ($adminEmail !== '') {
 }
 
 $courses = [];
+$csrfToken = (string) ($_SESSION['csrf_token'] ?? '');
+if ($csrfToken === '') {
+    $csrfToken = bin2hex(random_bytes(32));
+    $_SESSION['csrf_token'] = $csrfToken;
+}
 ?>
 
 <!DOCTYPE html>
@@ -120,7 +125,7 @@ $courses = [];
                 <div>
                     <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">ACADEMIC CATALOGUE</p>
                     <h2 class="mt-1 text-[25px] font-semibold leading-tight tracking-[-.7px] text-[#25313a]">Courses</h2>
-                    <p class="mt-1 text-[11px] text-[#75818a]">Manage course records, lecturers, enrolments, and academic status.</p>
+                    <p class="mt-1 text-[11px] text-[#75818a]">Manage course records, lecturers, programme offerings, and academic status.</p>
                 </div>
                 <button class="quick-action-button" type="button" id="addCourseButton">
                     <span class="text-[16px] leading-none" aria-hidden="true">+</span>
@@ -129,34 +134,24 @@ $courses = [];
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Course summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL COURSES</p><strong id="totalCourseStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">8</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/book-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">All course records</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE COURSES</p><strong id="activeCourseStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">5</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Available for enrolment</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">INACTIVE COURSES</p><strong id="inactiveCourseStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">3</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Draft, pending or archived</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL ENROLMENTS</p><strong id="totalEnrollmentStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">1,416</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across all courses</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL COURSES</p><strong id="totalCourseStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/book-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">All course records</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE COURSES</p><strong id="activeCourseStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Courses with active status</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">INACTIVE COURSES</p><strong id="inactiveCourseStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Courses with inactive status</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PROGRAMME STUDENTS</p><strong id="totalEnrollmentStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">—</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Students in programmes with course offerings</div></article>
             </section>
 
             <section class="admin-panel mt-5 overflow-hidden">
                 <div class="admin-student-toolbar">
                     <label class="admin-table-search">
                         <img src="../icons/search-rounded.svg" alt="" aria-hidden="true">
-                        <input id="courseTableSearch" type="search" placeholder="Search course name or code">
+                        <input id="courseTableSearch" type="search" placeholder="Search course name or ID">
                     </label>
                     <div class="admin-table-filters">
                         <select id="departmentFilter" aria-label="Filter by department">
                             <option value="">All departments</option>
-                            <option>Management</option>
-                            <option>Economics</option>
-                            <option>Leadership</option>
-                            <option>Finance</option>
-                            <option>Marketing</option>
-                            <option>Computer Science</option>
                         </select>
                         <select id="courseStatusFilter" aria-label="Filter by status">
                             <option value="">All statuses</option>
-                            <option>Active</option>
-                            <option>Pending</option>
-                            <option>Draft</option>
-                            <option>Archived</option>
                         </select>
                         <select id="courseLecturerFilter" aria-label="Filter by lecturer">
                             <option value="">All lecturers</option>
@@ -168,9 +163,10 @@ $courses = [];
                 <div class="overflow-x-auto border-t border-[#e2e8ec]">
                     <table class="admin-student-table admin-directory-table">
                         <thead>
-                            <tr><th>Course</th><th>Course Code</th><th>Department</th><th>Lecturer</th><th>Students</th><th>Modules</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr>
+                            <tr><th>Course</th><th>Course ID</th><th>Department</th><th>Lecturer</th><th>Programme Students</th><th>Credits</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr>
                         </thead>
-                        <tbody id="courseTableBody">
+                        <tbody id="courseTableBody" aria-live="polite">
+                            <tr><td colspan="8" class="py-8 text-center text-[#7d8993]">Loading courses…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -198,17 +194,17 @@ $courses = [];
             </header>
             <form id="courseForm" novalidate>
                 <input name="course_code_original" type="hidden">
+                <input name="csrf_token" type="hidden" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <div class="add-student-grid">
-                    <label><span>Course Name <b aria-hidden="true">*</b></span><input name="title" type="text" maxlength="120" placeholder="Course name" required></label>
-                    <label><span>Course Code <b aria-hidden="true">*</b></span><input name="code" type="text" maxlength="30" placeholder="MGT401" required></label>
+                    <label><span>Course Name <b aria-hidden="true">*</b></span><input name="title" type="text" maxlength="150" placeholder="Course name" required></label>
+                    <label><span>Course ID</span><input name="code" type="text" maxlength="10" placeholder="Generated when saved" readonly></label>
                     <label style="grid-column:1/-1"><span>Description <b aria-hidden="true">*</b></span><textarea name="description" maxlength="500" rows="3" placeholder="Course description" required></textarea></label>
-                    <label><span>Department <b aria-hidden="true">*</b></span><select name="department" required><option value="">Select department</option><option>Management</option><option>Economics</option><option>Leadership</option><option>Finance</option><option>Marketing</option><option>Computer Science</option></select></label>
-                    <label><span>Assigned Lecturer <b aria-hidden="true">*</b></span><select name="lecturer" required><option value="">Select lecturer</option><option>Dr. Alice Varrow</option><option>Prof. Robert Henderson</option><option>Dr. Marcus Thorne</option><option>Prof. Sarah Jenkins</option><option>James Worthington</option><option>Dr. Michael Chan</option><option>Emma Thompson</option><option>Dr. Robert Vance</option></select></label>
-                    <label><span>Duration <b aria-hidden="true">*</b></span><input name="duration" type="text" maxlength="30" placeholder="14 weeks" required></label>
+                    <label><span>Department <b aria-hidden="true">*</b></span><select name="department_id" required><option value="">Select department</option></select></label>
+                    <label><span>Assigned Lecturer <b aria-hidden="true">*</b></span><select name="lecturer_id" required><option value="">Select lecturer</option></select></label>
+                    <label><span>Duration <b aria-hidden="true">*</b></span><input name="duration" type="text" maxlength="50" placeholder="14 weeks or 6 months" required></label>
                     <label><span>Credits <b aria-hidden="true">*</b></span><input name="credits" type="number" min="1" max="30" placeholder="15" required></label>
-                    <label><span>Start Date <b aria-hidden="true">*</b></span><input name="start_date" type="date" required></label>
-                    <label><span>End Date <b aria-hidden="true">*</b></span><input name="end_date" type="date" required></label>
-                    <label><span>Status <b aria-hidden="true">*</b></span><select name="status" required><option value="">Select status</option><option>Active</option><option>Pending</option><option>Draft</option><option>Archived</option></select></label>
+                    <label><span>Status <b aria-hidden="true">*</b></span><select name="status_id" required><option value="">Select status</option></select></label>
+                    <p class="text-[9px] leading-relaxed text-[#75818a]" style="grid-column:1/-1">Start and end dates are set on a programme offering after an academic period is configured.</p>
                 </div>
                 <p class="add-student-feedback" id="courseFormFeedback" role="status" aria-live="polite"></p>
                 <div class="add-student-actions"><button id="cancelCourseForm" class="add-student-cancel" type="button">Cancel</button><button id="saveCourse" class="add-student-save" type="submit">Save Course</button></div>

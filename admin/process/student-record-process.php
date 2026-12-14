@@ -142,6 +142,63 @@ if ($action === 'reset_password') {
     respondStudentRecord(true, 'A new password was generated.', ['password' => $newPassword]);
 }
 
+if ($action === 'deactivate') {
+    if (strtolower((string) $student['account_status']) === 'inactive') {
+        respondStudentRecord(true, 'Student account is already inactive.', ['student' => $student]);
+    }
+
+    $connection = null;
+    $transactionStarted = false;
+
+    try {
+        $connection = Database::getConnection();
+        $connection->begin_transaction();
+        $transactionStarted = true;
+
+        $statusStatement = $connection->prepare('SELECT id FROM status WHERE status = ? LIMIT 1');
+        $inactiveStatus = 'inactive';
+        $statusStatement->bind_param('s', $inactiveStatus);
+        $statusStatement->execute();
+        $inactiveStatusRow = $statusStatement->get_result()->fetch_assoc();
+        $statusStatement->close();
+
+        if (!$inactiveStatusRow) {
+            $connection->rollback();
+            $transactionStarted = false;
+            respondStudentRecord(false, 'The inactive account status is unavailable.', [], 422);
+        }
+
+        $statusId = (int) $inactiveStatusRow['id'];
+        $userId = (int) $student['user_id'];
+        $statusUpdate = $connection->prepare('UPDATE users SET status_id = ? WHERE id = ?');
+        $statusUpdate->bind_param('ii', $statusId, $userId);
+        $statusUpdate->execute();
+        $statusUpdate->close();
+
+        $connection->commit();
+        $transactionStarted = false;
+    } catch (Throwable $error) {
+        if ($transactionStarted && $connection) {
+            $connection->rollback();
+        }
+        error_log('Student deactivation database error: ' . $error->getMessage());
+        respondStudentRecord(false, 'The student account could not be marked inactive. Please try again.', [], 500);
+    }
+
+    try {
+        $updatedStudent = loadStudentRecord($studentProfileId);
+    } catch (Throwable $error) {
+        error_log('Student deactivation reload error: ' . $error->getMessage());
+        respondStudentRecord(false, 'The account was marked inactive, but its details could not be reloaded.', [], 500);
+    }
+
+    if (!$updatedStudent) {
+        respondStudentRecord(false, 'The account was marked inactive, but its details could not be reloaded.', [], 500);
+    }
+
+    respondStudentRecord(true, 'Student account marked inactive. The student record has been retained.', ['student' => $updatedStudent]);
+}
+
 if ($action !== 'update') {
     respondStudentRecord(false, 'Select a valid student action.', [], 422);
 }

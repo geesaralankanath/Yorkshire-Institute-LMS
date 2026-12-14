@@ -18,7 +18,75 @@ if ($adminEmail !== '') {
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
 
-$faculty = [];
+$lecturerOptions = [];
+$facultyRecords = [];
+$lecturerLookupError = '';
+$facultyDirectoryError = '';
+$csrfToken = (string) ($_SESSION['csrf_token'] ?? '');
+if ($csrfToken === '') {
+    $csrfToken = bin2hex(random_bytes(32));
+    $_SESSION['csrf_token'] = $csrfToken;
+}
+
+try {
+    require_once __DIR__ . '/../config/connection.php';
+    $lecturerResult = Database::search(
+        'SELECT lp.id AS lecturer_profile_id, u.first_name, u.last_name, lp.lecturer_number
+         FROM lecturer_profiles AS lp
+         INNER JOIN users AS u ON u.id = lp.users_id
+         ORDER BY u.last_name, u.first_name'
+    );
+    while ($row = $lecturerResult->fetch_assoc()) {
+        $lecturerName = trim((string) $row['first_name'] . ' ' . (string) $row['last_name']);
+        $lecturerNumber = trim((string) $row['lecturer_number']);
+        $lecturerOptions[] = [
+            'id' => (int) $row['lecturer_profile_id'],
+            'label' => $lecturerNumber === '' ? $lecturerName : $lecturerName . ' (' . $lecturerNumber . ')',
+        ];
+    }
+} catch (Throwable $exception) {
+    error_log('Faculty dean options could not be loaded: ' . $exception->getMessage());
+    $lecturerLookupError = 'Lecturer options could not be loaded. Please try again later.';
+}
+
+try {
+    require_once __DIR__ . '/../config/connection.php';
+    $facultyResult = Database::search(
+        'SELECT f.faculty_id, f.faculty_name, f.contact_email, f.phone, f.description,
+                f.status_id, f.dean_id, s.status,
+                u.first_name AS dean_first_name, u.last_name AS dean_last_name,
+                lp.lecturer_number AS dean_lecturer_number
+         FROM faculty AS f
+         INNER JOIN status AS s ON s.id = f.status_id
+         LEFT JOIN lecturer_profiles AS lp ON lp.id = f.dean_id
+         LEFT JOIN users AS u ON u.id = lp.users_id
+         ORDER BY f.faculty_name'
+    );
+    while ($row = $facultyResult->fetch_assoc()) {
+        $name = (string) $row['faculty_name'];
+        $nameParts = array_values(array_filter(
+            preg_split('/\s+/u', $name) ?: [],
+            static fn (string $part): bool => !in_array(strtolower($part), ['of', 'the', 'and'], true)
+        ));
+        $deanName = trim((string) ($row['dean_first_name'] ?? '') . ' ' . (string) ($row['dean_last_name'] ?? ''));
+        $deanLecturerNumber = trim((string) ($row['dean_lecturer_number'] ?? ''));
+        $facultyRecords[] = [
+            'id' => (string) $row['faculty_id'],
+            'code' => (string) $row['faculty_id'],
+            'name' => $name,
+            'initials' => strtoupper(substr((string) ($nameParts[0] ?? ''), 0, 1) . substr((string) ($nameParts[1] ?? ''), 0, 1)),
+            'deanId' => $row['dean_id'] === null ? '' : (string) $row['dean_id'],
+            'dean' => $deanName === '' ? '' : ($deanLecturerNumber === '' ? $deanName : $deanName . ' (' . $deanLecturerNumber . ')'),
+            'email' => (string) ($row['contact_email'] ?? ''),
+            'phone' => (string) ($row['phone'] ?? ''),
+            'description' => (string) ($row['description'] ?? ''),
+            'status' => ucfirst((string) $row['status']),
+        ];
+    }
+} catch (Throwable $exception) {
+    error_log('Faculty directory could not be loaded: ' . $exception->getMessage());
+    $facultyDirectoryError = 'Faculty records could not be loaded. Please check the faculty table and try again.';
+}
 ?>
 
 <!DOCTYPE html>
@@ -88,8 +156,8 @@ $faculty = [];
                             <h2 class="text-[12px] font-semibold">Notifications</h2>
                             <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]">3 new</span>
                         </div>
-                        <a href="#" class="admin-notification-item"><span class="admin-notification-icon bg-[#edf3f7] text-[#315d78]">1</span><span><strong>Faculty profile pending</strong><small>Emma Thompson submitted profile documents.</small></span></a>
-                        <a href="#" class="admin-notification-item"><span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]">2</span><span><strong>Leave request</strong><small>Sarah Jenkins requested leave approval.</small></span></a>
+                        <a href="#" class="admin-notification-item"><span class="admin-notification-icon bg-[#edf3f7] text-[#315d78]">1</span><span><strong>Faculty management</strong><small>Academic faculty records are managed here.</small></span></a>
+                        <a href="#" class="admin-notification-item"><span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]">2</span><span><strong>Dean assignments</strong><small>Assign a lecturer as Dean or leave it unassigned.</small></span></a>
                     </div>
                 </div>
 
@@ -118,9 +186,9 @@ $faculty = [];
         <main class="admin-dashboard-content px-4 py-5 sm:px-6 lg:px-7">
             <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">FACULTY DIRECTORY</p>
+                    <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">ACADEMIC ORGANIZATION</p>
                     <h2 class="mt-1 text-[25px] font-semibold leading-tight tracking-[-.7px] text-[#25313a]">Faculty</h2>
-                    <p class="mt-1 text-[11px] text-[#75818a]">Manage faculty profiles, departments, teaching loads, and status.</p>
+                    <p class="mt-1 text-[11px] text-[#75818a]">Manage academic faculties such as Business and Engineering.</p>
                 </div>
                 <button class="quick-action-button" type="button" id="addFacultyButton">
                     <span class="text-[16px] leading-none" aria-hidden="true">+</span>
@@ -129,32 +197,27 @@ $faculty = [];
             </section>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Faculty summary">
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL FACULTY</p><strong id="totalFacultyStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">12</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across faculty departments</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE</p><strong id="activeFacultyStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">8</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Active faculty members</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">DEPARTMENTS</p><strong id="facultyDepartmentStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">5</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Distinct departments</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">NEW THIS MONTH</p><strong id="newFacultyStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">4</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">November appointments</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL FACULTIES</p><strong id="totalFacultyStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/grad-cap-filled.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Academic faculties</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">ACTIVE FACULTIES</p><strong id="activeFacultyStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Currently active</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">DEANS ASSIGNED</p><strong id="facultyDeanStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Faculties with a Dean or Head</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">DESCRIPTIONS</p><strong id="facultyDescriptionStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Faculties with a description</div></article>
             </section>
+
+            <?php if ($facultyDirectoryError !== ''): ?>
+                <p class="mt-4 rounded-lg border border-[#f0c7ca] bg-[#fff1f1] px-4 py-3 text-[10px] text-[#9f3039]" role="alert"><?= htmlspecialchars($facultyDirectoryError, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
 
             <section class="admin-panel mt-5 overflow-hidden">
                 <div class="admin-student-toolbar">
                     <label class="admin-table-search">
                         <img src="../icons/search-rounded.svg" alt="" aria-hidden="true">
-                        <input id="facultyTableSearch" type="search" placeholder="Search name, ID, or email">
+                        <input id="facultyTableSearch" type="search" placeholder="Search faculty name or code">
                     </label>
                     <div class="admin-table-filters">
-                        <select id="departmentFilter" aria-label="Filter by department">
-                            <option value="">All departments</option>
-                            <option>Business Management</option>
-                            <option>Economics</option>
-                            <option>Leadership Studies</option>
-                            <option>Finance</option>
-                            <option>Marketing</option>
-                        </select>
                         <select id="facultyStatusFilter" aria-label="Filter by status">
                             <option value="">All statuses</option>
-                            <option>Active</option>
-                            <option>On Leave</option>
-                            <option>Pending</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
                         </select>
                         <button class="admin-filter-button" type="button" id="clearFacultyFilters">Clear</button>
                     </div>
@@ -163,7 +226,7 @@ $faculty = [];
                 <div class="overflow-x-auto border-t border-[#e2e8ec]">
                     <table class="admin-student-table admin-directory-table">
                         <thead>
-                            <tr><th>Faculty</th><th>Faculty ID</th><th>Department</th><th>Academic Role</th><th>Courses</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr>
+                            <tr><th>Faculty</th><th>Faculty Code</th><th>Dean / Head</th><th>Contact</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr>
                         </thead>
                         <tbody id="facultyTableBody">
                         </tbody>
@@ -189,25 +252,39 @@ $faculty = [];
             <button class="add-student-modal-close" id="facultyFormModalClose" type="button" aria-label="Close faculty form">&times;</button>
             <header class="add-student-modal-header">
                 <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/grad-cap-filled.svg" alt="" width="22" height="22"></span>
-                <div><h2 id="facultyFormModalTitle">Add Faculty</h2><p id="facultyFormModalSubtitle">Create a new faculty profile.</p></div>
+                <div><h2 id="facultyFormModalTitle">Add Faculty</h2><p id="facultyFormModalSubtitle">Create an academic faculty such as Business or Engineering.</p></div>
             </header>
             <form id="facultyForm" novalidate>
                 <input name="faculty_id" type="hidden">
+                <input name="csrf_token" type="hidden" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <div class="add-student-grid">
-                    <label><span>Full Name <b aria-hidden="true">*</b></span><input name="name" type="text" maxlength="100" placeholder="Full faculty name" required></label>
-                    <label><span>Faculty ID <b aria-hidden="true">*</b></span><input name="id" type="text" maxlength="30" placeholder="FC-0187" required></label>
-                    <label><span>Email <b aria-hidden="true">*</b></span><input name="email" type="email" maxlength="150" placeholder="faculty@yorkshire.edu" required></label>
-                    <label><span>Phone Number <b aria-hidden="true">*</b></span><input name="phone" type="tel" maxlength="20" placeholder="+94 70 000 0000" required></label>
-                    <label><span>Department <b aria-hidden="true">*</b></span><select name="department" required><option value="">Select department</option><option>Business Management</option><option>Computer Science</option><option>Economics</option><option>Leadership Studies</option><option>Finance</option><option>Marketing</option></select></label>
-                    <label><span>Designation <b aria-hidden="true">*</b></span><select name="designation" required><option value="">Select designation</option><option>Professor</option><option>Associate Professor</option><option>Senior Lecturer</option><option>Lecturer</option></select></label>
-                    <label><span>Qualification <b aria-hidden="true">*</b></span><input name="qualification" type="text" maxlength="100" placeholder="PhD in Management" required></label>
-                    <label><span>Joining Date <b aria-hidden="true">*</b></span><input name="joining_date" type="date" required></label>
-                    <label><span>Status <b aria-hidden="true">*</b></span><select name="status" required><option value="">Select status</option><option>Active</option><option>On Leave</option><option>Pending</option></select></label>
+                    <label><span>Faculty Name <b aria-hidden="true">*</b></span><input name="faculty_name" type="text" maxlength="45" placeholder="Faculty of Business" required></label>
+                    <label><span>Faculty Code <b aria-hidden="true">*</b></span><input name="faculty_code" type="text" maxlength="10" placeholder="BUS" required></label>
+                    <label>
+                        <span>Dean / Head</span>
+                        <select name="dean" required aria-describedby="deanLookupFeedback">
+                            <option value="">Select a lecturer</option>
+                            <?php foreach ($lecturerOptions as $lecturer): ?>
+                                <option value="<?= $lecturer['id'] ?>"><?= htmlspecialchars($lecturer['label'], ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php if ($lecturerLookupError !== ''): ?>
+                            <small id="deanLookupFeedback" class="text-[#b45b62]" role="alert"><?= htmlspecialchars($lecturerLookupError, ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php elseif ($lecturerOptions === []): ?>
+                            <small id="deanLookupFeedback" class="text-[#b45b62]" role="alert">No lecturers are available. Add a lecturer profile before assigning a Dean / Head.</small>
+                        <?php else: ?>
+                            <small id="deanLookupFeedback" class="text-[#89949b]">Select a lecturer to assign as Dean / Head.</small>
+                        <?php endif; ?>
+                    </label>
+                    <label><span>Contact Email</span><input name="email" type="email" maxlength="250" placeholder="business@yorkshire.edu"></label>
+                    <label><span>Contact Phone</span><input name="phone" type="tel" maxlength="10" placeholder="0712345678"></label>
+                    <label class="sm:col-span-2"><span>Description</span><textarea name="description" rows="3" maxlength="2000" placeholder="Brief description of the faculty"></textarea></label>
+                    <label><span>Status <b aria-hidden="true">*</b></span><select name="status" required><option value="Active" selected>Active</option><option value="Inactive">Inactive</option></select></label>
                 </div>
                 <p class="add-student-feedback" id="facultyFormFeedback" role="status" aria-live="polite"></p>
                 <div class="add-student-actions">
                     <button id="cancelFacultyForm" class="add-student-cancel" type="button">Cancel</button>
-                    <button id="saveFaculty" class="add-student-save" type="submit">Save Faculty</button>
+                    <button id="saveFaculty" class="add-student-save" type="submit">Add Faculty</button>
                 </div>
             </form>
         </div>
@@ -225,11 +302,12 @@ $faculty = [];
     <dialog class="add-student-modal" id="deleteFacultyModal" aria-labelledby="deleteFacultyModalTitle">
         <div class="add-student-modal-content">
             <button class="add-student-modal-close" id="deleteFacultyModalClose" type="button" aria-label="Close delete confirmation">&times;</button>
-            <header class="add-student-modal-header"><span class="add-student-modal-icon delete-student-icon" aria-hidden="true">&times;</span><div><h2 id="deleteFacultyModalTitle">Delete Faculty</h2><p id="deleteFacultyMessage">This action removes the faculty member from the frontend list.</p></div></header>
+            <header class="add-student-modal-header"><span class="add-student-modal-icon delete-student-icon" aria-hidden="true">&times;</span><div><h2 id="deleteFacultyModalTitle">Mark Faculty Inactive</h2><p id="deleteFacultyMessage">This keeps the faculty record and marks it inactive.</p></div></header>
             <p class="add-student-feedback" id="deleteFacultyFeedback" role="status" aria-live="polite"></p>
-            <div class="add-student-actions"><button id="cancelDeleteFaculty" class="add-student-cancel" type="button">Cancel</button><button id="confirmDeleteFaculty" class="add-student-save is-delete" type="button">Delete Faculty</button></div>
+            <div class="add-student-actions"><button id="cancelDeleteFaculty" class="add-student-cancel" type="button">Cancel</button><button id="confirmDeleteFaculty" class="add-student-save is-delete" type="button">Mark Inactive</button></div>
         </div>
     </dialog>
     <div id="facultyToast" class="student-page-toast hidden" role="status" aria-live="polite"></div>
+    <script>window.adminFacultyDirectory = <?= json_encode($facultyRecords, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
 </body>
 </html>

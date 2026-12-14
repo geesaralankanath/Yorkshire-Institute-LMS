@@ -9,6 +9,10 @@ if (!isset($_SESSION['admin_id'])) {
     exit;
 }
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 $adminName = 'Administrator';
 $adminEmail = isset($_SESSION['admin_email']) ? trim((string) $_SESSION['admin_email']) : '';
 
@@ -18,7 +22,6 @@ if ($adminEmail !== '') {
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
 
-$announcements = [];
 ?>
 
 <!DOCTYPE html>
@@ -33,9 +36,10 @@ $announcements = [];
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
     <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+    <script src="announcements.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/announcements.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
-<body class="admin-dashboard-page min-h-screen min-w-80 font-sans text-[#26323a] antialiased">
+<body class="admin-dashboard-page admin-announcements-page min-h-screen min-w-80 font-sans text-[#26323a] antialiased">
     <div id="adminSidebarBackdrop" class="fixed inset-0 z-40 hidden bg-[#071f32]/55 backdrop-blur-[2px] lg:hidden" aria-hidden="true"></div>
 
     <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 flex w-[238px] -translate-x-full flex-col border-r border-[#dde5e9] bg-[#f8fafb] px-3 py-4 shadow-xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none" aria-label="Admin navigation">
@@ -81,15 +85,12 @@ $announcements = [];
                 <div class="relative">
                     <button id="adminNotificationButton" class="admin-icon-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="adminNotificationPanel">
                         <img src="../icons/bell.svg" class="size-5" alt="" aria-hidden="true">
-                        <span class="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-[#f8fafb] bg-[#d3424d]"></span>
                     </button>
                     <div id="adminNotificationPanel" class="admin-popover absolute right-0 top-full mt-2 hidden w-80" role="region" aria-label="Notifications">
                         <div class="flex items-center justify-between border-b border-[#dde5e9] px-4 py-3">
                             <h2 class="text-[12px] font-semibold">Notifications</h2>
-                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]">3 new</span>
                         </div>
-                        <a href="#" class="admin-notification-item"><span class="admin-notification-icon bg-[#edf3f7] text-[#315d78]">1</span><span><strong>Scheduled announcement</strong><small>Fee payment reminder is due tomorrow.</small></span></a>
-                        <a href="#" class="admin-notification-item"><span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]">2</span><span><strong>Draft awaiting review</strong><small>Faculty Council agenda needs approval.</small></span></a>
+                        <p class="px-4 py-3 text-[10px] text-[#89949b]">Publication status is shown in the announcement directory.</p>
                     </div>
                 </div>
 
@@ -128,11 +129,15 @@ $announcements = [];
                 </button>
             </section>
 
+            <p class="mt-3 rounded-lg border border-[#dbe6ec] bg-[#f1f6f9] px-3 py-2 text-[10px] text-[#536d7c]">
+                The current database does not store audience targeting, views, drafts, or archive state. Publication status is derived from the publish and expiry dates.
+            </p>
+
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Announcement summary">
                 <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">PUBLISHED</p><strong id="publishedAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-green"><img src="../icons/announcement-megaphone.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Live institute notices</div></article>
                 <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">SCHEDULED</p><strong id="scheduledAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-gold"><img src="../icons/schedule.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Awaiting publication</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">DRAFTS</p><strong id="draftAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Unpublished communications</div></article>
-                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL VIEWS</p><strong id="viewsAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Across all published notices</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">EXPIRED</p><strong id="expiredAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-navy"><img src="../icons/assignment-outline.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Past their expiry date</div></article>
+                <article class="admin-summary-card"><div class="flex items-start justify-between"><div><div class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">TOTAL</div><strong id="totalAnnouncementStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/user.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Saved announcements</div></article>
             </section>
 
             <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
@@ -142,15 +147,15 @@ $announcements = [];
                     <div class="admin-student-toolbar border-t border-[#e2e8ec]">
                         <label class="admin-table-search">
                             <img src="../icons/search-rounded.svg" alt="" aria-hidden="true">
-                            <input id="announcementTableSearch" type="search" placeholder="Search title or author">
+                            <input id="announcementTableSearch" type="search" placeholder="Search title, author, or content">
                         </label>
                         <div class="admin-table-filters">
                             <select id="announcementStatusFilter" aria-label="Filter by announcement status">
                                 <option value="">All statuses</option>
                                 <option>Published</option>
                                 <option>Scheduled</option>
-                                <option>Draft</option>
-                                <option>Archived</option>
+                                <option>Expired</option>
+                                <option>Unscheduled</option>
                             </select>
                             <select id="announcementCategoryFilter" aria-label="Filter by category">
                                 <option value="">All categories</option>
@@ -175,23 +180,18 @@ $announcements = [];
 
                 <aside class="space-y-5">
                     <section class="admin-panel overflow-hidden">
-                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Publishing Overview</h3><p class="mt-0.5 text-[10px] text-[#89949b]">November communications</p></header>
+                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Publishing Overview</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Current announcement status</p></header>
                         <div class="border-t border-[#e2e8ec] p-4 space-y-3">
                             <div class="admin-announcement-stat"><div class="flex justify-between"><span>Published</span><strong id="publishedOverviewPercent">0%</strong></div><span><i id="publishedOverviewBar" style="width:0%"></i></span></div>
                             <div class="admin-announcement-stat"><div class="flex justify-between"><span>Scheduled</span><strong id="scheduledOverviewPercent">0%</strong></div><span><i id="scheduledOverviewBar" style="width:0%"></i></span></div>
-                            <div class="admin-announcement-stat"><div class="flex justify-between"><span>Draft</span><strong id="draftOverviewPercent">0%</strong></div><span><i id="draftOverviewBar" style="width:0%"></i></span></div>
+                            <div class="admin-announcement-stat"><div class="flex justify-between"><span>Expired</span><strong id="expiredOverviewPercent">0%</strong></div><span><i id="expiredOverviewBar" style="width:0%"></i></span></div>
                         </div>
                     </section>
 
                     <section class="admin-panel overflow-hidden">
-                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Audience Reach</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Latest published notice</p></header>
-                        <div class="border-t border-[#e2e8ec] p-4">
-                            <div id="audienceReachChart" class="admin-donut admin-announcement-donut" role="img" aria-label="Audience reach distribution"><div><strong id="audienceReachPercent">65%</strong><small>Students</small></div></div>
-                            <div class="mt-5 space-y-2.5 text-[9px]">
-                                <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#397050]"></i>Students</span><strong id="audienceStudentsCount">0</strong></div>
-                                <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#315d78]"></i>Faculty</span><strong id="audienceFacultyCount">0</strong></div>
-                                <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#d8ae4a]"></i>General Users</span><strong id="audienceGeneralCount">0</strong></div>
-                            </div>
+                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Announcement Types</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Saved announcements by type</p></header>
+                        <div id="announcementCategoryOverview" class="space-y-3 border-t border-[#e2e8ec] p-4">
+                            <p class="text-[9px] text-[#89949b]">No announcements yet.</p>
                         </div>
                     </section>
 
@@ -216,18 +216,17 @@ $announcements = [];
             <header><span class="schedule-modal-icon"><img src="../icons/announcement-megaphone.svg" alt="" width="22" height="22"></span><div><h2 id="announcementFormModalTitle">New Announcement</h2><p id="announcementFormModalSubtitle">Create or update an institute announcement.</p></div></header>
             <form id="announcementForm" novalidate>
                 <input type="hidden" name="announcement_id">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                 <div class="schedule-form-grid">
-                    <label><span>Announcement Title *</span><input name="title" type="text" maxlength="150" required></label>
+                    <label><span>Announcement Title *</span><input name="title" type="text" maxlength="45" required></label>
                     <label><span>Category *</span><select name="category" required><option value="">Select category</option><option>Academic</option><option>Event</option><option>Finance</option><option>Campus</option><option>Administration</option><option>General</option></select></label>
-                    <label><span>Author / Department *</span><input name="author" type="text" maxlength="100" required></label>
-                    <label><span>Target Audience *</span><select name="audience" required><option value="">Select audience</option><option>Students</option><option>Faculty</option><option>All Users</option></select></label>
                     <label class="schedule-grid-full"><span>Announcement Content *</span><textarea name="content" maxlength="2000" rows="5" required></textarea></label>
-                    <label><span>Publish Date and Time *</span><input name="publishAt" type="datetime-local" required></label>
-                    <label><span>Expiry Date</span><input name="expiryAt" type="date"></label>
-                    <label><span>Status *</span><select name="status" required><option>Draft</option><option>Scheduled</option><option>Published</option><option>Archived</option></select></label>
+                    <label><span>Publish Date and Time *</span><input name="publish_at" type="datetime-local" required></label>
+                    <label><span>Expiry Date</span><input name="expiry_at" type="date"></label>
                 </div>
+                <p class="mt-2 text-[9px] leading-relaxed text-[#75818a]">Schedule uses the selected future date and time. Publish Now uses the current time. The author is taken from your signed-in administrator account.</p>
                 <p id="announcementFormFeedback" class="schedule-feedback" role="status" aria-live="polite"></p>
-                <div class="schedule-actions"><button id="cancelAnnouncementForm" class="schedule-cancel" type="button">Cancel</button><button id="saveAnnouncementDraft" class="schedule-secondary" type="button">Save Draft</button><button id="scheduleAnnouncement" class="schedule-secondary" type="button">Schedule</button><button id="publishAnnouncementNow" class="schedule-save" type="button">Publish Now</button></div>
+                <div class="schedule-actions"><button id="cancelAnnouncementForm" class="schedule-cancel" type="button">Cancel</button><button id="scheduleAnnouncement" class="schedule-secondary" type="button">Schedule</button><button id="publishAnnouncementNow" class="schedule-save" type="button">Publish Now</button></div>
             </form>
         </div>
     </dialog>

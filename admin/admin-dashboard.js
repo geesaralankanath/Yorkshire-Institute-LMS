@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const studentPagination = document.getElementById('studentPagination');
     let studentPage = 1;
     const perPage = 8;
-    let students = [
+    const sampleStudents = [
         { initials:'AM', name:'Amaya Mitchell', id:'ST-2846', email:'amaya.mitchell@yorkshire.edu', phone:'+94 71 284 6001', program:'Business Management', year:'Year 3', date:'Nov 19, 2026', status:'Active' },
         { initials:'DR', name:'Daniel Roberts', id:'ST-2845', email:'daniel.roberts@yorkshire.edu', phone:'+94 71 284 5002', program:'Computer Science', year:'Year 2', date:'Nov 18, 2026', status:'Pending' },
         { initials:'SN', name:'Sophie Nguyen', id:'ST-2844', email:'sophie.nguyen@yorkshire.edu', phone:'+94 71 284 4003', program:'Economics', year:'Year 4', date:'Nov 18, 2026', status:'Active' },
@@ -99,6 +99,7 @@ document.addEventListener('DOMContentLoaded', function () {
         { initials:'ZA', name:'Zara Ahmed', id:'ST-2836', email:'zara.ahmed@yorkshire.edu', phone:'+94 71 283 6011', program:'Economics', year:'Year 3', date:'Nov 10, 2026', status:'Active' },
         { initials:'TW', name:'Thomas Walker', id:'ST-2835', email:'thomas.walker@yorkshire.edu', phone:'+94 71 283 5012', program:'Leadership Studies', year:'Year 2', date:'Nov 9, 2026', status:'Inactive' }
     ];
+    let students = Array.isArray(window.adminStudentDirectory) ? window.adminStudentDirectory : sampleStudents;
 
     function escapeHtml(value) {
         const element = document.createElement('span');
@@ -124,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const program = programFilter?.value || '';
         const status = statusFilter?.value || '';
         return students.filter(function (student) {
-            const matchesSearch = !query || [student.name, student.id, student.email].join(' ').toLowerCase().includes(query);
+            const matchesSearch = !query || [student.name, student.id, student.email, student.program].join(' ').toLowerCase().includes(query);
             const matchesProgram = !program || student.program === program;
             const matchesStatus = !status || student.status.toLowerCase() === status.toLowerCase();
             return matchesSearch && matchesProgram && matchesStatus;
@@ -159,9 +160,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }).join('');
 
         if (resultCount) {
-            resultCount.textContent = visible === tableRows.length
-                ? 'Showing 1–8 of 2,846 students'
-                : `Showing ${visible} matching student${visible === 1 ? '' : 's'}`;
+            resultCount.textContent = filtered.length === 0
+                ? 'No students found'
+                : `Showing ${start + 1}–${start + visible.length} of ${filtered.length} students`;
         }
         updateStudentStats();
     }
@@ -195,9 +196,10 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    if (studentTableBody) loadStudents();
+
     const facultySearch = document.getElementById('facultyTableSearch');
     const headerFacultySearch = document.getElementById('headerFacultySearch');
-    const departmentFilter = document.getElementById('departmentFilter');
     const facultyStatusFilter = document.getElementById('facultyStatusFilter');
     const clearFacultyFilters = document.getElementById('clearFacultyFilters');
     const facultyResultCount = document.getElementById('facultyResultCount');
@@ -205,20 +207,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const facultyPagination = document.getElementById('facultyPagination');
     let facultyPage = 1;
     const facultyPerPage = 8;
-    let faculty = [
-        { initials:'AV', name:'Dr. Alice Varrow', id:'FC-0186', email:'alice.varrow@yorkshire.edu', phone:'+94 71 018 6001', department:'Business Management', designation:'Professor', qualification:'PhD in Business Administration', joiningDate:'2020-02-10', courses:4, status:'Active' },
-        { initials:'RH', name:'Prof. Robert Henderson', id:'FC-0185', email:'robert.henderson@yorkshire.edu', phone:'+94 71 018 5002', department:'Economics', designation:'Associate Professor', qualification:'PhD in Economics', joiningDate:'2021-01-18', courses:3, status:'Active' },
-        { initials:'MT', name:'Dr. Marcus Thorne', id:'FC-0184', email:'marcus.thorne@yorkshire.edu', phone:'+94 71 018 4003', department:'Leadership Studies', designation:'Senior Lecturer', qualification:'PhD in Leadership', joiningDate:'2022-08-22', courses:3, status:'Active' },
-        { initials:'SJ', name:'Prof. Sarah Jenkins', id:'FC-0183', email:'sarah.jenkins@yorkshire.edu', phone:'+94 71 018 3004', department:'Economics', designation:'Professor', qualification:'DPhil in Economics', joiningDate:'2019-09-01', courses:2, status:'On Leave' },
-        { initials:'JW', name:'James Worthington', id:'FC-0182', email:'james.worthington@yorkshire.edu', phone:'+94 71 018 2005', department:'Leadership Studies', designation:'Lecturer', qualification:'MSc in Organizational Leadership', joiningDate:'2023-03-14', courses:5, status:'Active' },
-        { initials:'MC', name:'Dr. Michael Chan', id:'FC-0181', email:'michael.chan@yorkshire.edu', phone:'+94 71 018 1006', department:'Finance', designation:'Senior Lecturer', qualification:'PhD in Finance', joiningDate:'2021-11-08', courses:3, status:'Active' },
-        { initials:'ET', name:'Emma Thompson', id:'FC-0180', email:'emma.thompson@yorkshire.edu', phone:'+94 71 018 0007', department:'Business Management', designation:'Lecturer', qualification:'MSc in Management', joiningDate:'2026-11-03', courses:2, status:'Pending' },
-        { initials:'RV', name:'Dr. Robert Vance', id:'FC-0179', email:'robert.vance@yorkshire.edu', phone:'+94 71 017 9008', department:'Marketing', designation:'Associate Professor', qualification:'PhD in Marketing', joiningDate:'2020-06-15', courses:4, status:'Active' },
-        { initials:'LN', name:'Dr. Laura Nguyen', id:'FC-0178', email:'laura.nguyen@yorkshire.edu', phone:'+94 71 017 8009', department:'Computer Science', designation:'Senior Lecturer', qualification:'PhD in Computer Science', joiningDate:'2026-11-12', courses:3, status:'Active' },
-        { initials:'DK', name:'David Kim', id:'FC-0177', email:'david.kim@yorkshire.edu', phone:'+94 71 017 7010', department:'Finance', designation:'Lecturer', qualification:'MSc in Accounting', joiningDate:'2026-10-25', courses:2, status:'Active' },
-        { initials:'GP', name:'Grace Patel', id:'FC-0176', email:'grace.patel@yorkshire.edu', phone:'+94 71 017 6011', department:'Marketing', designation:'Lecturer', qualification:'MSc in Digital Marketing', joiningDate:'2026-11-20', courses:2, status:'Active' },
-        { initials:'HB', name:'Henry Brown', id:'FC-0175', email:'henry.brown@yorkshire.edu', phone:'+94 71 017 5012', department:'Computer Science', designation:'Professor', qualification:'PhD in Information Systems', joiningDate:'2018-07-09', courses:4, status:'On Leave' }
-    ];
+    let faculty = Array.isArray(window.adminFacultyDirectory) ? window.adminFacultyDirectory : [];
 
     function closeFacultyMenus(exceptMenu) {
         document.querySelectorAll('.faculty-action-menu').forEach(function (menu) {
@@ -231,23 +220,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function getFilteredFaculty() {
         const query = (headerFacultySearch?.value || facultySearch?.value || '').trim().toLowerCase();
-        const department = departmentFilter?.value || '';
         const status = facultyStatusFilter?.value || '';
         return faculty.filter(function (member) {
-            const matchesSearch = !query || [member.name, member.id, member.email, member.department].join(' ').toLowerCase().includes(query);
-            const matchesDepartment = !department || member.department === department;
+            const matchesSearch = !query || [member.name, member.code, member.dean, member.email].join(' ').toLowerCase().includes(query);
             const matchesStatus = !status || member.status === status;
-            return matchesSearch && matchesDepartment && matchesStatus;
+            return matchesSearch && matchesStatus;
         });
     }
 
     function updateFacultyStats() {
-        const departments = new Set(faculty.map(function (member) { return member.department; }));
         document.getElementById('totalFacultyStat').textContent = faculty.length.toLocaleString();
         document.getElementById('activeFacultyStat').textContent = faculty.filter(function (member) { return member.status === 'Active'; }).length.toLocaleString();
-        document.getElementById('facultyDepartmentStat').textContent = departments.size.toLocaleString();
-        document.getElementById('newFacultyStat').textContent = faculty.filter(function (member) {
-            return member.joiningDate.startsWith('2026-11');
+        document.getElementById('facultyDeanStat').textContent = faculty.filter(function (member) { return member.dean.trim() !== ''; }).length.toLocaleString();
+        document.getElementById('facultyDescriptionStat').textContent = faculty.filter(function (member) {
+            return member.description.trim() !== '';
         }).length.toLocaleString();
     }
 
@@ -261,17 +247,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
         facultyTableBody.innerHTML = visible.map(function (member) {
             return `<tr data-faculty-id="${escapeHtml(member.id)}">
-                <td><div class="flex items-center gap-2.5"><span class="admin-avatar">${escapeHtml(member.initials)}</span><span><strong>${escapeHtml(member.name)}</strong><small>${escapeHtml(member.email)}</small></span></div></td>
-                <td><strong class="admin-id">${escapeHtml(member.id)}</strong></td>
-                <td>${escapeHtml(member.department)}</td><td>${escapeHtml(member.designation)}</td><td>${(member.courses || 0)}</td>
+                <td><div class="flex items-center gap-2.5"><span class="admin-avatar">${escapeHtml(member.initials)}</span><span><strong>${escapeHtml(member.name)}</strong><small>${escapeHtml(member.description || 'Academic faculty')}</small></span></div></td>
+                <td><strong class="admin-id">${escapeHtml(member.code)}</strong></td>
+                <td>${escapeHtml(member.dean || '—')}</td>
+                <td><span>${escapeHtml(member.email || '—')}</span><small>${escapeHtml(member.phone || '')}</small></td>
                 <td><span class="admin-status ${statusClass(member.status)}">${escapeHtml(member.status)}</span></td>
-                <td><div class="faculty-row-action-wrap"><button class="admin-row-action faculty-row-action" type="button" data-faculty-id="${escapeHtml(member.id)}" aria-expanded="false">•••</button><div class="faculty-action-menu hidden" role="menu"><button type="button" data-action="view" role="menuitem">View Faculty</button><button type="button" data-action="edit" role="menuitem">Edit Faculty</button><button type="button" data-action="delete" role="menuitem" class="is-danger">Delete Faculty</button></div></div></td>
+                <td><div class="faculty-row-action-wrap"><button class="admin-row-action faculty-row-action" type="button" data-faculty-id="${escapeHtml(member.id)}" aria-expanded="false">•••</button><div class="faculty-action-menu hidden" role="menu"><button type="button" data-action="view" role="menuitem">View Faculty</button><button type="button" data-action="edit" role="menuitem">Edit Faculty</button><button type="button" data-action="deactivate" role="menuitem" class="is-danger" ${member.status === 'Inactive' ? 'disabled' : ''}>${member.status === 'Inactive' ? 'Already Inactive' : 'Mark Inactive'}</button></div></div></td>
             </tr>`;
         }).join('');
 
+        if (filtered.length === 0) {
+            facultyTableBody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-[#89949b]">No faculties found. Add a faculty such as Business or Engineering.</td></tr>';
+        }
+
         if (facultyResultCount) {
             facultyResultCount.textContent = filtered.length === 0
-                ? 'No faculty found'
+                ? 'No faculties found'
                 : `Showing ${start + 1}–${Math.min(start + facultyPerPage, filtered.length)} of ${filtered.length} faculty members`;
         }
 
@@ -289,9 +280,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
                 facultyPagination.appendChild(button);
             };
-            addButton('←', facultyPage - 1, false, facultyPage === 1);
-            for (let page = 1; page <= pages; page += 1) addButton(String(page), page, page === facultyPage, false);
-            addButton('→', facultyPage + 1, false, facultyPage === pages);
+            if (filtered.length > 0) {
+                addButton('←', facultyPage - 1, false, facultyPage === 1);
+                for (let page = 1; page <= pages; page += 1) addButton(String(page), page, page === facultyPage, false);
+                addButton('→', facultyPage + 1, false, facultyPage === pages);
+            }
         }
         updateFacultyStats();
     }
@@ -301,7 +294,7 @@ document.addEventListener('DOMContentLoaded', function () {
         loadFaculty();
     }
 
-    [facultySearch, headerFacultySearch, departmentFilter, facultyStatusFilter].forEach(function (control) {
+    [facultySearch, headerFacultySearch, facultyStatusFilter].forEach(function (control) {
         if (!control) return;
         control.addEventListener(control.tagName === 'SELECT' ? 'change' : 'input', filterFaculty);
     });
@@ -314,7 +307,6 @@ document.addEventListener('DOMContentLoaded', function () {
         clearFacultyFilters.addEventListener('click', function () {
             if (facultySearch) facultySearch.value = '';
             if (headerFacultySearch) headerFacultySearch.value = '';
-            if (departmentFilter) departmentFilter.value = '';
             if (facultyStatusFilter) facultyStatusFilter.value = '';
             filterFaculty();
         });
@@ -332,16 +324,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const coursePagination = document.getElementById('coursePagination');
     let coursePage = 1;
     const coursePerPage = 8;
-    let courses = [
-        { code:'MGT401', title:'Management Theory & Organizational Behavior', description:'Examines organizational behavior and modern management theory.', department:'Management', lecturer:'Dr. Alice Varrow', students:286, modules:24, credits:15, duration:'14 weeks', startDate:'2026-09-07', endDate:'2026-12-18', status:'Active', year:'2026/27' },
-        { code:'ECON202', title:'Macroeconomic Analysis', description:'Analyzes national economies, policy, inflation and growth.', department:'Economics', lecturer:'Prof. Robert Henderson', students:218, modules:18, credits:12, duration:'12 weeks', startDate:'2026-09-07', endDate:'2026-12-04', status:'Active', year:'2026/27' },
-        { code:'LEAD305', title:'Leadership Development', description:'Develops strategic leadership and team management skills.', department:'Leadership', lecturer:'Dr. Marcus Thorne', students:164, modules:12, credits:10, duration:'10 weeks', startDate:'2026-09-14', endDate:'2026-11-27', status:'Active', year:'2026/27' },
-        { code:'FIN201', title:'Corporate Finance & Risk', description:'Introduces corporate finance, investment and risk management.', department:'Finance', lecturer:'Dr. Michael Chan', students:192, modules:20, credits:15, duration:'14 weeks', startDate:'2026-09-07', endDate:'2026-12-18', status:'Active', year:'2026/27' },
-        { code:'COMM110', title:'Business Communication', description:'Covers professional written and verbal business communication.', department:'Management', lecturer:'Emma Thompson', students:248, modules:10, credits:8, duration:'8 weeks', startDate:'2025-09-08', endDate:'2025-11-07', status:'Archived', year:'2025/26' },
-        { code:'MKT301', title:'Strategic Marketing', description:'Strategic planning for modern marketing organizations.', department:'Marketing', lecturer:'Dr. Robert Vance', students:0, modules:18, credits:12, duration:'12 weeks', startDate:'2026-10-01', endDate:'2026-12-18', status:'Draft', year:'2026/27' },
-        { code:'MCS102', title:'Mathematics for Computer Science', description:'Discrete mathematics and analytical methods for computing.', department:'Computer Science', lecturer:'Prof. Sarah Jenkins', students:173, modules:16, credits:12, duration:'12 weeks', startDate:'2026-09-07', endDate:'2026-12-04', status:'Active', year:'2026/27' },
-        { code:'HRM215', title:'Human Resource Management', description:'Human resources planning, recruitment and performance.', department:'Management', lecturer:'James Worthington', students:135, modules:14, credits:10, duration:'10 weeks', startDate:'2026-09-14', endDate:'2026-11-27', status:'Pending', year:'2026/27' }
-    ];
+    let courses = [];
+    let courseStats = null;
 
     function closeCourseMenus(exceptMenu) {
         document.querySelectorAll('.course-action-menu').forEach(function (menu) {
@@ -367,16 +351,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function updateCourseStats() {
-        const active = courses.filter(function (course) { return course.status === 'Active'; }).length;
-        const inactive = courses.length - active;
-        const enrolments = courses.reduce(function (total, course) { return total + (Number(course.students) || 0); }, 0);
-        document.getElementById('totalCourseStat').textContent = courses.length.toLocaleString();
-        document.getElementById('activeCourseStat').textContent = active.toLocaleString();
-        document.getElementById('inactiveCourseStat').textContent = inactive.toLocaleString();
-        document.getElementById('totalEnrollmentStat').textContent = enrolments.toLocaleString();
+        if (!courseStats) return;
+        document.getElementById('totalCourseStat').textContent = Number(courseStats.total_courses).toLocaleString();
+        document.getElementById('activeCourseStat').textContent = Number(courseStats.active_courses).toLocaleString();
+        document.getElementById('inactiveCourseStat').textContent = Number(courseStats.inactive_courses).toLocaleString();
+        document.getElementById('totalEnrollmentStat').textContent = Number(courseStats.programme_students).toLocaleString();
     }
 
-    function loadCourses() {
+    function renderCourses() {
         if (!courseTableBody) return;
         const filtered = getFilteredCourses();
         const pages = Math.max(1, Math.ceil(filtered.length / coursePerPage));
@@ -386,8 +368,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         courseTableBody.innerHTML = visible.map(function (course) {
             return `<tr data-course-code="${escapeHtml(course.code)}">
-                <td><div class="flex items-center gap-2.5"><span class="admin-course-icon">${escapeHtml(course.code.slice(0, 2))}</span><span><strong>${escapeHtml(course.title)}</strong><small>${escapeHtml(course.year)} academic year</small></span></div></td>
-                <td><strong class="admin-id">${escapeHtml(course.code)}</strong></td><td>${escapeHtml(course.department)}</td><td>${escapeHtml(course.lecturer)}</td><td>${Number(course.students) || 0}</td><td>${Number(course.modules) || 0}</td>
+                <td><div class="flex items-center gap-2.5"><span class="admin-course-icon">${escapeHtml(course.code.slice(0, 2))}</span><span><strong>${escapeHtml(course.title)}</strong><small>${escapeHtml(course.academicPeriods || course.duration)}</small></span></div></td>
+                <td><strong class="admin-id">${escapeHtml(course.code)}</strong></td><td>${escapeHtml(course.department || '—')}</td><td>${escapeHtml(course.lecturer || '—')}</td><td>${Number(course.students) || 0}</td><td>${Number(course.credits) || 0}</td>
                 <td><span class="admin-status ${statusClass(course.status)}">${escapeHtml(course.status)}</span></td>
                 <td><div class="course-row-action-wrap"><button class="admin-row-action course-row-action" type="button" data-course-code="${escapeHtml(course.code)}" aria-expanded="false">•••</button><div class="course-action-menu hidden" role="menu"><button type="button" data-action="view" role="menuitem">View Course</button><button type="button" data-action="edit" role="menuitem">Edit Course</button><button type="button" data-action="delete" role="menuitem" class="is-danger">Delete Course</button></div></div></td>
             </tr>`;
@@ -407,7 +389,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 button.textContent = label;
                 button.disabled = !!disabled;
                 if (active) button.className = 'is-active';
-                button.addEventListener('click', function () { coursePage = page; loadCourses(); });
+                button.addEventListener('click', function () { coursePage = page; renderCourses(); });
                 coursePagination.appendChild(button);
             };
             addButton('←', coursePage - 1, false, coursePage === 1);
@@ -415,21 +397,66 @@ document.addEventListener('DOMContentLoaded', function () {
             addButton('→', coursePage + 1, false, coursePage === pages);
         }
 
-        if (courseLecturerFilter) {
-            const selected = courseLecturerFilter.value;
-            const lecturers = [...new Set(courses.map(function (course) { return course.lecturer; }))].sort();
-            courseLecturerFilter.innerHTML = '<option value="">All lecturers</option>' +
-                lecturers.map(function (lecturer) {
-                    return `<option value="${escapeHtml(lecturer)}">${escapeHtml(lecturer)}</option>`;
-                }).join('');
-            courseLecturerFilter.value = selected;
-        }
         updateCourseStats();
+    }
+
+    function setCourseFilterOptions(select, label, values) {
+        if (!select) return;
+        const selected = select.value;
+        select.replaceChildren(new Option(label, ''));
+        values.forEach(function (value) {
+            select.add(new Option(value, value));
+        });
+        select.value = values.includes(selected) ? selected : '';
+    }
+
+    function setCourseFormOptions(select, label, options) {
+        if (!select) return;
+        const selected = select.value;
+        select.replaceChildren(new Option(label, ''));
+        options.forEach(function (option) {
+            select.add(new Option(option.name, String(option.id)));
+        });
+        select.value = options.some(function (option) { return String(option.id) === selected; }) ? selected : '';
+    }
+
+    async function loadCourses() {
+        if (!courseTableBody) return;
+        courseTableBody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-[#7d8993]">Loading courses…</td></tr>';
+        try {
+            const response = await fetch('process/course-list-process.php', {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' }
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success || !Array.isArray(result.courses) ||
+                !Array.isArray(result.departments) || !Array.isArray(result.statuses) || !result.stats ||
+                !Array.isArray(result.department_options) || !Array.isArray(result.status_options) ||
+                !Array.isArray(result.lecturers)) {
+                throw new Error(result.message || 'Course records could not be loaded.');
+            }
+
+            courses = result.courses;
+            courseStats = result.stats;
+            setCourseFilterOptions(courseDepartmentFilter, 'All departments', result.departments);
+            setCourseFilterOptions(courseStatusFilter, 'All statuses', result.statuses);
+            const lecturers = [...new Set(courses.map(function (course) { return course.lecturer; }).filter(Boolean))].sort();
+            setCourseFilterOptions(courseLecturerFilter, 'All lecturers', lecturers);
+            setCourseFormOptions(courseForm?.elements.department_id, 'Select department', result.department_options);
+            setCourseFormOptions(courseForm?.elements.lecturer_id, 'Select lecturer', result.lecturers);
+            setCourseFormOptions(courseForm?.elements.status_id, 'Select status', result.status_options);
+            renderCourses();
+        } catch (error) {
+            console.error('Course dashboard load failed:', error);
+            courseTableBody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-[#a33b43]">Courses could not be loaded. Refresh the page to try again.</td></tr>';
+            if (courseResultCount) courseResultCount.textContent = 'Course data is unavailable';
+        }
     }
 
     function filterCourses() {
         coursePage = 1;
-        loadCourses();
+        renderCourses();
     }
 
     [courseSearch, headerCourseSearch, courseDepartmentFilter, courseStatusFilter].forEach(function (control) {
@@ -457,58 +484,168 @@ document.addEventListener('DOMContentLoaded', function () {
     const attendanceSearch = document.getElementById('attendanceTableSearch');
     const headerAttendanceSearch = document.getElementById('headerAttendanceSearch');
     const attendanceStatusFilter = document.getElementById('attendanceStatusFilter');
-    const attendanceCourseFilter = document.getElementById('attendanceCourseFilter');
-    const attendanceLecturerFilter = document.getElementById('attendanceLecturerFilter');
+    const attendanceRegisterFilter = document.getElementById('attendanceRegisterFilter');
     const attendanceDateFilter = document.getElementById('attendanceDateFilter');
+    const attendanceCourseSelect = document.getElementById('attendanceCourseSelect');
+    const attendanceCoursePreview = document.getElementById('attendanceCoursePreview');
+    const startAttendanceForm = document.getElementById('startAttendanceForm');
+    const startAttendanceButton = document.getElementById('startAttendanceButton');
+    const attendanceFormFeedback = document.getElementById('attendanceFormFeedback');
+    const attendanceFormModal = document.getElementById('attendanceFormModal');
+    const attendanceLiveSession = document.getElementById('attendanceLiveSession');
+    const attendanceSessionStatus = document.getElementById('attendanceSessionStatus');
+    const attendanceTimer = document.getElementById('attendanceTimer');
+    const liveAttendanceTitle = document.getElementById('liveAttendanceTitle');
+    const liveAttendanceMeta = document.getElementById('liveAttendanceMeta');
+    const liveAttendanceRows = document.getElementById('liveAttendanceRows');
+    const liveMarkedCount = document.getElementById('liveMarkedCount');
+    const endAttendanceButton = document.getElementById('endAttendanceButton');
     const clearAttendanceFilters = document.getElementById('clearAttendanceFilters');
     const attendanceResultCount = document.getElementById('attendanceResultCount');
     const attendanceTableBody = document.getElementById('attendanceTableBody');
     const attendancePagination = document.getElementById('attendancePagination');
     let attendancePage = 1;
     const attendancePerPage = 8;
-    let attendanceRecords = [
-        { id:'ATT-1001', student:'Amaya Mitchell', studentId:'ST-2846', course:'Management Theory', courseCode:'MGT401', lecturer:'Dr. Alice Varrow', date:'2026-11-19', status:'Present' },
-        { id:'ATT-1002', student:'Daniel Roberts', studentId:'ST-2845', course:'Management Theory', courseCode:'MGT401', lecturer:'Dr. Alice Varrow', date:'2026-11-19', status:'Late' },
-        { id:'ATT-1003', student:'Sophie Nguyen', studentId:'ST-2844', course:'Macroeconomic Analysis', courseCode:'ECON202', lecturer:'Prof. Robert Henderson', date:'2026-11-19', status:'Present' },
-        { id:'ATT-1004', student:'James Lewis', studentId:'ST-2843', course:'Leadership Development', courseCode:'LEAD305', lecturer:'Dr. Marcus Thorne', date:'2026-11-19', status:'Absent' },
-        { id:'ATT-1005', student:'Olivia Parker', studentId:'ST-2842', course:'Corporate Finance & Risk', courseCode:'FIN201', lecturer:'Dr. Michael Chan', date:'2026-11-19', status:'Present' },
-        { id:'ATT-1006', student:'Ethan Williams', studentId:'ST-2841', course:'Mathematics for Computer Science', courseCode:'MCS102', lecturer:'Prof. Sarah Jenkins', date:'2026-11-19', status:'Present' },
-        { id:'ATT-1007', student:'Isabella Chen', studentId:'ST-2840', course:'Business Communication', courseCode:'COMM110', lecturer:'Emma Thompson', date:'2026-11-19', status:'Late' },
-        { id:'ATT-1008', student:'Noah Bennett', studentId:'ST-2839', course:'Macroeconomic Analysis', courseCode:'ECON202', lecturer:'Prof. Robert Henderson', date:'2026-11-18', status:'Absent' },
-        { id:'ATT-1009', student:'Mia Harris', studentId:'ST-2838', course:'Management Theory', courseCode:'MGT401', lecturer:'Dr. Alice Varrow', date:'2026-11-18', status:'Present' },
-        { id:'ATT-1010', student:'Lucas Turner', studentId:'ST-2837', course:'Mathematics for Computer Science', courseCode:'MCS102', lecturer:'Prof. Sarah Jenkins', date:'2026-11-18', status:'Present' }
-    ];
-
-    function closeAttendanceMenus(exceptMenu) {
-        document.querySelectorAll('.attendance-action-menu').forEach(function (menu) {
-            if (menu !== exceptMenu) menu.classList.add('hidden');
-        });
-        document.querySelectorAll('.attendance-row-action').forEach(function (button) {
-            if (button.nextElementSibling !== exceptMenu) button.setAttribute('aria-expanded', 'false');
-        });
-    }
+    let attendanceRecords = [];
+    let attendanceStudents = [];
+    let attendanceOfferings = [];
+    let attendanceActiveRegister = null;
+    let attendanceEnding = false;
+    let attendanceEndsAt = 0;
+    let attendanceTimerId = null;
+    let attendanceLoadVersion = 0;
 
     function getFilteredAttendance() {
         const query = (headerAttendanceSearch?.value || attendanceSearch?.value || '').trim().toLowerCase();
-        const course = attendanceCourseFilter?.value || '';
-        const lecturer = attendanceLecturerFilter?.value || '';
+        const registerId = attendanceRegisterFilter?.value || '';
         const date = attendanceDateFilter?.value || '';
         const status = attendanceStatusFilter?.value || '';
         return attendanceRecords.filter(function (record) {
-            const matchesSearch = !query || [record.student, record.studentId, record.course, record.courseCode].join(' ').toLowerCase().includes(query);
-            const matchesCourse = !course || record.courseCode === course;
-            const matchesLecturer = !lecturer || record.lecturer === lecturer;
+            const matchesSearch = !query || [record.student, record.studentId, record.registerId, record.course].join(' ').toLowerCase().includes(query);
+            const matchesRegister = !registerId || String(record.registerId) === registerId;
             const matchesDate = !date || record.date === date;
             const matchesStatus = !status || record.status === status;
-            return matchesSearch && matchesCourse && matchesLecturer && matchesDate && matchesStatus;
+            return matchesSearch && matchesRegister && matchesDate && matchesStatus;
         });
+    }
+
+    function setAttendanceCourseOptions(selectedOfferingId) {
+        if (!attendanceCourseSelect) return;
+        const selected = attendanceActiveRegister
+            ? String(attendanceActiveRegister.offeringId)
+            : String(selectedOfferingId || attendanceCourseSelect.value || '');
+        attendanceCourseSelect.innerHTML = '<option value="">Select course</option>' +
+            attendanceOfferings.map(function (offering) {
+                return '<option value="' + escapeHtml(offering.id) + '">' + escapeHtml(offering.label) + '</option>';
+            }).join('');
+        if (attendanceOfferings.some(function (offering) { return String(offering.id) === selected; })) {
+            attendanceCourseSelect.value = selected;
+        }
+        attendanceCourseSelect.disabled = Boolean(attendanceActiveRegister);
+        const offering = attendanceOfferings.find(function (item) {
+            return String(item.id) === attendanceCourseSelect.value;
+        });
+        if (attendanceCoursePreview) {
+            attendanceCoursePreview.textContent = offering
+                ? offering.programme + ' · ' + attendanceStudents.length + ' active programme students. Session duration: 30 minutes.'
+                : 'No course offerings are available for attendance.';
+        }
+        if (startAttendanceButton) {
+            startAttendanceButton.disabled = Boolean(attendanceActiveRegister) || !offering;
+        }
+        if (markAttendanceButton) {
+            markAttendanceButton.disabled = Boolean(attendanceActiveRegister);
+            markAttendanceButton.textContent = attendanceActiveRegister ? 'Attendance Active' : 'Start Attendance';
+        }
+        if (attendanceSessionStatus) {
+            attendanceSessionStatus.innerHTML = attendanceActiveRegister
+                ? '<i class="size-2 rounded-full bg-[#397050]"></i> Attendance active'
+                : '<i class="size-2 rounded-full bg-[#9aa6ac]"></i> Attendance not started';
+        }
+    }
+
+    function renderLiveAttendance() {
+        if (!attendanceLiveSession) return;
+        if (!attendanceActiveRegister) {
+            attendanceLiveSession.classList.add('hidden');
+            if (attendanceTimerId) window.clearInterval(attendanceTimerId);
+            attendanceTimerId = null;
+            setAttendanceCourseOptions();
+            return;
+        }
+
+        const offering = attendanceOfferings.find(function (item) {
+            return Number(item.id) === Number(attendanceActiveRegister.offeringId);
+        });
+        attendanceLiveSession.classList.remove('hidden');
+        if (liveAttendanceTitle) liveAttendanceTitle.textContent = offering ? offering.course : 'Attendance session';
+        if (liveAttendanceMeta) {
+            liveAttendanceMeta.textContent = (offering ? offering.programme + ' / ' + offering.academicPeriod : '')
+                + ' · Register #' + attendanceActiveRegister.id + ' · Started ' + attendanceActiveRegister.openedAt;
+        }
+
+        const markedStudents = new Set(attendanceRecords
+            .filter(function (record) { return Number(record.registerId) === Number(attendanceActiveRegister.id); })
+            .map(function (record) { return Number(record.studentProfileId); }));
+        const markedCount = markedStudents.size;
+        if (liveMarkedCount) liveMarkedCount.textContent = markedCount + ' / ' + attendanceStudents.length + ' marked';
+        if (liveAttendanceRows) {
+            liveAttendanceRows.innerHTML = attendanceStudents.length
+                ? attendanceStudents.map(function (student) {
+                    const record = attendanceRecords.find(function (item) {
+                        return Number(item.registerId) === Number(attendanceActiveRegister.id) &&
+                            Number(item.studentProfileId) === Number(student.id);
+                    });
+                    return '<tr>' +
+                        '<td><strong>' + escapeHtml(student.name) + '</strong></td>' +
+                        '<td><strong class="admin-id">' + escapeHtml(student.studentNumber) + '</strong></td>' +
+                        '<td><select class="attendance-mark-status h-9 rounded-lg border border-[#d6dee4] bg-white px-2 text-[9px]" data-attendance-status="' + escapeHtml(student.id) + '" aria-label="Attendance status for ' + escapeHtml(student.name) + '">' +
+                        '<option value="">Select status</option>' +
+                        ['Present', 'Absent', 'Late'].map(function (status) {
+                            return '<option' + (record && record.status === status ? ' selected' : '') + '>' + status + '</option>';
+                        }).join('') +
+                        '</select></td>' +
+                        '<td><button type="button" class="admin-outline-button px-3" data-mark-student="' + escapeHtml(student.id) + '"' +
+                        (record ? '' : ' disabled') + '>' +
+                        (record ? 'Update' : 'Mark') + '</button></td>' +
+                        '</tr>';
+                }).join('')
+                : '<tr><td colspan="4" class="px-4 py-6 text-center text-[10px] text-[#89949b]">No active students are attached to this course programme.</td></tr>';
+        }
+
+        setAttendanceCourseOptions(attendanceActiveRegister.offeringId);
+        startAttendanceTimer();
+    }
+
+    function startAttendanceTimer() {
+        if (attendanceTimerId) window.clearInterval(attendanceTimerId);
+        attendanceEndsAt = Date.now() + Math.max(0, Number(attendanceActiveRegister.remainingSeconds) || 0) * 1000;
+        const updateTimer = function () {
+            const remaining = Math.max(0, Math.ceil((attendanceEndsAt - Date.now()) / 1000));
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+            if (attendanceTimer) {
+                attendanceTimer.textContent = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0') + ' remaining';
+            }
+            if (remaining === 0) {
+                window.clearInterval(attendanceTimerId);
+                attendanceTimerId = null;
+                endAttendanceSession(true);
+            }
+        };
+        updateTimer();
+        if (attendanceActiveRegister && !attendanceTimerId) {
+            attendanceTimerId = window.setInterval(updateTimer, 1000);
+        }
     }
 
     function updateAttendanceStats() {
         const present = attendanceRecords.filter(function (record) { return record.status === 'Present'; }).length;
         const absent = attendanceRecords.filter(function (record) { return record.status === 'Absent'; }).length;
         const late = attendanceRecords.filter(function (record) { return record.status === 'Late'; }).length;
+        const statusTotal = present + absent + late;
         const attendance = attendanceRecords.length ? ((present + late) / attendanceRecords.length * 100).toFixed(1) : '0.0';
+        const presentPercentage = statusTotal ? (present / statusTotal * 100).toFixed(1) : '0.0';
         document.getElementById('totalAttendanceStat').textContent = attendanceRecords.length.toLocaleString();
         document.getElementById('presentAttendanceStat').textContent = present.toLocaleString();
         document.getElementById('absentLateAttendanceStat').textContent = absent + ' / ' + late;
@@ -520,19 +657,31 @@ document.addEventListener('DOMContentLoaded', function () {
         if (presentLegend) presentLegend.textContent = present;
         if (absentLegend) absentLegend.textContent = absent;
         if (lateLegend) lateLegend.textContent = late;
-        if (donutPercent) donutPercent.textContent = attendance + '%';
+        if (donutPercent) donutPercent.textContent = presentPercentage + '%';
+        const donut = document.getElementById('attendanceDonut');
+        if (donut) {
+            const presentStop = statusTotal ? present / statusTotal * 100 : 0;
+            const absentStop = statusTotal ? (present + absent) / statusTotal * 100 : 0;
+            donut.style.setProperty('--attendance-present-stop', presentStop + '%');
+            donut.style.setProperty('--attendance-absent-stop', absentStop + '%');
+            donut.classList.toggle('is-empty', statusTotal === 0);
+            donut.setAttribute(
+                'aria-label',
+                'Attendance status distribution: ' + present + ' present, ' + absent + ' absent, ' + late + ' late.'
+            );
+        }
 
-        const summary = document.getElementById('attendanceCourseSummary');
+        const summary = document.getElementById('attendanceRegisterSummary');
         if (summary) {
-            const byCourse = [...new Set(attendanceRecords.map(function (record) { return record.courseCode; }))].map(function (code) {
-                const records = attendanceRecords.filter(function (record) { return record.courseCode === code; });
-                const presentCount = records.filter(function (record) { return record.status === 'Present'; }).length;
-                const lateCount = records.filter(function (record) { return record.status === 'Late'; }).length;
-                const course = records[0];
-                const percent = records.length ? Math.round((presentCount + lateCount) / records.length * 100) : 0;
-                return `<div><span>${escapeHtml(course.courseCode)} ${escapeHtml(course.course)}</span><strong>${percent}%</strong></div>`;
+            const registerIds = [...new Set(attendanceRecords.map(function (record) { return record.registerId; }))];
+            const registerSummary = registerIds.map(function (registerId) {
+                const records = attendanceRecords.filter(function (record) { return record.registerId === registerId; });
+                const attended = records.filter(function (record) { return record.status === 'Present' || record.status === 'Late'; }).length;
+                const percent = records.length ? Math.round(attended / records.length * 100) : 0;
+                return '<div class="flex justify-between gap-2"><span>Register #' + escapeHtml(registerId) + ' · ' + records.length + ' marks</span><strong>' + percent + '%</strong></div>';
             }).join('');
-            summary.innerHTML = '<p class="mb-1 text-[8px] font-bold tracking-[.35px] text-[#89949b]">ATTENDANCE BY COURSE</p>' + byCourse;
+            summary.innerHTML = '<p class="mb-1 text-[8px] font-bold tracking-[.35px] text-[#89949b]">ATTENDANCE BY REGISTER</p>' +
+                (registerSummary || '<p class="text-[9px] text-[#89949b]">No attendance marks yet.</p>');
         }
     }
 
@@ -543,14 +692,18 @@ document.addEventListener('DOMContentLoaded', function () {
         attendancePage = Math.min(attendancePage, pages);
         const start = (attendancePage - 1) * attendancePerPage;
         const visible = filtered.slice(start, start + attendancePerPage);
-        attendanceTableBody.innerHTML = visible.map(function (record) {
-            return `<tr data-attendance-id="${escapeHtml(record.id)}">
-                <td><div class="flex items-center gap-2.5"><span class="admin-avatar">${escapeHtml(record.student.split(' ').map(function (part) { return part[0]; }).join('').slice(0,2))}</span><span><strong>${escapeHtml(record.student)}</strong></span></div></td>
-                <td><strong class="admin-id">${escapeHtml(record.studentId)}</strong></td><td><strong class="block">${escapeHtml(record.course)}</strong><small>${escapeHtml(record.courseCode)}</small></td><td>${escapeHtml(record.lecturer)}</td><td>${escapeHtml(record.date)}</td>
-                <td><span class="admin-status ${statusClass(record.status)}">${escapeHtml(record.status)}</span></td>
-                <td><div class="attendance-row-action-wrap"><button class="admin-row-action attendance-row-action" type="button" data-attendance-id="${escapeHtml(record.id)}" aria-expanded="false">•••</button><div class="attendance-action-menu hidden" role="menu"><button type="button" data-action="view" role="menuitem">View Attendance</button><button type="button" data-action="edit" role="menuitem">Edit Attendance</button><button type="button" data-action="delete" role="menuitem" class="is-danger">Delete Attendance</button></div></div></td>
-            </tr>`;
-        }).join('');
+        attendanceTableBody.innerHTML = visible.length
+            ? visible.map(function (record) {
+                const initials = record.student.split(' ').map(function (part) { return part[0]; }).join('').slice(0, 2);
+                return `<tr>
+                    <td><div class="flex items-center gap-2.5"><span class="admin-avatar">${escapeHtml(initials)}</span><span><strong>${escapeHtml(record.student)}</strong></span></div></td>
+                    <td><strong class="admin-id">${escapeHtml(record.studentId)}</strong></td>
+                    <td><strong>${escapeHtml(record.course || 'Register #' + record.registerId)}</strong></td>
+                    <td>${escapeHtml(record.openedAt || '—')}</td>
+                    <td><span class="admin-status ${statusClass(record.status)}">${escapeHtml(record.status || 'Unmarked')}</span></td>
+                </tr>`;
+            }).join('')
+            : '<tr><td colspan="5" class="px-4 py-6 text-center text-[10px] text-[#89949b]">No attendance marks found.</td></tr>';
         if (attendanceResultCount) {
             attendanceResultCount.textContent = filtered.length === 0
                 ? 'No attendance records found'
@@ -569,23 +722,41 @@ document.addEventListener('DOMContentLoaded', function () {
             for (let page = 1; page <= pages; page += 1) addButton(String(page), page, page === attendancePage, false);
             addButton('→', attendancePage + 1, false, attendancePage === pages);
         }
-        if (attendanceCourseFilter) {
-            const selected = attendanceCourseFilter.value;
-            const courses = [...new Map(attendanceRecords.map(function (record) { return [record.courseCode, record.course]; })).entries()];
-            attendanceCourseFilter.innerHTML = '<option value="">All courses</option>' + courses.map(function (entry) {
-                return `<option value="${escapeHtml(entry[0])}">${escapeHtml(entry[1])}</option>`;
-            }).join('');
-            attendanceCourseFilter.value = selected;
-        }
-        if (attendanceLecturerFilter) {
-            const selected = attendanceLecturerFilter.value;
-            const lecturers = [...new Set(attendanceRecords.map(function (record) { return record.lecturer; }))].sort();
-            attendanceLecturerFilter.innerHTML = '<option value="">All lecturers</option>' + lecturers.map(function (lecturer) {
-                return `<option value="${escapeHtml(lecturer)}">${escapeHtml(lecturer)}</option>`;
-            }).join('');
-            attendanceLecturerFilter.value = selected;
-        }
         updateAttendanceStats();
+    }
+
+    async function loadAttendanceData(offeringId) {
+        if (!attendanceTableBody) return false;
+        const requestVersion = ++attendanceLoadVersion;
+        try {
+            const query = offeringId ? '?offering_id=' + encodeURIComponent(offeringId) : '';
+            const response = await fetch('process/attendance-process.php' + query, {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' }
+            });
+            const result = await response.json();
+            if (requestVersion !== attendanceLoadVersion) return false;
+            if (!response.ok || !result.success || !Array.isArray(result.students) ||
+                !Array.isArray(result.offerings) || !Array.isArray(result.records) ||
+                !Object.prototype.hasOwnProperty.call(result, 'activeRegister')) {
+                throw new Error(result.message || 'Attendance data could not be loaded.');
+            }
+            attendanceStudents = result.students;
+            attendanceOfferings = result.offerings;
+            attendanceRecords = result.records;
+            attendanceActiveRegister = result.activeRegister;
+            setAttendanceCourseOptions(result.selectedOfferingId);
+            renderLiveAttendance();
+            loadAttendance();
+            return true;
+        } catch (error) {
+            if (requestVersion !== attendanceLoadVersion) return false;
+            console.error('Attendance load failed:', error);
+            attendanceTableBody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-[10px] text-[#a94f55]">Attendance data could not be loaded. Refresh the page to try again.</td></tr>';
+            if (attendanceResultCount) attendanceResultCount.textContent = error.message || 'Attendance data could not be loaded.';
+            return false;
+        }
     }
 
     function filterAttendance() {
@@ -593,7 +764,7 @@ document.addEventListener('DOMContentLoaded', function () {
         loadAttendance();
     }
 
-    [attendanceSearch, headerAttendanceSearch, attendanceStatusFilter, attendanceCourseFilter, attendanceLecturerFilter, attendanceDateFilter].forEach(function (control) {
+    [attendanceSearch, headerAttendanceSearch, attendanceStatusFilter, attendanceRegisterFilter, attendanceDateFilter].forEach(function (control) {
         if (!control) return;
         control.addEventListener(control.tagName === 'SELECT' || control.tagName === 'INPUT' && control.type === 'date' ? 'change' : 'input', filterAttendance);
     });
@@ -606,14 +777,13 @@ document.addEventListener('DOMContentLoaded', function () {
             if (attendanceSearch) attendanceSearch.value = '';
             if (headerAttendanceSearch) headerAttendanceSearch.value = '';
             if (attendanceStatusFilter) attendanceStatusFilter.value = '';
-            if (attendanceCourseFilter) attendanceCourseFilter.value = '';
-            if (attendanceLecturerFilter) attendanceLecturerFilter.value = '';
+            if (attendanceRegisterFilter) attendanceRegisterFilter.value = '';
             if (attendanceDateFilter) attendanceDateFilter.value = '';
             filterAttendance();
         });
     }
-    if (attendanceTableBody) loadAttendance();
 
+    if (!document.body.classList.contains('admin-examinations-page')) {
     const examSearch = document.getElementById('examTableSearch');
     const headerExamSearch = document.getElementById('headerExamSearch');
     const examStatusFilter = document.getElementById('examStatusFilter');
@@ -1109,6 +1279,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     if (examTableBody) renderExamTable();
+
+    }
 
     const transactionSearch = document.getElementById('transactionTableSearch');
     const headerTransactionSearch = document.getElementById('headerTransactionSearch');
@@ -1655,6 +1827,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (transactionTableBody) renderTransactions();
 
+    if (!document.body.classList.contains('admin-announcements-page')) {
     const announcementSearch = document.getElementById('announcementTableSearch');
     const headerAnnouncementSearch = document.getElementById('headerAnnouncementSearch');
     const announcementStatusFilter = document.getElementById('announcementStatusFilter');
@@ -2028,6 +2201,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }, 30000);
 
     if (announcementList) renderAnnouncements();
+    }
 
     const settingsTabs = Array.from(document.querySelectorAll('[data-settings-tab]'));
     const settingsPanels = Array.from(document.querySelectorAll('[data-settings-panel]'));
@@ -2044,7 +2218,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     const saveSettingsButton = document.getElementById('saveSettingsButton');
-    if (saveSettingsButton) {
+    if (saveSettingsButton && !document.body.classList.contains('admin-settings-page')) {
         saveSettingsButton.addEventListener('click', function () {
             const original = saveSettingsButton.innerHTML;
             saveSettingsButton.innerHTML = '<span aria-hidden="true">&#10003;</span> Changes Saved';
@@ -2072,13 +2246,20 @@ document.addEventListener('DOMContentLoaded', function () {
         if (addStudentFeedback) addStudentFeedback.textContent = '';
     }
 
+    function openAddStudentModal() {
+        if (!addStudentModal) return;
+        document.body.classList.add('modal-open');
+        addStudentModal.showModal();
+        const firstInput = addStudentModal.querySelector('input:not([type="hidden"])');
+        if (firstInput) window.setTimeout(function () { firstInput.focus(); }, 0);
+    }
+
     if (addStudentButton && addStudentModal) {
-        addStudentButton.addEventListener('click', function () {
-            document.body.classList.add('modal-open');
-            addStudentModal.showModal();
-            const firstInput = addStudentModal.querySelector('input');
-            if (firstInput) window.setTimeout(function () { firstInput.focus(); }, 0);
-        });
+        addStudentButton.addEventListener('click', openAddStudentModal);
+    }
+
+    if (addStudentModal && addStudentModal.dataset.openOnLoad === 'true') {
+        openAddStudentModal();
     }
 
     if (addStudentClose) addStudentClose.addEventListener('click', closeAddStudentModal);
@@ -2098,34 +2279,62 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             addStudentFeedback.textContent = '';
+            addStudentFeedback.className = 'add-student-feedback';
+            addStudentFeedback.setAttribute('role', 'status');
             saveAddStudent.disabled = true;
-            saveAddStudent.textContent = 'Saving...';
+            saveAddStudent.setAttribute('aria-busy', 'true');
+            let succeeded = false;
 
-            const data = new FormData(addStudentForm);
-            const name = String(data.get('name')).trim();
-            const nameParts = name.split(/\s+/);
-            const idNumber = Math.max(2835, ...students.map(function (student) {
-                const match = student.id.match(/(\d+)$/);
-                return match ? Number(match[1]) : 2834;
-            })) + 1;
-            students.unshift({
-                initials: (nameParts[0]?.[0] || '') + (nameParts[1]?.[0] || ''),
-                name: name,
-                id: 'ST-' + String(idNumber),
-                email: String(data.get('email')).trim(),
-                phone: String(data.get('phone')).trim(),
-                program: String(data.get('programme')),
-                year: String(data.get('academic_year')),
-                date: 'Nov 24, 2026',
-                status: String(data.get('status')).replace(/^\w/, function (letter) { return letter.toUpperCase(); })
-            });
-            addStudentFeedback.textContent = 'Student added successfully.';
-            addStudentFeedback.className = 'add-student-feedback is-success';
-            studentPage = 1;
-            loadStudents();
-            saveAddStudent.disabled = false;
-            saveAddStudent.textContent = 'Save Student';
-            window.setTimeout(closeAddStudentModal, 900);
+            try {
+                const response = await fetch(addStudentForm.action, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    body: new FormData(addStudentForm),
+                    credentials: 'same-origin'
+                });
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    throw new Error('The server returned an invalid response.');
+                }
+
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    addStudentFeedback.textContent = result.message || 'The student account could not be created.';
+                    addStudentFeedback.classList.add('is-error');
+                    addStudentFeedback.setAttribute('role', 'alert');
+                    return;
+                }
+
+                if (!result.student || typeof result.student.id !== 'string') {
+                    throw new Error('The server response did not include the created student.');
+                }
+
+                students.unshift(result.student);
+                studentPage = 1;
+                if (tableSearch) tableSearch.value = '';
+                if (headerSearch) headerSearch.value = '';
+                if (programFilter) programFilter.value = '';
+                if (statusFilter) statusFilter.value = '';
+                loadStudents();
+                addStudentForm.reset();
+                addStudentFeedback.textContent = result.message || 'Student account created successfully.';
+                addStudentFeedback.classList.add('is-success');
+                succeeded = true;
+                saveAddStudent.disabled = false;
+                saveAddStudent.removeAttribute('aria-busy');
+                saveAddStudent.textContent = 'Create Student';
+            } catch (error) {
+                addStudentFeedback.textContent = 'Unable to create the student account. Please try again.';
+                addStudentFeedback.classList.add('is-error');
+                addStudentFeedback.setAttribute('role', 'alert');
+                console.error('Student account creation request failed:', error);
+            } finally {
+                if (!succeeded) {
+                    saveAddStudent.disabled = false;
+                    saveAddStudent.removeAttribute('aria-busy');
+                    saveAddStudent.textContent = 'Create Student';
+                }
+            }
         });
     }
 
@@ -2133,6 +2342,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const viewStudentModalClose = document.getElementById('viewStudentModalClose');
     const closeViewStudent = document.getElementById('closeViewStudent');
     const studentDetails = document.getElementById('studentDetails');
+    const studentViewFeedback = document.getElementById('studentViewFeedback');
     const editStudentModal = document.getElementById('editStudentModal');
     const editStudentModalClose = document.getElementById('editStudentModalClose');
     const cancelEditStudent = document.getElementById('cancelEditStudent');
@@ -2142,6 +2352,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const deleteStudentModal = document.getElementById('deleteStudentModal');
     const deleteStudentModalClose = document.getElementById('deleteStudentModalClose');
     const cancelDeleteStudent = document.getElementById('cancelDeleteStudent');
+    const deleteStudentForm = document.getElementById('deleteStudentForm');
     const confirmDeleteStudent = document.getElementById('confirmDeleteStudent');
     const deleteStudentMessage = document.getElementById('deleteStudentMessage');
     const deleteStudentFeedback = document.getElementById('deleteStudentFeedback');
@@ -2165,6 +2376,138 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function getStudent(studentNumber) {
         return students.find(function (student) { return student.id === studentNumber; }) || null;
+    }
+
+    function setEditStudentField(fieldName, value) {
+        const field = editStudentForm?.elements.namedItem(fieldName);
+        if (field) field.value = value === null || value === undefined ? '' : String(value);
+    }
+
+    async function loadStudentForView(student) {
+        if (!viewStudentModal || !studentDetails || !studentViewFeedback) return;
+
+        studentDetails.innerHTML = '';
+        studentViewFeedback.textContent = 'Loading student details...';
+        studentViewFeedback.className = 'add-student-feedback';
+        studentViewFeedback.setAttribute('role', 'status');
+        document.body.classList.add('modal-open');
+        viewStudentModal.showModal();
+
+        try {
+            const profileId = Number(student?.student_profile_id);
+            if (!Number.isInteger(profileId) || profileId < 1) {
+                throw new Error('Student profile ID is unavailable.');
+            }
+
+            const response = await fetch(
+                'process/student-record-process.php?student_profile_id=' + encodeURIComponent(String(profileId)),
+                {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin'
+                }
+            );
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('The server returned an invalid response.');
+            }
+
+            const result = await response.json();
+            if (!response.ok || !result.success || !result.student) {
+                studentViewFeedback.textContent = result.message || 'Student details could not be loaded.';
+                studentViewFeedback.classList.add('is-error');
+                studentViewFeedback.setAttribute('role', 'alert');
+                return;
+            }
+
+            const record = result.student;
+            const details = [
+                ['Student ID', record.student_number],
+                ['Student Name', record.first_name + ' ' + record.last_name],
+                ['Email', record.email],
+                ['Phone', record.phone],
+                ['Date of Birth', record.dob],
+                ['Emergency Contact', record.emergency_contact],
+                ['Programme', record.programme],
+                ['Intake', record.intake],
+                ['Academic Status', record.academic_status],
+                ['Expected Completion Year', record.expected_Completion_year],
+                ['Account Status', record.account_status],
+                ['Registered', student.date]
+            ];
+            studentDetails.innerHTML = details.map(function (item) {
+                return `<div><span>${escapeHtml(item[0])}</span><strong>${escapeHtml(item[1] || '—')}</strong></div>`;
+            }).join('');
+            studentViewFeedback.textContent = '';
+        } catch (error) {
+            studentViewFeedback.textContent = 'Student details could not be loaded. Please try again.';
+            studentViewFeedback.classList.add('is-error');
+            studentViewFeedback.setAttribute('role', 'alert');
+            console.error('Student detail request failed:', error);
+        }
+    }
+
+    async function loadStudentForEdit(student) {
+        if (!editStudentForm || !editStudentModal || !editStudentFeedback || !saveEditStudent) return;
+
+        editStudentForm.reset();
+        editStudentFeedback.textContent = 'Loading student details...';
+        editStudentFeedback.className = 'add-student-feedback';
+        editStudentFeedback.setAttribute('role', 'status');
+        saveEditStudent.disabled = true;
+        saveEditStudent.setAttribute('aria-busy', 'true');
+        document.body.classList.add('modal-open');
+        editStudentModal.showModal();
+
+        try {
+            const profileId = Number(student?.student_profile_id);
+            if (!Number.isInteger(profileId) || profileId < 1) {
+                throw new Error('Student profile ID is unavailable.');
+            }
+
+            const response = await fetch(
+                editStudentForm.getAttribute('action') + '?student_profile_id=' + encodeURIComponent(String(profileId)),
+                {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin'
+                }
+            );
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('The server returned an invalid response.');
+            }
+
+            const result = await response.json();
+            if (!response.ok || !result.success || !result.student) {
+                editStudentFeedback.textContent = result.message || 'Student details could not be loaded.';
+                editStudentFeedback.classList.add('is-error');
+                editStudentFeedback.setAttribute('role', 'alert');
+                return;
+            }
+
+            const record = result.student;
+            setEditStudentField('student_profile_id', record.student_profile_id);
+            setEditStudentField('student_number_display', record.student_number);
+            setEditStudentField('first_name', record.first_name);
+            setEditStudentField('last_name', record.last_name);
+            setEditStudentField('email', record.email);
+            setEditStudentField('phone', record.phone);
+            setEditStudentField('dob', record.dob);
+            setEditStudentField('emergency_contact', record.emergency_contact);
+            setEditStudentField('programme_id', record.programme_id);
+            setEditStudentField('intake_id', record.intake_id);
+            setEditStudentField('academic_status_id', record.academic_status_id);
+            setEditStudentField('expected_completion_year', record.expected_Completion_year);
+            setEditStudentField('account_status', record.account_status);
+            editStudentFeedback.textContent = '';
+        } catch (error) {
+            editStudentFeedback.textContent = 'Student details could not be loaded. Please try again.';
+            editStudentFeedback.classList.add('is-error');
+            editStudentFeedback.setAttribute('role', 'alert');
+            console.error('Student detail request failed:', error);
+        } finally {
+            saveEditStudent.disabled = false;
+            saveEditStudent.removeAttribute('aria-busy');
+        }
     }
 
     document.addEventListener('click', function (event) {
@@ -2193,50 +2536,33 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (action === 'view') {
                 const student = getStudent(studentNumber);
-                if (student && studentDetails) {
-                        const details = [
-                            ['Student Name', student.name],
-                            ['Student ID', student.id],
-                            ['Email', student.email],
-                            ['Phone', student.phone],
-                            ['Programme', student.program],
-                            ['Academic Year', student.year],
-                            ['Account Status', student.status],
-                            ['Registered', student.date]
-                        ];
-                        studentDetails.innerHTML = details.map(function (item) {
-                            return `<div><span>${escapeHtml(item[0])}</span><strong>${escapeHtml(item[1] || '—')}</strong></div>`;
-                        }).join('');
-                    document.body.classList.add('modal-open');
-                    viewStudentModal?.showModal();
-                }
+                if (student) loadStudentForView(student);
             }
 
             if (action === 'edit') {
                 const student = getStudent(studentNumber);
-                if (student && editStudentForm) {
-                    editStudentForm.elements.student_number.value = student.id;
-                    editStudentForm.elements.name.value = student.name;
-                    editStudentForm.elements.email.value = student.email;
-                    editStudentForm.elements.phone.value = student.phone;
-                    editStudentForm.elements.programme.value = student.program;
-                    editStudentForm.elements.academic_year.value = student.year;
-                    editStudentForm.elements.status.value = student.status.toLowerCase();
-                    editStudentForm.elements.password.value = '';
-                    if (editStudentFeedback) {
-                        editStudentFeedback.textContent = '';
-                        editStudentFeedback.className = 'add-student-feedback';
-                    }
-                    document.body.classList.add('modal-open');
-                    editStudentModal?.showModal();
-                }
+                if (student) loadStudentForEdit(student);
             }
 
             if (action === 'delete') {
-                if (deleteStudentMessage) deleteStudentMessage.textContent = `Permanently delete student ${studentNumber}? This cannot be undone.`;
+                const student = getStudent(studentNumber);
+                if (deleteStudentMessage) {
+                    deleteStudentMessage.textContent = `Mark student ${studentNumber} inactive? Their record will be retained.`;
+                }
                 if (deleteStudentFeedback) {
                     deleteStudentFeedback.textContent = '';
                     deleteStudentFeedback.className = 'add-student-feedback';
+                    deleteStudentFeedback.setAttribute('role', 'status');
+                }
+                if (deleteStudentForm) {
+                    deleteStudentForm.reset();
+                    const profileIdField = deleteStudentForm.elements.namedItem('student_profile_id');
+                    if (profileIdField) profileIdField.value = student?.student_profile_id ? String(student.student_profile_id) : '';
+                }
+                if (confirmDeleteStudent) {
+                    const profileId = Number(student?.student_profile_id);
+                    confirmDeleteStudent.disabled = !Number.isInteger(profileId) || profileId < 1;
+                    confirmDeleteStudent.textContent = 'Mark Inactive';
                 }
                 document.body.classList.add('modal-open');
                 deleteStudentModal?.showModal();
@@ -2268,51 +2594,126 @@ document.addEventListener('DOMContentLoaded', function () {
                 editStudentForm.reportValidity();
                 return;
             }
+
             saveEditStudent.disabled = true;
+            saveEditStudent.setAttribute('aria-busy', 'true');
             saveEditStudent.textContent = 'Saving...';
             editStudentFeedback.textContent = '';
-            const studentNumber = editStudentForm.elements.student_number.value;
-            const student = getStudent(studentNumber);
-            if (!student) {
-                editStudentFeedback.textContent = 'Student not found.';
-                editStudentFeedback.className = 'add-student-feedback is-error';
+            editStudentFeedback.className = 'add-student-feedback';
+            editStudentFeedback.setAttribute('role', 'status');
+
+            try {
+                const response = await fetch(editStudentForm.getAttribute('action'), {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    body: new FormData(editStudentForm),
+                    credentials: 'same-origin'
+                });
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    throw new Error('The server returned an invalid response.');
+                }
+
+                const result = await response.json();
+                if (!response.ok || !result.success || !result.student) {
+                    editStudentFeedback.textContent = result.message || 'Student details could not be saved.';
+                    editStudentFeedback.classList.add('is-error');
+                    editStudentFeedback.setAttribute('role', 'alert');
+                    return;
+                }
+
+                const updated = result.student;
+                const student = getStudent(selectedStudentNumber);
+                if (!student) {
+                    editStudentFeedback.textContent = 'The updated record is no longer in the directory. Refresh the page and try again.';
+                    editStudentFeedback.classList.add('is-error');
+                    editStudentFeedback.setAttribute('role', 'alert');
+                    return;
+                }
+
+                student.id = updated.student_number;
+                student.initials = (updated.first_name[0] || '') + (updated.last_name[0] || '');
+                student.name = updated.first_name + ' ' + updated.last_name;
+                student.email = updated.email;
+                student.phone = updated.phone;
+                student.program = updated.programme;
+                student.year = 'Expected ' + updated.expected_Completion_year;
+                student.status = updated.account_status.replace(/^\w/, function (letter) { return letter.toUpperCase(); });
+                loadStudents();
+                editStudentFeedback.textContent = result.message || 'Student details updated successfully.';
+                editStudentFeedback.classList.add('is-success');
+                showStudentToast('Student details updated successfully.', false);
+            } catch (error) {
+                editStudentFeedback.textContent = 'Student details could not be saved. Please try again.';
+                editStudentFeedback.classList.add('is-error');
+                editStudentFeedback.setAttribute('role', 'alert');
+                console.error('Student update request failed:', error);
+            } finally {
                 saveEditStudent.disabled = false;
+                saveEditStudent.removeAttribute('aria-busy');
                 saveEditStudent.textContent = 'Save Changes';
-                return;
             }
-            const name = editStudentForm.elements.name.value.trim();
-            const nameParts = name.split(/\s+/);
-            student.name = name;
-            student.initials = (nameParts[0]?.[0] || '') + (nameParts[1]?.[0] || '');
-            student.email = editStudentForm.elements.email.value.trim();
-            student.phone = editStudentForm.elements.phone.value.trim();
-            student.program = editStudentForm.elements.programme.value;
-            student.year = editStudentForm.elements.academic_year.value;
-            student.status = editStudentForm.elements.status.value.replace(/^\w/, function (letter) { return letter.toUpperCase(); });
-            editStudentFeedback.textContent = 'Student details updated successfully.';
-            editStudentFeedback.className = 'add-student-feedback is-success';
-            loadStudents();
-            showStudentToast('Student details updated successfully.', false);
-            saveEditStudent.disabled = false;
-            saveEditStudent.textContent = 'Save Changes';
-            window.setTimeout(function () { closeDialog(editStudentModal); }, 700);
         });
     }
 
-    if (confirmDeleteStudent) {
-        confirmDeleteStudent.addEventListener('click', async function () {
-            if (!selectedStudentNumber) return;
+    if (deleteStudentForm && deleteStudentFeedback && confirmDeleteStudent) {
+        deleteStudentForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const student = getStudent(selectedStudentNumber);
+            const profileId = Number(deleteStudentForm.elements.namedItem('student_profile_id')?.value);
+            if (!student || !Number.isInteger(profileId) || profileId < 1) {
+                deleteStudentFeedback.textContent = 'Select a valid student record.';
+                deleteStudentFeedback.className = 'add-student-feedback is-error';
+                deleteStudentFeedback.setAttribute('role', 'alert');
+                return;
+            }
+
             confirmDeleteStudent.disabled = true;
-            confirmDeleteStudent.textContent = 'Deleting...';
-            if (deleteStudentFeedback) deleteStudentFeedback.textContent = '';
-            students = students.filter(function (student) {
-                return student.id !== selectedStudentNumber;
-            });
-            loadStudents();
-            showStudentToast('Student deleted successfully.', false);
-            closeDialog(deleteStudentModal);
-            confirmDeleteStudent.disabled = false;
-            confirmDeleteStudent.textContent = 'Delete Student';
+            confirmDeleteStudent.setAttribute('aria-busy', 'true');
+            confirmDeleteStudent.textContent = 'Marking Inactive...';
+            deleteStudentFeedback.textContent = '';
+            deleteStudentFeedback.className = 'add-student-feedback';
+            deleteStudentFeedback.setAttribute('role', 'status');
+            let succeeded = false;
+
+            try {
+                const response = await fetch(deleteStudentForm.getAttribute('action'), {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    body: new FormData(deleteStudentForm),
+                    credentials: 'same-origin'
+                });
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    throw new Error('The server returned an invalid response.');
+                }
+
+                const result = await response.json();
+                if (!response.ok || !result.success || !result.student) {
+                    deleteStudentFeedback.textContent = result.message || 'The student account could not be marked inactive.';
+                    deleteStudentFeedback.classList.add('is-error');
+                    deleteStudentFeedback.setAttribute('role', 'alert');
+                    return;
+                }
+
+                student.status = String(result.student.account_status).replace(/^\w/, function (letter) { return letter.toUpperCase(); });
+                loadStudents();
+                deleteStudentFeedback.textContent = result.message || 'Student account marked inactive. The record has been retained.';
+                deleteStudentFeedback.classList.add('is-success');
+                succeeded = true;
+                confirmDeleteStudent.textContent = 'Marked Inactive';
+            } catch (error) {
+                deleteStudentFeedback.textContent = 'The student account could not be marked inactive. Please try again.';
+                deleteStudentFeedback.classList.add('is-error');
+                deleteStudentFeedback.setAttribute('role', 'alert');
+                console.error('Student deactivation request failed:', error);
+            } finally {
+                confirmDeleteStudent.removeAttribute('aria-busy');
+                if (!succeeded) {
+                    confirmDeleteStudent.disabled = false;
+                    confirmDeleteStudent.textContent = 'Mark Inactive';
+                }
+            }
         });
     }
 
@@ -2366,9 +2767,10 @@ document.addEventListener('DOMContentLoaded', function () {
         addFacultyButton.addEventListener('click', function () {
             facultyEditMode = false;
             if (facultyFormModalTitle) facultyFormModalTitle.textContent = 'Add Faculty';
-            if (facultyFormModalSubtitle) facultyFormModalSubtitle.textContent = 'Create a new faculty profile.';
-            if (saveFaculty) saveFaculty.textContent = 'Save Faculty';
+            if (facultyFormModalSubtitle) facultyFormModalSubtitle.textContent = 'Create an academic faculty such as Business or Engineering.';
+            if (saveFaculty) saveFaculty.textContent = 'Add Faculty';
             if (facultyForm) facultyForm.reset();
+            if (facultyForm?.elements.faculty_code) facultyForm.elements.faculty_code.readOnly = false;
             if (facultyFormFeedback) {
                 facultyFormFeedback.textContent = '';
                 facultyFormFeedback.className = 'add-student-feedback';
@@ -2422,10 +2824,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (action === 'view') {
                 if (facultyDetails) {
                     const details = [
-                        ['Full Name', member.name], ['Faculty ID', member.id], ['Email', member.email],
-                        ['Phone Number', member.phone], ['Department', member.department],
-                        ['Designation', member.designation], ['Qualification', member.qualification],
-                        ['Joining Date', member.joiningDate], ['Status', member.status], ['Courses', member.courses]
+                        ['Faculty Name', member.name], ['Faculty Code', member.code], ['Dean / Head', member.dean],
+                        ['Contact Email', member.email], ['Contact Phone', member.phone],
+                        ['Description', member.description], ['Status', member.status]
                     ];
                     facultyDetails.innerHTML = details.map(function (item) {
                         return `<div><span>${escapeHtml(item[0])}</span><strong>${escapeHtml(item[1] || '—')}</strong></div>`;
@@ -2437,18 +2838,18 @@ document.addEventListener('DOMContentLoaded', function () {
             if (action === 'edit') {
                 facultyEditMode = true;
                 if (facultyFormModalTitle) facultyFormModalTitle.textContent = 'Edit Faculty';
-                if (facultyFormModalSubtitle) facultyFormModalSubtitle.textContent = 'Update the selected faculty profile.';
+                if (facultyFormModalSubtitle) facultyFormModalSubtitle.textContent = 'Update the selected academic faculty.';
                 if (saveFaculty) saveFaculty.textContent = 'Save Changes';
                 if (facultyForm) {
+                    facultyForm.reset();
                     facultyForm.elements.faculty_id.value = member.id;
-                    facultyForm.elements.name.value = member.name;
-                    facultyForm.elements.id.value = member.id;
+                    facultyForm.elements.faculty_name.value = member.name;
+                    facultyForm.elements.faculty_code.value = member.code;
+                    facultyForm.elements.faculty_code.readOnly = true;
+                    facultyForm.elements.dean.value = String(member.deanId || '');
                     facultyForm.elements.email.value = member.email;
                     facultyForm.elements.phone.value = member.phone;
-                    facultyForm.elements.department.value = member.department;
-                    facultyForm.elements.designation.value = member.designation;
-                    facultyForm.elements.qualification.value = member.qualification;
-                    facultyForm.elements.joining_date.value = member.joiningDate;
+                    facultyForm.elements.description.value = member.description;
                     facultyForm.elements.status.value = member.status;
                 }
                 if (facultyFormFeedback) {
@@ -2458,12 +2859,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 openFacultyDialog(facultyFormModal);
             }
 
-            if (action === 'delete') {
-                if (deleteFacultyMessage) deleteFacultyMessage.textContent = `Remove ${member.name} (${member.id}) from the faculty list?`;
+            if (action === 'deactivate') {
+                if (deleteFacultyMessage) deleteFacultyMessage.textContent = `Mark ${member.name} (${member.code}) inactive? The faculty record will be kept.`;
                 if (deleteFacultyFeedback) {
                     deleteFacultyFeedback.textContent = '';
                     deleteFacultyFeedback.className = 'add-student-feedback';
                 }
+                if (confirmDeleteFaculty) confirmDeleteFaculty.textContent = 'Mark Inactive';
                 openFacultyDialog(deleteFacultyModal);
             }
             return;
@@ -2473,7 +2875,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     if (facultyForm) {
-        facultyForm.addEventListener('submit', function (event) {
+        facultyForm.addEventListener('submit', async function (event) {
             event.preventDefault();
             if (!facultyForm.checkValidity()) {
                 facultyForm.reportValidity();
@@ -2481,58 +2883,129 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const data = new FormData(facultyForm);
-            const name = String(data.get('name')).trim();
-            const nameParts = name.split(/\s+/);
-            const facultyId = String(data.get('id')).trim();
-            const duplicate = faculty.find(function (member) {
-                return member.id.toLowerCase() === facultyId.toLowerCase() &&
-                    (!facultyEditMode || member.id !== String(data.get('faculty_id')));
-            });
-            if (duplicate) {
+            const code = String(data.get('faculty_code')).trim().toUpperCase();
+            if (!facultyEditMode) {
+                data.set('faculty_code', code);
+            }
+
+            if (facultyFormFeedback) {
+                facultyFormFeedback.textContent = '';
+                facultyFormFeedback.className = 'add-student-feedback';
+            }
+            saveFaculty.disabled = true;
+            saveFaculty.setAttribute('aria-busy', 'true');
+
+            try {
+                const endpoint = facultyEditMode
+                    ? 'process/update-faculty-process.php'
+                    : 'process/add-faculty-process.php';
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    body: data,
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin'
+                });
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    throw new Error('The server returned an invalid response.');
+                }
+
+                const result = await response.json();
+                if (!response.ok || !result.success || !result.faculty) {
+                    if (facultyFormFeedback) {
+                        facultyFormFeedback.textContent = result.message || 'The faculty could not be added.';
+                        facultyFormFeedback.className = 'add-student-feedback is-error';
+                    }
+                    return;
+                }
+
+                if (facultyEditMode) {
+                    const existingIndex = faculty.findIndex(function (member) {
+                        return member.id === String(data.get('faculty_id'));
+                    });
+                    if (existingIndex >= 0) faculty[existingIndex] = result.faculty;
+                    else faculty.unshift(result.faculty);
+                    showFacultyToast(result.message || 'Faculty updated successfully.', false);
+                } else {
+                    faculty.unshift(result.faculty);
+                    facultyPage = 1;
+                    showFacultyToast(result.message || 'Faculty added successfully.', false);
+                }
+                loadFaculty();
+                closeFacultyDialog(facultyFormModal);
+                facultyForm.reset();
+                facultyEditMode = false;
+                facultyForm.elements.faculty_code.readOnly = false;
+            } catch (error) {
+                console.error('Faculty save request failed:', error);
                 if (facultyFormFeedback) {
-                    facultyFormFeedback.textContent = 'That Faculty ID is already in use.';
+                    facultyFormFeedback.textContent = error instanceof Error
+                        ? error.message
+                        : 'The faculty could not be saved. Please try again.';
                     facultyFormFeedback.className = 'add-student-feedback is-error';
                 }
-                return;
+            } finally {
+                saveFaculty.disabled = false;
+                saveFaculty.removeAttribute('aria-busy');
             }
-
-            const memberData = {
-                name: name,
-                initials: ((nameParts[0]?.[0] || '') + (nameParts[1]?.[0] || '')).toUpperCase(),
-                id: facultyId,
-                email: String(data.get('email')).trim(),
-                phone: String(data.get('phone')).trim(),
-                department: String(data.get('department')),
-                designation: String(data.get('designation')),
-                qualification: String(data.get('qualification')).trim(),
-                joiningDate: String(data.get('joining_date')),
-                courses: 0,
-                status: String(data.get('status'))
-            };
-
-            if (facultyEditMode) {
-                const originalId = String(data.get('faculty_id'));
-                const member = getFacultyMember(originalId);
-                if (!member) return;
-                const courseCount = member.courses || 0;
-                Object.assign(member, memberData, { courses: courseCount });
-                showFacultyToast('Faculty details updated successfully.', false);
-            } else {
-                faculty.unshift(memberData);
-                facultyPage = 1;
-                showFacultyToast('Faculty added successfully.', false);
-            }
-            loadFaculty();
-            closeFacultyDialog(facultyFormModal);
         });
     }
 
     if (confirmDeleteFaculty) {
-        confirmDeleteFaculty.addEventListener('click', function () {
-            faculty = faculty.filter(function (member) { return member.id !== selectedFacultyId; });
-            loadFaculty();
-            showFacultyToast('Faculty deleted successfully.', false);
-            closeFacultyDialog(deleteFacultyModal);
+        confirmDeleteFaculty.addEventListener('click', async function () {
+            if (!selectedFacultyId) return;
+            if (deleteFacultyFeedback) {
+                deleteFacultyFeedback.textContent = '';
+                deleteFacultyFeedback.className = 'add-student-feedback';
+            }
+            confirmDeleteFaculty.disabled = true;
+            confirmDeleteFaculty.setAttribute('aria-busy', 'true');
+
+            try {
+                const formData = new FormData();
+                formData.append('faculty_id', selectedFacultyId);
+                formData.append('csrf_token', facultyForm.elements.csrf_token.value);
+
+                const response = await fetch('process/deactivate-faculty-process.php', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin'
+                });
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    throw new Error('The server returned an invalid response.');
+                }
+
+                const result = await response.json();
+                if (!response.ok || !result.success || !result.faculty) {
+                    if (deleteFacultyFeedback) {
+                        deleteFacultyFeedback.textContent = result.message || 'The faculty could not be marked inactive.';
+                        deleteFacultyFeedback.className = 'add-student-feedback is-error';
+                        deleteFacultyFeedback.setAttribute('role', 'alert');
+                    }
+                    return;
+                }
+
+                const member = getFacultyMember(selectedFacultyId);
+                if (member) member.status = result.faculty.status;
+                loadFaculty();
+                closeFacultyDialog(deleteFacultyModal);
+                showFacultyToast(result.message || 'Faculty marked inactive successfully.', false);
+            } catch (error) {
+                console.error('Faculty deactivation request failed:', error);
+                if (deleteFacultyFeedback) {
+                    deleteFacultyFeedback.textContent = error instanceof Error
+                        ? error.message
+                        : 'The faculty could not be marked inactive. Please try again.';
+                    deleteFacultyFeedback.className = 'add-student-feedback is-error';
+                    deleteFacultyFeedback.setAttribute('role', 'alert');
+                }
+            } finally {
+                confirmDeleteFaculty.disabled = false;
+                confirmDeleteFaculty.removeAttribute('aria-busy');
+                confirmDeleteFaculty.textContent = 'Mark Inactive';
+            }
         });
     }
 
@@ -2641,13 +3114,14 @@ document.addEventListener('DOMContentLoaded', function () {
             if (action === 'view') {
                 if (courseDetails) {
                     const details = [
-                        ['Course Name', course.title], ['Course Code', course.code], ['Department', course.department],
+                        ['Course Name', course.title], ['Course ID', course.code], ['Department', course.department],
                         ['Assigned Lecturer', course.lecturer], ['Duration', course.duration], ['Credits', course.credits],
-                        ['Start Date', course.startDate], ['End Date', course.endDate], ['Status', course.status],
-                        ['Enrolments', course.students], ['Modules', course.modules], ['Description', course.description]
+                        ['Academic Periods', course.academicPeriods], ['Status', course.status],
+                        ['Programme Students', course.students], ['Description', course.description]
                     ];
                     courseDetails.innerHTML = details.map(function (item) {
-                        return `<div><span>${escapeHtml(item[0])}</span><strong>${escapeHtml(item[1] || '—')}</strong></div>`;
+                        const value = item[1] === null || item[1] === undefined || item[1] === '' ? '—' : item[1];
+                        return `<div><span>${escapeHtml(item[0])}</span><strong>${escapeHtml(value)}</strong></div>`;
                     }).join('');
                 }
                 openCourseDialog(viewCourseModal);
@@ -2663,13 +3137,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     courseForm.elements.title.value = course.title;
                     courseForm.elements.code.value = course.code;
                     courseForm.elements.description.value = course.description;
-                    courseForm.elements.department.value = course.department;
-                    courseForm.elements.lecturer.value = course.lecturer;
+                    courseForm.elements.department_id.value = String(course.departmentId);
+                    courseForm.elements.lecturer_id.value = String(course.lecturerId);
                     courseForm.elements.duration.value = course.duration;
                     courseForm.elements.credits.value = course.credits;
-                    courseForm.elements.start_date.value = course.startDate;
-                    courseForm.elements.end_date.value = course.endDate;
-                    courseForm.elements.status.value = course.status;
+                    courseForm.elements.status_id.value = String(course.statusId);
                 }
                 if (courseFormFeedback) {
                     courseFormFeedback.textContent = '';
@@ -2689,7 +3161,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     if (courseForm) {
-        courseForm.addEventListener('submit', function (event) {
+        courseForm.addEventListener('submit', async function (event) {
             event.preventDefault();
             if (!courseForm.checkValidity()) {
                 courseForm.reportValidity();
@@ -2704,92 +3176,115 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             if (duplicate) {
                 if (courseFormFeedback) {
-                    courseFormFeedback.textContent = 'That Course Code is already in use.';
+                    courseFormFeedback.textContent = 'That Course ID is already in use.';
                     courseFormFeedback.className = 'add-student-feedback is-error';
                 }
                 return;
             }
 
-            const courseData = {
-                code: code,
-                title: String(data.get('title')).trim(),
-                description: String(data.get('description')).trim(),
-                department: String(data.get('department')),
-                lecturer: String(data.get('lecturer')),
-                duration: String(data.get('duration')).trim(),
-                credits: Number(data.get('credits')),
-                startDate: String(data.get('start_date')),
-                endDate: String(data.get('end_date')),
-                status: String(data.get('status')),
-                year: '2026/27'
-            };
+            if (!courseEditMode) {
+                try {
+                    const response = await fetch('process/add-course-process.php', {
+                        method: 'POST',
+                        body: data,
+                        credentials: 'same-origin',
+                        headers: { Accept: 'application/json' }
+                    });
+                    const result = await response.json();
+                    if (!response.ok || !result.success || !result.course) {
+                        throw new Error(result.message || 'The course could not be added.');
+                    }
 
-            if (courseForm.elements.start_date.value && courseForm.elements.end_date.value &&
-                courseForm.elements.end_date.value < courseForm.elements.start_date.value) {
+                    courses.unshift(result.course);
+                    if (courseStats) {
+                        courseStats.total_courses += 1;
+                        if (result.course.status.toLowerCase() === 'active') {
+                            courseStats.active_courses += 1;
+                        } else if (result.course.status.toLowerCase() === 'inactive') {
+                            courseStats.inactive_courses += 1;
+                        }
+                    }
+                    coursePage = 1;
+                    renderCourses();
+                    showCourseToast(result.message, false);
+                    closeCourseDialog(courseFormModal);
+                } catch (error) {
+                    console.error('Course creation failed:', error);
+                    if (courseFormFeedback) {
+                        courseFormFeedback.textContent = error.message || 'The course could not be added. Please try again.';
+                        courseFormFeedback.className = 'add-student-feedback is-error';
+                    }
+                }
+                return;
+            }
+
+            const originalCode = String(data.get('course_code_original'));
+            const course = getCourse(originalCode);
+            if (!course) {
                 if (courseFormFeedback) {
-                    courseFormFeedback.textContent = 'End date must be after the start date.';
+                    courseFormFeedback.textContent = 'The selected course is no longer available. Reload the page and try again.';
                     courseFormFeedback.className = 'add-student-feedback is-error';
                 }
                 return;
             }
 
-            if (courseEditMode) {
-                const originalCode = String(data.get('course_code_original'));
-                const course = getCourse(originalCode);
-                if (!course) return;
-                Object.assign(course, courseData, { students: course.students || 0, modules: course.modules || 0 });
-                showCourseToast('Course details updated successfully.', false);
-            } else {
-                courseData.students = 0;
-                courseData.modules = 0;
-                courses.unshift(courseData);
-                coursePage = 1;
-                showCourseToast('Course added successfully.', false);
+            try {
+                const response = await fetch('process/update-course-process.php', {
+                    method: 'POST',
+                    body: data,
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json' }
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success || !result.course) {
+                    throw new Error(result.message || 'The course could not be updated.');
+                }
+
+                const oldStatus = course.status.toLowerCase();
+                const newStatus = result.course.status.toLowerCase();
+                if (courseStats && oldStatus !== newStatus) {
+                    if (oldStatus === 'active') courseStats.active_courses -= 1;
+                    if (oldStatus === 'inactive') courseStats.inactive_courses -= 1;
+                    if (newStatus === 'active') courseStats.active_courses += 1;
+                    if (newStatus === 'inactive') courseStats.inactive_courses += 1;
+                }
+                Object.assign(course, result.course);
+                renderCourses();
+                showCourseToast(result.message, false);
+                closeCourseDialog(courseFormModal);
+            } catch (error) {
+                console.error('Course update failed:', error);
+                if (courseFormFeedback) {
+                    courseFormFeedback.textContent = error.message || 'The course could not be updated. Please try again.';
+                    courseFormFeedback.className = 'add-student-feedback is-error';
+                }
             }
-            loadCourses();
-            closeCourseDialog(courseFormModal);
         });
     }
 
     if (confirmDeleteCourse) {
         confirmDeleteCourse.addEventListener('click', function () {
             courses = courses.filter(function (course) { return course.code !== selectedCourseCode; });
-            loadCourses();
+            renderCourses();
             showCourseToast('Course deleted successfully.', false);
             closeCourseDialog(deleteCourseModal);
         });
     }
 
     const markAttendanceButton = document.getElementById('markAttendanceButton');
-    const attendanceFormModal = document.getElementById('attendanceFormModal');
     const attendanceFormModalClose = document.getElementById('attendanceFormModalClose');
     const cancelAttendanceForm = document.getElementById('cancelAttendanceForm');
-    const attendanceForm = document.getElementById('attendanceForm');
-    const attendanceFormFeedback = document.getElementById('attendanceFormFeedback');
-    const attendanceFormModalTitle = document.getElementById('attendanceFormModalTitle');
-    const attendanceFormModalSubtitle = document.getElementById('attendanceFormModalSubtitle');
-    const saveAttendance = document.getElementById('saveAttendance');
-    const viewAttendanceModal = document.getElementById('viewAttendanceModal');
-    const viewAttendanceModalClose = document.getElementById('viewAttendanceModalClose');
-    const closeViewAttendance = document.getElementById('closeViewAttendance');
-    const attendanceDetails = document.getElementById('attendanceDetails');
-    const deleteAttendanceModal = document.getElementById('deleteAttendanceModal');
-    const deleteAttendanceModalClose = document.getElementById('deleteAttendanceModalClose');
-    const cancelDeleteAttendance = document.getElementById('cancelDeleteAttendance');
-    const confirmDeleteAttendance = document.getElementById('confirmDeleteAttendance');
-    const deleteAttendanceMessage = document.getElementById('deleteAttendanceMessage');
     const attendanceToast = document.getElementById('attendanceToast');
-    let selectedAttendanceId = '';
 
-    function openAttendanceDialog(dialog) {
-        if (!dialog) return;
+    function openAttendanceDialog() {
+        if (!attendanceFormModal) return;
         document.body.classList.add('modal-open');
-        dialog.showModal();
+        attendanceFormModal.showModal();
     }
 
-    function closeAttendanceDialog(dialog) {
-        if (!dialog) return;
-        dialog.close();
+    function closeAttendanceDialog() {
+        if (!attendanceFormModal) return;
+        attendanceFormModal.close();
         document.body.classList.remove('modal-open');
     }
 
@@ -2800,172 +3295,146 @@ document.addEventListener('DOMContentLoaded', function () {
         window.setTimeout(function () { attendanceToast.className = 'student-page-toast hidden'; }, 3200);
     }
 
-    function getAttendanceRecord(id) {
-        return attendanceRecords.find(function (record) { return record.id === id; }) || null;
+    async function sendAttendanceAction(data) {
+        const response = await fetch('process/attendance-process.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' },
+            body: data
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Attendance could not be saved.');
+        }
+        return result;
     }
 
     if (markAttendanceButton) {
         markAttendanceButton.addEventListener('click', function () {
-            if (attendanceForm) {
-                attendanceForm.reset();
-                attendanceForm.elements.edit_mode.value = '0';
-                attendanceForm.elements.date.value = '2026-11-19';
-            }
-            if (attendanceFormModalTitle) attendanceFormModalTitle.textContent = 'Mark Attendance';
-            if (attendanceFormModalSubtitle) attendanceFormModalSubtitle.textContent = 'Record student attendance for a course session.';
-            if (saveAttendance) saveAttendance.textContent = 'Save Attendance';
             if (attendanceFormFeedback) {
                 attendanceFormFeedback.textContent = '';
                 attendanceFormFeedback.className = 'add-student-feedback';
             }
-            openAttendanceDialog(attendanceFormModal);
+            setAttendanceCourseOptions();
+            openAttendanceDialog();
         });
     }
 
-    if (attendanceFormModalClose) attendanceFormModalClose.addEventListener('click', function () { closeAttendanceDialog(attendanceFormModal); });
-    if (cancelAttendanceForm) cancelAttendanceForm.addEventListener('click', function () { closeAttendanceDialog(attendanceFormModal); });
-    if (viewAttendanceModalClose) viewAttendanceModalClose.addEventListener('click', function () { closeAttendanceDialog(viewAttendanceModal); });
-    if (closeViewAttendance) closeViewAttendance.addEventListener('click', function () { closeAttendanceDialog(viewAttendanceModal); });
-    if (deleteAttendanceModalClose) deleteAttendanceModalClose.addEventListener('click', function () { closeAttendanceDialog(deleteAttendanceModal); });
-    if (cancelDeleteAttendance) cancelDeleteAttendance.addEventListener('click', function () { closeAttendanceDialog(deleteAttendanceModal); });
-
-    [attendanceFormModal, viewAttendanceModal, deleteAttendanceModal].forEach(function (dialog) {
-        if (!dialog) return;
-        dialog.addEventListener('click', function (event) {
-            if (event.target === dialog) closeAttendanceDialog(dialog);
+    if (attendanceFormModalClose) attendanceFormModalClose.addEventListener('click', closeAttendanceDialog);
+    if (cancelAttendanceForm) cancelAttendanceForm.addEventListener('click', closeAttendanceDialog);
+    if (attendanceFormModal) {
+        attendanceFormModal.addEventListener('click', function (event) {
+            if (event.target === attendanceFormModal) closeAttendanceDialog();
         });
-    });
+        attendanceFormModal.addEventListener('close', function () {
+            document.body.classList.remove('modal-open');
+        });
+    }
 
-    document.addEventListener('click', function (event) {
-        const rowButton = event.target.closest('.attendance-row-action');
-        if (rowButton) {
-            event.stopPropagation();
-            const menu = rowButton.nextElementSibling;
-            const opening = menu?.classList.contains('hidden');
-            closeAttendanceMenus(opening ? menu : null);
-            if (menu) {
-                menu.classList.toggle('hidden', !opening);
-                rowButton.setAttribute('aria-expanded', String(opening));
+    if (attendanceCourseSelect) {
+        attendanceCourseSelect.addEventListener('change', function () {
+            if (!attendanceCourseSelect.value) return;
+            if (attendanceFormFeedback) {
+                attendanceFormFeedback.textContent = '';
+                attendanceFormFeedback.className = 'add-student-feedback';
             }
-            return;
-        }
+            loadAttendanceData(attendanceCourseSelect.value);
+        });
+    }
 
-        const menuButton = event.target.closest('.attendance-action-menu button');
-        if (menuButton) {
-            event.stopPropagation();
-            const row = menuButton.closest('tr');
-            const attendanceId = row?.dataset.attendanceId;
-            const action = menuButton.dataset.action;
-            closeAttendanceMenus(null);
-            if (!attendanceId) return;
-            const record = getAttendanceRecord(attendanceId);
-            if (!record) return;
-            selectedAttendanceId = attendanceId;
-
-            if (action === 'view') {
-                if (attendanceDetails) {
-                    const details = [
-                        ['Student', record.student], ['Student ID', record.studentId], ['Course', record.course],
-                        ['Course Code', record.courseCode], ['Lecturer', record.lecturer], ['Date', record.date],
-                        ['Status', record.status], ['Record ID', record.id]
-                    ];
-                    attendanceDetails.innerHTML = details.map(function (item) {
-                        return `<div><span>${escapeHtml(item[0])}</span><strong>${escapeHtml(item[1] || '—')}</strong></div>`;
-                    }).join('');
-                }
-                openAttendanceDialog(viewAttendanceModal);
-            }
-
-            if (action === 'edit') {
-                if (attendanceForm) {
-                    attendanceForm.elements.edit_mode.value = '1';
-                    attendanceForm.elements.attendance_id.value = record.id;
-                    attendanceForm.elements.course.value = record.courseCode + '|' + record.course + '|' + record.lecturer;
-                    attendanceForm.elements.date.value = record.date;
-                    attendanceForm.elements.student.value = record.studentId + '|' + record.student;
-                    attendanceForm.elements.status.value = record.status;
-                }
-                if (attendanceFormModalTitle) attendanceFormModalTitle.textContent = 'Edit Attendance';
-                if (attendanceFormModalSubtitle) attendanceFormModalSubtitle.textContent = 'Update the selected attendance record.';
-                if (saveAttendance) saveAttendance.textContent = 'Save Changes';
-                if (attendanceFormFeedback) {
-                    attendanceFormFeedback.textContent = '';
-                    attendanceFormFeedback.className = 'add-student-feedback';
-                }
-                openAttendanceDialog(attendanceFormModal);
-            }
-
-            if (action === 'delete') {
-                if (deleteAttendanceMessage) deleteAttendanceMessage.textContent = `Delete ${record.student}'s ${record.course} attendance record for ${record.date}?`;
-                openAttendanceDialog(deleteAttendanceModal);
-            }
-            return;
-        }
-        closeAttendanceMenus(null);
-    });
-
-    if (attendanceForm) {
-        attendanceForm.addEventListener('submit', function (event) {
+    if (startAttendanceForm) {
+        startAttendanceForm.addEventListener('submit', async function (event) {
             event.preventDefault();
-            if (!attendanceForm.checkValidity()) {
-                attendanceForm.reportValidity();
+            if (!startAttendanceForm.checkValidity()) {
+                startAttendanceForm.reportValidity();
                 return;
             }
-            const data = new FormData(attendanceForm);
-            const courseParts = String(data.get('course')).split('|');
-            const studentParts = String(data.get('student')).split('|');
-            const courseCode = courseParts[0];
-            const courseName = courseParts[1];
-            const lecturer = courseParts[2];
-            const studentId = studentParts[0];
-            const studentName = studentParts[1];
-            const date = String(data.get('date'));
-            const status = String(data.get('status'));
-
-            if (attendanceForm.elements.edit_mode.value === '1') {
-                const record = getAttendanceRecord(String(data.get('attendance_id')));
-                if (!record) return;
-                record.courseCode = courseCode;
-                record.course = courseName;
-                record.lecturer = lecturer;
-                record.studentId = studentId;
-                record.student = studentName;
-                record.date = date;
-                record.status = status;
-                showAttendanceToast('Attendance updated successfully.', false);
-            } else {
-                const duplicate = attendanceRecords.find(function (record) {
-                    return record.studentId === studentId && record.courseCode === courseCode && record.date === date;
-                });
-                if (duplicate) {
-                    attendanceFormFeedback.textContent = 'Duplicate attendance entry: this student already has attendance for this course and date.';
+            if (startAttendanceButton) startAttendanceButton.disabled = true;
+            try {
+                const data = new FormData(startAttendanceForm);
+                data.set('action', 'start_register');
+                const result = await sendAttendanceAction(data);
+                closeAttendanceDialog();
+                attendanceActiveRegister = result.activeRegister;
+                renderLiveAttendance();
+                await loadAttendanceData(result.activeRegister.offeringId);
+                showAttendanceToast(result.message, false);
+            } catch (error) {
+                console.error('Attendance session start failed:', error);
+                if (attendanceFormFeedback) {
+                    attendanceFormFeedback.textContent = error.message || 'Attendance could not be started.';
                     attendanceFormFeedback.className = 'add-student-feedback is-error';
-                    return;
                 }
-                attendanceRecords.unshift({
-                    id: 'ATT-' + (1000 + attendanceRecords.length + 1),
-                    student: studentName,
-                    studentId: studentId,
-                    course: courseName,
-                    courseCode: courseCode,
-                    lecturer: lecturer,
-                    date: date,
-                    status: status
-                });
-                attendancePage = 1;
-                showAttendanceToast('Attendance recorded successfully.', false);
+            } finally {
+                setAttendanceCourseOptions();
             }
-            loadAttendance();
-            closeAttendanceDialog(attendanceFormModal);
         });
     }
 
-    if (confirmDeleteAttendance) {
-        confirmDeleteAttendance.addEventListener('click', function () {
-            attendanceRecords = attendanceRecords.filter(function (record) { return record.id !== selectedAttendanceId; });
-            loadAttendance();
-            showAttendanceToast('Attendance record deleted successfully.', false);
-            closeAttendanceDialog(deleteAttendanceModal);
+    async function endAttendanceSession(automatic) {
+        if (!attendanceActiveRegister || attendanceEnding) return;
+        attendanceEnding = true;
+        const endingRegister = attendanceActiveRegister;
+        const data = new FormData(startAttendanceForm);
+        data.set('action', 'close_register');
+        data.set('register_id', String(endingRegister.id));
+        try {
+            const result = await sendAttendanceAction(data);
+            attendanceActiveRegister = null;
+            await loadAttendanceData();
+            showAttendanceToast(automatic ? 'The 30-minute attendance session ended automatically.' : result.message, false);
+        } catch (error) {
+            console.error('Attendance session close failed:', error);
+            showAttendanceToast(error.message || 'The attendance session could not be ended.', true);
+            if (automatic) {
+                attendanceActiveRegister = null;
+                renderLiveAttendance();
+            }
+        } finally {
+            attendanceEnding = false;
+        }
+    }
+
+    if (endAttendanceButton) {
+        endAttendanceButton.addEventListener('click', function () { endAttendanceSession(false); });
+    }
+
+    if (liveAttendanceRows) {
+        liveAttendanceRows.addEventListener('change', function (event) {
+            const select = event.target.closest('[data-attendance-status]');
+            if (!select) return;
+            const button = select.closest('tr')?.querySelector('[data-mark-student]');
+            if (button) button.disabled = !select.value;
+        });
+
+        liveAttendanceRows.addEventListener('click', async function (event) {
+            const button = event.target.closest('[data-mark-student]');
+            if (!button || !attendanceActiveRegister) return;
+            const studentId = button.dataset.markStudent;
+            const row = button.closest('tr');
+            const statusSelect = row?.querySelector('[data-attendance-status]');
+            if (!studentId || !statusSelect?.value) {
+                showAttendanceToast('Choose an attendance status first.', true);
+                return;
+            }
+
+            button.disabled = true;
+            const offeringId = attendanceActiveRegister.offeringId;
+            const data = new FormData(startAttendanceForm);
+            data.set('action', 'mark');
+            data.set('register_id', String(attendanceActiveRegister.id));
+            data.set('offering_id', String(offeringId));
+            data.set('student_profile_id', studentId);
+            data.set('status', statusSelect.value);
+            try {
+                const result = await sendAttendanceAction(data);
+                await loadAttendanceData(offeringId);
+                showAttendanceToast(result.message, false);
+            } catch (error) {
+                console.error('Attendance mark failed:', error);
+                showAttendanceToast(error.message || 'Attendance could not be marked.', true);
+                button.disabled = false;
+            }
         });
     }
 
@@ -2973,22 +3442,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (printAttendanceButton) {
         printAttendanceButton.addEventListener('click', function () { window.print(); });
     }
-
-    const attendancePreviousDate = document.getElementById('attendancePreviousDate');
-    const attendanceNextDate = document.getElementById('attendanceNextDate');
-    const attendanceMainDate = document.getElementById('attendanceMainDate');
-    let attendanceDisplayDate = new Date(2026, 10, 19);
-    function updateAttendanceDisplayDate() {
-        if (attendanceMainDate) attendanceMainDate.textContent = attendanceDisplayDate.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
-    }
-    if (attendancePreviousDate) attendancePreviousDate.addEventListener('click', function () {
-        attendanceDisplayDate.setDate(attendanceDisplayDate.getDate() - 1);
-        updateAttendanceDisplayDate();
-    });
-    if (attendanceNextDate) attendanceNextDate.addEventListener('click', function () {
-        attendanceDisplayDate.setDate(attendanceDisplayDate.getDate() + 1);
-        updateAttendanceDisplayDate();
-    });
+    loadAttendanceData();
 
     const pageAction = new URLSearchParams(window.location.search).get('action');
     if (pageAction) {

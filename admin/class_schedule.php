@@ -17,6 +17,11 @@ if ($adminEmail !== '') {
     $emailName = str_replace(['.', '_'], ' ', $emailName);
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
+$csrfToken = (string) ($_SESSION['csrf_token'] ?? '');
+if ($csrfToken === '') {
+    $csrfToken = bin2hex(random_bytes(32));
+    $_SESSION['csrf_token'] = $csrfToken;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -69,9 +74,11 @@ if ($adminEmail !== '') {
 
         <main class="admin-dashboard-content px-4 py-5 sm:px-6 lg:px-7">
             <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div><p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">ACADEMIC CALENDAR</p><h2 class="mt-1 text-[25px] font-semibold leading-tight tracking-[-.7px]">Class Schedule</h2><p class="mt-1 text-[11px] text-[#75818a]">Plan, manage and reschedule institutional classes.</p></div>
+                <div><p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">ACADEMIC CALENDAR</p><h2 class="mt-1 text-[25px] font-semibold leading-tight tracking-[-.7px]">Class Schedule</h2><p class="mt-1 text-[11px] text-[#75818a]">Schedule and review institutional class sessions.</p></div>
                 <button id="scheduleClassButton" class="quick-action-button" type="button"><span class="text-[16px]" aria-hidden="true">+</span>Schedule Class</button>
             </section>
+
+            <p id="scheduleOfferingBanner" class="mt-4 hidden rounded-lg border border-[#e7d9a8] bg-[#fff9e8] px-4 py-3 text-[11px] text-[#765d19]" role="status" aria-live="polite"></p>
 
             <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Schedule summary">
                 <article class="admin-summary-card"><p class="text-[9px] font-bold text-[#7d8992]">TOTAL SCHEDULED</p><strong id="totalScheduleStat" class="mt-2 block text-[24px]">0</strong></article>
@@ -100,7 +107,7 @@ if ($adminEmail !== '') {
                     <div class="schedule-filters">
                         <select id="scheduleCourseFilter" aria-label="Filter course"><option value="">All courses</option></select>
                         <select id="scheduleLecturerFilter" aria-label="Filter lecturer"><option value="">All lecturers</option></select>
-                        <select id="scheduleTypeFilter" aria-label="Filter class type"><option value="">All class types</option><option>Physical</option><option>Online</option><option>Hybrid</option></select>
+                        <select id="scheduleTypeFilter" aria-label="Filter class category"><option value="">All categories</option><option>Physical</option><option>Online</option><option>Hybrid</option></select>
                         <select id="scheduleStatusFilter" aria-label="Filter status"><option value="">All statuses</option><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
                         <button id="clearScheduleFilters" type="button">Clear</button>
                     </div>
@@ -113,24 +120,24 @@ if ($adminEmail !== '') {
     <dialog class="schedule-modal" id="scheduleFormModal" aria-labelledby="scheduleFormModalTitle">
         <div class="schedule-modal-content">
             <button class="schedule-modal-close" type="button" id="scheduleFormModalClose" aria-label="Close">&times;</button>
-            <header><span class="schedule-modal-icon"><img src="../icons/schedule.svg" alt="" width="22" height="22"></span><div><h2 id="scheduleFormModalTitle">Schedule Class</h2><p id="scheduleFormModalSubtitle">Create or update a class session.</p></div></header>
+            <header><span class="schedule-modal-icon"><img src="../icons/schedule.svg" alt="" width="22" height="22"></span><div><h2 id="scheduleFormModalTitle">Schedule Class</h2><p id="scheduleFormModalSubtitle">Create a class session for a course offering.</p></div></header>
             <form id="scheduleForm" novalidate>
-                <input type="hidden" name="event_id">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="session_id">
+                <div id="scheduleOfferingNotice" class="schedule-feedback is-info" role="status" aria-live="polite"></div>
                 <div class="schedule-form-grid">
-                    <label><span>Class Title *</span><input name="title" type="text" maxlength="120" required></label>
-                    <label><span>Course / Programme *</span><select name="course" required><option value="">Select course</option><option>Management Theory &amp; Organizational Behavior</option><option>Macroeconomic Analysis</option><option>Leadership Development</option><option>Corporate Finance &amp; Risk</option><option>Business Communication</option><option>Strategic Marketing</option><option>Mathematics for Computer Science</option><option>Human Resource Management</option></select></label>
-                    <label><span>Assigned Lecturer *</span><select name="lecturer" required><option value="">Select lecturer</option><option>Dr. Alice Varrow</option><option>Prof. Robert Henderson</option><option>Dr. Marcus Thorne</option><option>Prof. Sarah Jenkins</option><option>James Worthington</option><option>Dr. Michael Chan</option><option>Emma Thompson</option><option>Dr. Robert Vance</option></select></label>
+                    <label><span>Class Title *</span><input name="title" type="text" maxlength="45" required></label>
+                    <label><span>Course *</span><select name="offering_id" required><option value="">Select course</option></select></label>
                     <label><span>Class Date *</span><input name="date" type="date" required></label>
                     <label><span>Start Time *</span><input name="start" type="time" required></label>
                     <label><span>End Time *</span><input name="end" type="time" required></label>
-                    <label><span>Classroom / Location *</span><input name="location" type="text" maxlength="100" placeholder="Room 111 or Zoom" required></label>
+                    <label><span>Classroom / Location *</span><input name="location" type="text" maxlength="45" placeholder="Room 111 or Zoom" required></label>
                     <label><span>Class Type *</span><select name="classType" required><option value="">Select type</option><option>Physical</option><option>Online</option><option>Hybrid</option></select></label>
-                    <label id="scheduleMeetingLinkField"><span>Meeting Link</span><input name="meetingLink" type="url" placeholder="https://"></label>
+                    <label><span>Zoom / Meeting Link</span><input name="link" type="url" maxlength="2048" placeholder="https://"></label>
                     <label><span>Status *</span><select name="status" required><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select></label>
-                    <label class="schedule-grid-full"><span>Description / Notes</span><textarea name="notes" maxlength="500" rows="3"></textarea></label>
                 </div>
                 <p id="scheduleFormFeedback" class="schedule-feedback" role="status" aria-live="polite"></p>
-                <div class="schedule-actions"><button id="cancelScheduleForm" class="schedule-cancel" type="button">Cancel</button><button id="saveSchedule" class="schedule-save" type="submit">Save Class</button></div>
+                <div class="schedule-actions"><button id="cancelScheduleForm" class="schedule-cancel" type="button">Cancel</button><button id="saveSchedule" class="schedule-save" type="submit" disabled>Save Class</button></div>
             </form>
         </div>
     </dialog>
@@ -140,15 +147,7 @@ if ($adminEmail !== '') {
             <button class="schedule-modal-close" type="button" id="scheduleDetailsClose" aria-label="Close">&times;</button>
             <header><span class="schedule-modal-icon"><img src="../icons/schedule.svg" alt="" width="22" height="22"></span><div><h2 id="scheduleDetailsTitle">Class Details</h2><p>Scheduled class information.</p></div></header>
             <div id="scheduleDetails" class="schedule-details-grid"></div>
-            <div class="schedule-actions"><button id="closeScheduleDetails" class="schedule-cancel" type="button">Close</button><button id="rescheduleClass" class="schedule-secondary" type="button">Reschedule</button><button id="editScheduleClass" class="schedule-save" type="button">Edit</button><button id="deleteScheduleClass" class="schedule-delete" type="button">Delete</button></div>
-        </div>
-    </dialog>
-
-    <dialog class="schedule-modal schedule-confirm-modal" id="scheduleDeleteModal" aria-labelledby="scheduleDeleteTitle">
-        <div class="schedule-modal-content">
-            <button class="schedule-modal-close" type="button" id="scheduleDeleteClose" aria-label="Close">&times;</button>
-            <header><span class="schedule-modal-icon schedule-danger-icon">&times;</span><div><h2 id="scheduleDeleteTitle">Delete Class</h2><p id="scheduleDeleteMessage">Remove this class from the schedule?</p></div></header>
-            <div class="schedule-actions"><button id="cancelDeleteSchedule" class="schedule-cancel" type="button">Cancel</button><button id="confirmDeleteSchedule" class="schedule-delete" type="button">Delete Class</button></div>
+            <div class="schedule-actions"><button id="closeScheduleDetails" class="schedule-cancel" type="button">Close</button><button id="editScheduleClass" class="schedule-save" type="button">Edit Class</button></div>
         </div>
     </dialog>
     <div id="scheduleToast" class="schedule-toast hidden" role="status" aria-live="polite"></div>
