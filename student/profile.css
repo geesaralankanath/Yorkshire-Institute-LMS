@@ -956,7 +956,8 @@
     padding: 13px 14px 8px;
 }
 
-.student-profile-support-links > a {
+.student-profile-support-links > a,
+.student-profile-support-links > span {
     display: flex;
     min-height: 32px;
     align-items: center;
@@ -1516,7 +1517,8 @@ html[data-theme="dark"] .student-profile-page .student-profile-document-links > 
     color: #c5dfed;
 }
 
-html[data-theme="dark"] .student-profile-page .student-profile-support-links > a {
+html[data-theme="dark"] .student-profile-page .student-profile-support-links > a,
+html[data-theme="dark"] .student-profile-page .student-profile-support-links > span {
     border-color: #3a4b56;
     background: #24323c;
     color: #bfd2de;

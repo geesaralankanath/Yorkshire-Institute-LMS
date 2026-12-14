@@ -17,6 +17,11 @@ if ($adminEmail !== '') {
     $emailName = str_replace(['.', '_'], ' ', $emailName);
     $adminName = ucwords(trim($emailName)) ?: 'Administrator';
 }
+$csrfToken = (string) ($_SESSION['csrf_token'] ?? '');
+if ($csrfToken === '') {
+    $csrfToken = bin2hex(random_bytes(32));
+    $_SESSION['csrf_token'] = $csrfToken;
+}
 
 $sessions = [];
 ?>
@@ -86,10 +91,9 @@ $sessions = [];
                     <div id="adminNotificationPanel" class="admin-popover absolute right-0 top-full mt-2 hidden w-80" role="region" aria-label="Notifications">
                         <div class="flex items-center justify-between border-b border-[#dde5e9] px-4 py-3">
                             <h2 class="text-[12px] font-semibold">Notifications</h2>
-                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]">3 new</span>
+                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]">Live</span>
                         </div>
-                        <a href="#" class="admin-notification-item"><span class="admin-notification-icon bg-[#edf3f7] text-[#315d78]">1</span><span><strong>Attendance below threshold</strong><small>MCS102 is currently at 80% attendance.</small></span></a>
-                        <a href="#" class="admin-notification-item"><span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]">2</span><span><strong>Missing attendance record</strong><small>One session requires lecturer review.</small></span></a>
+                        <p class="px-4 py-3 text-[9px] leading-relaxed text-[#75818a]">Attendance marks and registers are loaded from the database.</p>
                     </div>
                 </div>
 
@@ -118,15 +122,13 @@ $sessions = [];
         <main class="admin-dashboard-content px-4 py-5 sm:px-6 lg:px-7">
             <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">DAILY ATTENDANCE</p>
+                    <p class="text-[9px] font-bold tracking-[.8px] text-[#7b8993]">LIVE CLASS ATTENDANCE</p>
                     <h2 class="mt-1 text-[25px] font-semibold leading-tight tracking-[-.7px] text-[#25313a]">Attendance Overview</h2>
-                    <p class="mt-1 text-[11px] text-[#75818a]">Thursday, November 19, 2026 • 6 scheduled sessions</p>
+                    <p class="mt-1 text-[11px] text-[#75818a]">Select a course to start a 30-minute attendance session.</p>
                 </div>
                 <div class="flex gap-2">
-                    <button class="admin-date-button" type="button" id="attendancePreviousDate" aria-label="Previous day">&larr;</button>
-                    <button class="admin-date-button admin-date-main" type="button" id="attendanceMainDate">Nov 19, 2026</button>
-                    <button class="admin-date-button" type="button" id="attendanceNextDate" aria-label="Next day">&rarr;</button>
-                    <button class="quick-action-button" type="button" id="markAttendanceButton">Mark Attendance</button>
+                    <span id="attendanceSessionStatus" class="inline-flex h-9 items-center gap-2 rounded-full border border-[#d9e3e8] bg-white px-3 text-[9px] font-bold text-[#7b8790]"><i class="size-2 rounded-full bg-[#9aa6ac]"></i> Attendance not started</span>
+                    <button class="quick-action-button" type="button" id="markAttendanceButton">Start Attendance</button>
                     <button class="admin-outline-button px-4" type="button" id="printAttendanceButton">Print</button>
                 </div>
             </section>
@@ -138,22 +140,36 @@ $sessions = [];
                 <article class="admin-summary-card"><div class="flex items-start justify-between"><div><p class="text-[9px] font-bold tracking-[.45px] text-[#7d8992]">OVERALL ATTENDANCE</p><strong id="overallAttendanceStat" class="mt-2 block text-[24px] leading-none tracking-[-.7px]">0%</strong></div><span class="admin-summary-icon tone-blue"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span></div><div class="mt-4 border-t border-[#e6ecef] pt-3 text-[9px] text-[#87939a]">Present and late included</div></article>
             </section>
 
+            <section id="attendanceLiveSession" class="admin-panel mt-5 hidden overflow-hidden">
+                <header class="flex flex-col gap-3 border-b border-[#e2e8ec] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div><p class="text-[8px] font-bold tracking-[.5px] text-[#89949b]">ACTIVE ATTENDANCE SESSION</p><h3 id="liveAttendanceTitle" class="mt-1 text-[14px] font-semibold"></h3><p id="liveAttendanceMeta" class="mt-1 text-[9px] text-[#89949b]"></p></div>
+                    <div class="flex items-center gap-2"><span id="attendanceTimer" class="rounded-full bg-[#edf7f1] px-3 py-1.5 text-[9px] font-bold text-[#397050]">30:00 remaining</span><button id="endAttendanceButton" class="h-9 rounded-lg border border-[#ecc9cb] px-3 text-[9px] font-bold text-[#a24b50] hover:bg-[#fff4f4]" type="button">End Attendance</button></div>
+                </header>
+                <div class="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-[9px] text-[#89949b]">Mark each student below. This session closes automatically when the timer expires.</p>
+                    <span id="liveMarkedCount" class="text-[9px] font-semibold text-[#52616a]">0 marked</span>
+                </div>
+                <div class="overflow-x-auto border-t border-[#e2e8ec]">
+                    <table class="admin-student-table min-w-[620px]">
+                        <thead><tr><th>Student</th><th>Student ID</th><th>Attendance Status</th><th><span class="sr-only">Action</span></th></tr></thead>
+                        <tbody id="liveAttendanceRows"></tbody>
+                    </table>
+                </div>
+            </section>
+
             <div class="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
                 <section class="admin-panel overflow-hidden">
                     <div class="admin-student-toolbar">
                         <label class="admin-table-search">
                             <img src="../icons/search-rounded.svg" alt="" aria-hidden="true">
-                            <input id="attendanceTableSearch" type="search" placeholder="Search course or lecturer">
+                            <input id="attendanceTableSearch" type="search" placeholder="Search student or register">
                         </label>
                         <div class="admin-table-filters">
-                            <select id="attendanceCourseFilter" aria-label="Filter by course">
-                                <option value="">All courses</option>
-                            </select>
-                            <select id="attendanceLecturerFilter" aria-label="Filter by lecturer">
-                                <option value="">All lecturers</option>
+                            <select id="attendanceRegisterFilter" aria-label="Filter by attendance register">
+                                <option value="">All registers</option>
                             </select>
                             <input id="attendanceDateFilter" type="date" aria-label="Filter by attendance date">
-                            <select id="attendanceStatusFilter" aria-label="Filter by session status">
+                            <select id="attendanceStatusFilter" aria-label="Filter by attendance status">
                                 <option value="">All statuses</option>
                                 <option>Present</option>
                                 <option>Absent</option>
@@ -165,7 +181,7 @@ $sessions = [];
 
                     <div class="overflow-x-auto border-t border-[#e2e8ec]">
                         <table class="admin-student-table admin-directory-table">
-                            <thead><tr><th>Student</th><th>Student ID</th><th>Course</th><th>Lecturer</th><th>Date</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                            <thead><tr><th>Student</th><th>Student ID</th><th>Register</th><th>Opened</th><th>Status</th></tr></thead>
                             <tbody id="attendanceTableBody">
                             </tbody>
                         </table>
@@ -178,9 +194,9 @@ $sessions = [];
 
                 <aside class="space-y-5">
                     <section class="admin-panel overflow-hidden">
-                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Attendance by Status</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Today's student status</p></header>
+                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Attendance by Status</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Saved student marks</p></header>
                         <div class="border-t border-[#e2e8ec] p-4">
-                            <div class="admin-donut" id="attendanceDonut" role="img" aria-label="Attendance status summary">
+                            <div class="admin-donut is-empty" id="attendanceDonut" role="img" aria-label="Attendance status distribution: no marks yet.">
                                 <div><strong id="attendanceDonutPercent">0%</strong><small>Present</small></div>
                             </div>
                             <div class="mt-5 space-y-2.5 text-[9px]">
@@ -188,13 +204,13 @@ $sessions = [];
                                 <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#b25e62]"></i>Absent</span><strong id="attendanceAbsentLegend">0</strong></div>
                                 <div class="flex items-center justify-between"><span class="flex items-center gap-2"><i class="size-2 rounded-full bg-[#d8ae4a]"></i>Late</span><strong id="attendanceLateLegend">0</strong></div>
                             </div>
-                            <div id="attendanceCourseSummary" class="mt-5 border-t border-[#e2e8ec] pt-3"></div>
+                            <div id="attendanceRegisterSummary" class="mt-5 border-t border-[#e2e8ec] pt-3"></div>
                         </div>
                     </section>
 
                     <section class="admin-attention-panel admin-attendance-alert">
                         <span class="admin-attention-icon"><img src="../icons/time-line.svg" alt="" aria-hidden="true"></span>
-                        <div><strong>Next Session</strong><p>Mathematics for Computer Science starts at 16:30.</p></div>
+                        <div><strong>Course roster</strong><p>Students are listed from the selected course programme. The current database cannot permanently link an attendance register to a course.</p></div>
                     </section>
                 </aside>
             </div>
@@ -210,36 +226,14 @@ $sessions = [];
     <dialog class="add-student-modal" id="attendanceFormModal" aria-labelledby="attendanceFormModalTitle">
         <div class="add-student-modal-content">
             <button class="add-student-modal-close" id="attendanceFormModalClose" type="button" aria-label="Close attendance form">&times;</button>
-            <header class="add-student-modal-header"><span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/check-correct.svg" alt="" width="22" height="22"></span><div><h2 id="attendanceFormModalTitle">Mark Attendance</h2><p id="attendanceFormModalSubtitle">Record student attendance for a course session.</p></div></header>
-            <form id="attendanceForm" novalidate>
-                <input name="attendance_id" type="hidden">
-                <input name="edit_mode" type="hidden" value="0">
-                <div class="add-student-grid">
-                    <label><span>Course <b aria-hidden="true">*</b></span><select name="course" required><option value="">Select course</option><option value="MGT401|Management Theory|Dr. Alice Varrow">MGT401 - Management Theory</option><option value="ECON202|Macroeconomic Analysis|Prof. Robert Henderson">ECON202 - Macroeconomic Analysis</option><option value="LEAD305|Leadership Development|Dr. Marcus Thorne">LEAD305 - Leadership Development</option><option value="FIN201|Corporate Finance &amp; Risk|Dr. Michael Chan">FIN201 - Corporate Finance &amp; Risk</option><option value="MCS102|Mathematics for Computer Science|Prof. Sarah Jenkins">MCS102 - Mathematics for Computer Science</option><option value="COMM110|Business Communication|Emma Thompson">COMM110 - Business Communication</option></select></label>
-                    <label><span>Attendance Date <b aria-hidden="true">*</b></span><input name="date" type="date" value="2026-11-19" required></label>
-                    <label id="attendanceStudentField"><span>Student <b aria-hidden="true">*</b></span><select name="student" required><option value="">Select student</option><option value="ST-2846|Amaya Mitchell">ST-2846 - Amaya Mitchell</option><option value="ST-2845|Daniel Roberts">ST-2845 - Daniel Roberts</option><option value="ST-2844|Sophie Nguyen">ST-2844 - Sophie Nguyen</option><option value="ST-2843|James Lewis">ST-2843 - James Lewis</option><option value="ST-2842|Olivia Parker">ST-2842 - Olivia Parker</option><option value="ST-2841|Ethan Williams">ST-2841 - Ethan Williams</option><option value="ST-2840|Isabella Chen">ST-2840 - Isabella Chen</option><option value="ST-2839|Noah Bennett">ST-2839 - Noah Bennett</option></select></label>
-                    <label><span>Attendance Status <b aria-hidden="true">*</b></span><select name="status" required><option value="">Select status</option><option>Present</option><option>Absent</option><option>Late</option></select></label>
-                </div>
+            <header class="add-student-modal-header"><span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/check-correct.svg" alt="" width="22" height="22"></span><div><h2 id="attendanceFormModalTitle">Start Attendance</h2><p id="attendanceFormModalSubtitle">Choose a course to open attendance for 30 minutes.</p></div></header>
+            <form id="startAttendanceForm" novalidate>
+                <input name="csrf_token" type="hidden" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                <label class="mt-4 block"><span class="mb-1.5 block text-[9px] font-semibold text-[#52616a]">Course <b aria-hidden="true">*</b></span><select name="offering_id" id="attendanceCourseSelect" required class="h-11 w-full rounded-lg border border-[#d6dee4] bg-white px-3 text-[10px] outline-none focus:border-[#7e9cb2]"><option value="">Select course</option></select></label>
+                <p id="attendanceCoursePreview" class="mt-2 text-[9px] text-[#75818a]"></p>
                 <p class="add-student-feedback" id="attendanceFormFeedback" role="status" aria-live="polite"></p>
-                <div class="add-student-actions"><button id="cancelAttendanceForm" class="add-student-cancel" type="button">Cancel</button><button id="saveAttendance" class="add-student-save" type="submit">Save Attendance</button></div>
+                <div class="add-student-actions"><button id="cancelAttendanceForm" class="add-student-cancel" type="button">Cancel</button><button id="startAttendanceButton" class="add-student-save" type="submit" disabled>Start Attendance</button></div>
             </form>
-        </div>
-    </dialog>
-
-    <dialog class="add-student-modal" id="viewAttendanceModal" aria-labelledby="viewAttendanceModalTitle">
-        <div class="add-student-modal-content">
-            <button class="add-student-modal-close" id="viewAttendanceModalClose" type="button" aria-label="Close attendance details">&times;</button>
-            <header class="add-student-modal-header"><span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/check-correct.svg" alt="" width="22" height="22"></span><div><h2 id="viewAttendanceModalTitle">Attendance Details</h2><p>Read-only attendance record.</p></div></header>
-            <div id="attendanceDetails" class="student-details-grid"></div>
-            <div class="add-student-actions"><button id="closeViewAttendance" class="add-student-cancel" type="button">Close</button></div>
-        </div>
-    </dialog>
-
-    <dialog class="add-student-modal" id="deleteAttendanceModal" aria-labelledby="deleteAttendanceModalTitle">
-        <div class="add-student-modal-content">
-            <button class="add-student-modal-close" id="deleteAttendanceModalClose" type="button" aria-label="Close delete confirmation">&times;</button>
-            <header class="add-student-modal-header"><span class="add-student-modal-icon delete-student-icon" aria-hidden="true">&times;</span><div><h2 id="deleteAttendanceModalTitle">Delete Attendance</h2><p id="deleteAttendanceMessage">Remove this attendance record from the frontend list?</p></div></header>
-            <div class="add-student-actions"><button id="cancelDeleteAttendance" class="add-student-cancel" type="button">Cancel</button><button id="confirmDeleteAttendance" class="add-student-save is-delete" type="button">Delete Record</button></div>
         </div>
     </dialog>
     <div id="attendanceToast" class="student-page-toast hidden" role="status" aria-live="polite"></div>

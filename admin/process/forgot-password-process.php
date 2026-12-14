@@ -105,10 +105,9 @@ try {
          INNER JOIN status AS s ON s.id = u.status_id
          WHERE LOWER(u.email) = ? AND s.status = 'active'
          LIMIT 1",
-        's',
         [$email]
     );
-    $admin = $result->fetch_assoc();
+    $admin = $result->fetch();
 } catch (Throwable $error) {
     error_log('Administrator password reset account lookup failed: ' . $error->getMessage());
     respondForgotPassword(false, 'Unable to process the password reset request right now. Please try again later.', 500);
@@ -140,7 +139,6 @@ try {
 
     $saved = Database::iud(
         'UPDATE user_credential SET verify_code = ? WHERE id = ?',
-        'si',
         [$code, (int) $admin['credential_id']]
     );
     if (!$saved) {
@@ -205,7 +203,6 @@ try {
         try {
             Database::iud(
                 'UPDATE user_credential SET verify_code = NULL WHERE users_id = ? AND verify_code = ?',
-                'is',
                 [(int) $admin['user_id'], $code]
             );
         } catch (Throwable $cleanupError) {

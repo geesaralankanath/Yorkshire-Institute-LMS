@@ -51,22 +51,22 @@ try {
     require_once __DIR__ . '/../config/connection.php';
 
     $programmeResults = Database::search('SELECT id, programme FROM programme ORDER BY programme');
-    while ($programme = $programmeResults->fetch_assoc()) {
+    while ($programme = $programmeResults->fetch()) {
         $programmes[] = $programme;
     }
 
     $intakeResults = Database::search('SELECT id, intake FROM intake ORDER BY intake');
-    while ($intake = $intakeResults->fetch_assoc()) {
+    while ($intake = $intakeResults->fetch()) {
         $intakes[] = $intake;
     }
 
     $academicStatusResults = Database::search('SELECT id, academic_status FROM academic_status ORDER BY academic_status');
-    while ($academicStatus = $academicStatusResults->fetch_assoc()) {
+    while ($academicStatus = $academicStatusResults->fetch()) {
         $academicStatuses[] = $academicStatus;
     }
 
     $accountStatusResults = Database::search("SELECT id, status FROM status WHERE status IN ('active', 'inactive') ORDER BY id");
-    while ($accountStatus = $accountStatusResults->fetch_assoc()) {
+    while ($accountStatus = $accountStatusResults->fetch()) {
         $accountStatuses[] = $accountStatus;
     }
 
@@ -82,7 +82,7 @@ try {
          ORDER BY u.created_at DESC"
     );
 
-    while ($student = $databaseStudentResults->fetch_assoc()) {
+    while ($student = $databaseStudentResults->fetch()) {
         $name = trim($student['first_name'] . ' ' . $student['last_name']);
         $students[] = [
             'student_profile_id' => (int) $student['student_profile_id'],
@@ -115,6 +115,7 @@ try {
     <script>(function(){var t='light';try{t=localStorage.getItem('yorkshire-admin-theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t})()</script>
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
     <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+    <script>window.adminStudentDirectory = <?= json_encode($students, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;</script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
@@ -297,5 +298,156 @@ try {
             <span>System Version: v1.0</span>
         </footer>
     </div>
+
+    <dialog class="add-student-modal" id="addStudentModal" aria-labelledby="addStudentModalTitle" data-open-on-load="<?= $openAddStudentDialog ? 'true' : 'false' ?>">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="addStudentModalClose" type="button" aria-label="Close student form">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/user.svg" alt="" width="22" height="22"></span>
+                <div><h2 id="addStudentModalTitle">Add Student</h2><p>Create a student account and academic profile.</p></div>
+            </header>
+            <form id="addStudentForm" method="post" action="process/add-student-process.php">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                <div class="add-student-grid">
+                    <label><span>First Name <b aria-hidden="true">*</b></span><input name="first_name" type="text" maxlength="50" autocomplete="given-name" value="<?= htmlspecialchars((string) ($studentFormValues['first_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required></label>
+                    <label><span>Last Name <b aria-hidden="true">*</b></span><input name="last_name" type="text" maxlength="50" autocomplete="family-name" value="<?= htmlspecialchars((string) ($studentFormValues['last_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required></label>
+                    <label><span>Email <b aria-hidden="true">*</b></span><input name="email" type="email" maxlength="150" autocomplete="email" placeholder="student@yorkshire.edu" value="<?= htmlspecialchars((string) ($studentFormValues['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required></label>
+                    <label><span>Phone Number <b aria-hidden="true">*</b></span><input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+94 70 000 0000" value="<?= htmlspecialchars((string) ($studentFormValues['phone'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required></label>
+                    <label><span>Date of Birth <b aria-hidden="true">*</b></span><input name="dob" type="date" max="<?= htmlspecialchars(date('Y-m-d', strtotime('-1 day')), ENT_QUOTES, 'UTF-8') ?>" value="<?= htmlspecialchars((string) ($studentFormValues['dob'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required></label>
+                    <label><span>Emergency Contact <b aria-hidden="true">*</b></span><input name="emergency_contact" type="tel" maxlength="20" placeholder="+94 70 000 0000" value="<?= htmlspecialchars((string) ($studentFormValues['emergency_contact'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required></label>
+                    <label><span>Programme <b aria-hidden="true">*</b></span><select name="programme_id" required>
+                        <option value="">Select programme</option>
+                        <?php foreach ($programmes as $programme): ?>
+                            <option value="<?= (int) $programme['id'] ?>" <?= (string) ($studentFormValues['programme_id'] ?? '') === (string) $programme['id'] ? 'selected' : '' ?>><?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select></label>
+                    <label><span>Intake <b aria-hidden="true">*</b></span><select name="intake_id" required>
+                        <option value="">Select intake</option>
+                        <?php foreach ($intakes as $intake): ?>
+                            <option value="<?= (int) $intake['id'] ?>" <?= (string) ($studentFormValues['intake_id'] ?? '') === (string) $intake['id'] ? 'selected' : '' ?>><?= htmlspecialchars($intake['intake'], ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select></label>
+                    <label><span>Academic Status <b aria-hidden="true">*</b></span><select name="academic_status_id" required>
+                        <option value="">Select academic status</option>
+                        <?php foreach ($academicStatuses as $academicStatus): ?>
+                            <option value="<?= (int) $academicStatus['id'] ?>" <?= (string) ($studentFormValues['academic_status_id'] ?? '') === (string) $academicStatus['id'] ? 'selected' : '' ?>><?= htmlspecialchars($academicStatus['academic_status'], ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select></label>
+                    <label><span>Expected Completion Year <b aria-hidden="true">*</b></span><select name="expected_completion_year" required>
+                        <option value="">Select year</option>
+                        <?php for ($year = (int) date('Y'); $year <= (int) date('Y') + 10; $year++): ?>
+                            <option value="<?= $year ?>" <?= (string) ($studentFormValues['expected_completion_year'] ?? '') === (string) $year ? 'selected' : '' ?>><?= $year ?></option>
+                        <?php endfor; ?>
+                    </select></label>
+                    <label><span>Portal Account Status <b aria-hidden="true">*</b></span><select name="account_status" required>
+                        <option value="">Select account status</option>
+                        <?php foreach ($accountStatuses as $accountStatus): ?>
+                            <option value="<?= htmlspecialchars($accountStatus['status'], ENT_QUOTES, 'UTF-8') ?>" <?= (string) ($studentFormValues['account_status'] ?? '') === (string) $accountStatus['status'] ? 'selected' : '' ?>><?= htmlspecialchars(ucfirst($accountStatus['status']), ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select></label>
+                    <label><span>Temporary Password <b aria-hidden="true">*</b></span><input name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
+                </div>
+                <p class="add-student-feedback <?= $studentFeedbackIsError ? 'is-error' : '' ?>" id="addStudentFeedback" role="<?= $studentFeedbackIsError ? 'alert' : 'status' ?>" aria-live="polite"><?= $studentFeedbackIsError ? htmlspecialchars($studentFeedback, ENT_QUOTES, 'UTF-8') : '' ?></p>
+                <div class="add-student-actions">
+                    <button id="cancelAddStudent" class="add-student-cancel" type="button">Cancel</button>
+                    <button id="saveAddStudent" class="add-student-save" type="submit">Create Student</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="editStudentModal" aria-labelledby="editStudentModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="editStudentModalClose" type="button" aria-label="Close edit student form">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/user.svg" alt="" width="22" height="22"></span>
+                <div><h2 id="editStudentModalTitle">Edit Student</h2><p>Update account and academic profile details.</p></div>
+            </header>
+            <form id="editStudentForm" method="post" action="process/student-record-process.php">
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="student_profile_id">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                <div class="add-student-grid">
+                    <label><span>Student ID <small>(locked)</small></span><input name="student_number_display" type="text" readonly aria-readonly="true" title="Student IDs cannot be changed"></label>
+                    <label><span>First Name <b aria-hidden="true">*</b></span><input name="first_name" type="text" maxlength="50" autocomplete="given-name" required></label>
+                    <label><span>Last Name <b aria-hidden="true">*</b></span><input name="last_name" type="text" maxlength="50" autocomplete="family-name" required></label>
+                    <label><span>Email <b aria-hidden="true">*</b></span><input name="email" type="email" maxlength="150" autocomplete="email" required></label>
+                    <label><span>Phone Number <b aria-hidden="true">*</b></span><input name="phone" type="tel" maxlength="20" autocomplete="tel" required></label>
+                    <label><span>Date of Birth <b aria-hidden="true">*</b></span><input name="dob" type="date" max="<?= htmlspecialchars(date('Y-m-d', strtotime('-1 day')), ENT_QUOTES, 'UTF-8') ?>" required></label>
+                    <label><span>Emergency Contact <b aria-hidden="true">*</b></span><input name="emergency_contact" type="tel" maxlength="20" required></label>
+                    <label><span>Programme <b aria-hidden="true">*</b></span><select name="programme_id" required>
+                        <option value="">Select programme</option>
+                        <?php foreach ($programmes as $programme): ?>
+                            <option value="<?= (int) $programme['id'] ?>"><?= htmlspecialchars($programme['programme'], ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select></label>
+                    <label><span>Intake <b aria-hidden="true">*</b></span><select name="intake_id" required>
+                        <option value="">Select intake</option>
+                        <?php foreach ($intakes as $intake): ?>
+                            <option value="<?= (int) $intake['id'] ?>"><?= htmlspecialchars($intake['intake'], ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select></label>
+                    <label><span>Academic Status <b aria-hidden="true">*</b></span><select name="academic_status_id" required>
+                        <option value="">Select academic status</option>
+                        <?php foreach ($academicStatuses as $academicStatus): ?>
+                            <option value="<?= (int) $academicStatus['id'] ?>"><?= htmlspecialchars($academicStatus['academic_status'], ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select></label>
+                    <label><span>Expected Completion Year <b aria-hidden="true">*</b></span><select name="expected_completion_year" required>
+                        <option value="">Select year</option>
+                        <?php for ($year = (int) date('Y'); $year <= (int) date('Y') + 10; $year++): ?>
+                            <option value="<?= $year ?>"><?= $year ?></option>
+                        <?php endfor; ?>
+                    </select></label>
+                    <label><span>Portal Account Status <b aria-hidden="true">*</b></span><select name="account_status" required>
+                        <option value="">Select account status</option>
+                        <?php foreach ($accountStatuses as $accountStatus): ?>
+                            <option value="<?= htmlspecialchars($accountStatus['status'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(ucfirst($accountStatus['status']), ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select></label>
+                </div>
+                <p class="add-student-feedback" id="editStudentFeedback" role="status" aria-live="polite"></p>
+                <div class="add-student-actions">
+                    <button id="cancelEditStudent" class="add-student-cancel" type="button">Cancel</button>
+                    <button id="saveEditStudent" class="add-student-save" type="submit">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="viewStudentModal" aria-labelledby="viewStudentModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="viewStudentModalClose" type="button" aria-label="Close student details">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon" aria-hidden="true"><img src="../icons/user.svg" alt="" width="22" height="22"></span>
+                <div><h2 id="viewStudentModalTitle">Student Details</h2><p>Full student account and academic profile.</p></div>
+            </header>
+            <div id="studentDetails" class="student-details-grid" aria-live="polite"></div>
+            <p class="add-student-feedback" id="studentViewFeedback" role="status" aria-live="polite"></p>
+            <div class="add-student-actions">
+                <button id="closeViewStudent" class="add-student-cancel" type="button">Close</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="add-student-modal" id="deleteStudentModal" aria-labelledby="deleteStudentModalTitle">
+        <div class="add-student-modal-content">
+            <button class="add-student-modal-close" id="deleteStudentModalClose" type="button" aria-label="Close student deactivation dialog">&times;</button>
+            <header class="add-student-modal-header">
+                <span class="add-student-modal-icon delete-student-icon" aria-hidden="true">&times;</span>
+                <div><h2 id="deleteStudentModalTitle">Deactivate Student</h2><p id="deleteStudentMessage">The account will be marked inactive; the student record will be retained.</p></div>
+            </header>
+            <form id="deleteStudentForm" method="post" action="process/student-record-process.php">
+                <input type="hidden" name="action" value="deactivate">
+                <input type="hidden" name="student_profile_id">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                <p class="add-student-feedback" id="deleteStudentFeedback" role="status" aria-live="polite"></p>
+                <div class="add-student-actions">
+                    <button id="cancelDeleteStudent" class="add-student-cancel" type="button">Cancel</button>
+                    <button id="confirmDeleteStudent" class="add-student-save is-delete" type="submit">Mark Inactive</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
 </body>
 </html>

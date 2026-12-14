@@ -7,28 +7,55 @@ document.addEventListener('DOMContentLoaded', function () {
     const profileMenu = document.getElementById('profileMenu');
     const notificationButton = document.getElementById('notificationButton');
     const notificationPanel = document.getElementById('notificationPanel');
+    const dashboardSearch = document.getElementById('dashboardSearch');
+    const dashboardSearchStatus = document.getElementById('dashboardSearchStatus');
     const siteModal = document.getElementById('siteModal');
     const siteModalTitle = document.getElementById('siteModalTitle');
     const siteModalContent = document.getElementById('siteModalContent');
     const modalLinks = document.querySelectorAll('[data-modal]');
-    const profilePhotoStorageKey = 'yorkshire-student-profile-photo';
+    const dashboardSearchItems = Array.from(document.querySelectorAll('[data-dashboard-searchable]'));
+
+    if (dashboardSearch) {
+        dashboardSearch.addEventListener('input', function () {
+            const query = dashboardSearch.value.trim().toLocaleLowerCase();
+            let visibleCount = 0;
+            dashboardSearchItems.forEach(function (item) {
+                const matches = !query || item.textContent.toLocaleLowerCase().includes(query);
+                item.classList.toggle('hidden', !matches);
+                if (matches) visibleCount += 1;
+            });
+
+            if (dashboardSearchStatus) {
+                dashboardSearchStatus.hidden = !query || visibleCount > 0;
+                dashboardSearchStatus.textContent = query && visibleCount === 0
+                    ? 'No course offerings or recent assignments match your search.'
+                    : '';
+            }
+        });
+    }
+
+    document.querySelectorAll('form[action$="process/sign-out-process.php"]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            const submitButton = form.querySelector('button[type="submit"]');
+            if (!submitButton) return;
+            submitButton.disabled = true;
+            submitButton.setAttribute('aria-busy', 'true');
+            submitButton.textContent = 'Signing out...';
+        });
+    });
 
     const modalDetails = {
         'portal-help': {
             title: 'Portal Help',
-            content: '<p>Need help using the student portal? Our support team can help with account access, assignments, payments, and technical issues.</p><div class="site-modal-contact"><strong>Email</strong><a href="mailto:support@yorkshire-institute.example">support@yorkshire-institute.example</a><strong>Phone</strong><a href="tel:+94721234567">+94 72 123 4567</a><small>Monday to Friday, 9:00 AM - 5:00 PM.</small></div>'
+            content: '<p>Support contact details are not configured for this portal. Please use the institute\'s official support channel.</p>'
         },
         'academic-regulations': {
             title: 'Academic Regulations',
-            content: '<p>Academic regulations explain the standards and responsibilities that apply to every student at Yorkshire Institute of Management.</p><ul><li>Attend scheduled teaching and assessment sessions.</li><li>Submit original work by the published deadlines.</li><li>Follow assessment, conduct, and progression requirements.</li></ul>'
+            content: '<p>An approved academic regulations document is not available in this portal. Please refer to the institute\'s official regulations for current requirements.</p>'
         },
         'privacy-policy': {
             title: 'Privacy Policy',
-            content: '<p>The institute uses your personal information to provide teaching, assessment, student support, and secure portal access.</p><ul><li>Your information is accessed only for legitimate institute services.</li><li>Records are protected using appropriate technical and organisational safeguards.</li><li>Contact Portal Help with questions about your account information.</li></ul>'
-        },
-        'session-materials': {
-            title: 'Session Materials',
-            content: '<p>Materials for Mathematics For Computer Science will be available here before the session begins.</p><ul><li>Lecture slides</li><li>Reading list</li><li>Practice exercises</li></ul><p>Room 111, Building ABC. Session starts at 14:00.</p>'
+            content: '<p>An approved privacy policy document is not configured in this portal. Please refer to the institute\'s official privacy notice.</p>'
         }
     };
 
@@ -49,7 +76,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const isSupportedPhoto = typeof photoUrl === 'string'
-            && (/^data:image\/(?:jpeg|png|webp);base64,/i.test(photoUrl) || /^blob:/i.test(photoUrl));
+            && (/^uploads\/profile-photos\/[a-f0-9]{40}\.(?:jpg|png|webp)$/i.test(photoUrl)
+                || /^blob:/i.test(photoUrl));
         if (isSupportedPhoto) {
             image.src = photoUrl;
             image.hidden = false;
@@ -60,19 +88,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (profileButton) {
-        let savedProfilePhoto = '';
-        try {
-            savedProfilePhoto = localStorage.getItem(profilePhotoStorageKey) || '';
-        } catch (error) {
-            savedProfilePhoto = '';
-        }
-        updateStudentHeaderPhoto(savedProfilePhoto);
+        updateStudentHeaderPhoto(document.body.dataset.studentPhotoUrl || '');
 
         window.addEventListener('yorkshire-student-profile-photo-change', function (event) {
             updateStudentHeaderPhoto(event.detail && event.detail.photoUrl);
-        });
-        window.addEventListener('storage', function (event) {
-            if (event.key === profilePhotoStorageKey) updateStudentHeaderPhoto(event.newValue || '');
         });
     }
 

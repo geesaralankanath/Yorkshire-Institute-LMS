@@ -4,20 +4,15 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-require_once __DIR__ . '/../../config/connection.php';
+require_once __DIR__ . '/../auth.php';
+studentStartSession();
 
 function respondStudentForgotPassword(bool $success, string $message, int $status = 200): never
 {
-    http_response_code($status);
-    echo json_encode([
+    studentRespondJson([
         'success' => $success,
         'message' => $message,
-    ], JSON_UNESCAPED_SLASHES);
-    exit;
+    ], $status, 'Student password recovery');
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -25,9 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respondStudentForgotPassword(false, 'Method not allowed.', 405);
 }
 
-$submittedToken = $_POST['csrf_token'] ?? '';
-$sessionToken = (string) ($_SESSION['student_reset_csrf'] ?? '');
-if (!is_string($submittedToken) || $sessionToken === '' || !hash_equals($sessionToken, $submittedToken)) {
+if (!studentValidateCsrfToken($_POST['csrf_token'] ?? null, 'student_reset_csrf')) {
     respondStudentForgotPassword(false, 'Your session expired. Please reopen password recovery.', 403);
 }
 
@@ -105,10 +98,9 @@ try {
          INNER JOIN status AS s ON s.id = u.status_id
          WHERE LOWER(u.email) = ? AND s.status = 'active'
          LIMIT 1",
-        's',
         [$email]
     );
-    $student = $result->fetch_assoc();
+    $student = $result->fetch();
 } catch (Throwable $error) {
     error_log('Student password reset account lookup failed: ' . $error->getMessage());
     respondStudentForgotPassword(false, 'Unable to process the password reset request right now. Please try again later.', 500);
@@ -140,7 +132,6 @@ try {
 
     $saved = Database::iud(
         'UPDATE user_credential SET verify_code = ? WHERE id = ?',
-        'si',
         [$code, (int) $student['credential_id']]
     );
     if (!$saved) {
@@ -205,7 +196,6 @@ try {
         try {
             Database::iud(
                 'UPDATE user_credential SET verify_code = NULL WHERE users_id = ? AND verify_code = ?',
-                'is',
                 [(int) $student['user_id'], $code]
             );
         } catch (Throwable $cleanupError) {

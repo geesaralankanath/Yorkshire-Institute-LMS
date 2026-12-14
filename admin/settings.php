@@ -9,6 +9,10 @@ if (!isset($_SESSION['admin_id'])) {
     exit;
 }
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 $adminName = 'Administrator';
 $adminEmail = isset($_SESSION['admin_email']) ? trim((string) $_SESSION['admin_email']) : '';
 
@@ -31,9 +35,10 @@ if ($adminEmail !== '') {
     <link rel="stylesheet" href="../styles.css?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/../styles.css'), ENT_QUOTES, 'UTF-8') ?>">
     <script src="theme.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/theme.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="admin-dashboard.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/admin-dashboard.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+    <script src="settings.js?v=<?= htmlspecialchars((string) filemtime(__DIR__ . '/settings.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 
-<body class="admin-dashboard-page min-h-screen min-w-80 font-sans text-[#26323a] antialiased">
+<body class="admin-dashboard-page admin-settings-page min-h-screen min-w-80 font-sans text-[#26323a] antialiased" data-admin-id="<?= (int) $_SESSION['admin_id'] ?>">
     <div id="adminSidebarBackdrop" class="fixed inset-0 z-40 hidden bg-[#071f32]/55 backdrop-blur-[2px] lg:hidden" aria-hidden="true"></div>
 
     <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 flex w-[238px] -translate-x-full flex-col border-r border-[#dde5e9] bg-[#f8fafb] px-3 py-4 shadow-xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none" aria-label="Admin navigation">
@@ -74,15 +79,12 @@ if ($adminEmail !== '') {
                 <div class="relative">
                     <button id="adminNotificationButton" class="admin-icon-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="adminNotificationPanel">
                         <img src="../icons/bell.svg" class="size-5" alt="" aria-hidden="true">
-                        <span class="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-[#f8fafb] bg-[#d3424d]"></span>
                     </button>
                     <div id="adminNotificationPanel" class="admin-popover absolute right-0 top-full mt-2 hidden w-80" role="region" aria-label="Notifications">
                         <div class="flex items-center justify-between border-b border-[#dde5e9] px-4 py-3">
                             <h2 class="text-[12px] font-semibold">Notifications</h2>
-                            <span class="rounded-full bg-[#edf3f7] px-2 py-1 text-[8px] font-bold text-[#456778]">2 new</span>
                         </div>
-                        <a href="#" class="admin-notification-item"><span class="admin-notification-icon bg-[#edf3f7] text-[#315d78]">1</span><span><strong>Backup completed</strong><small>The latest system backup finished successfully.</small></span></a>
-                        <a href="#" class="admin-notification-item"><span class="admin-notification-icon bg-[#fff4d8] text-[#9a710b]">2</span><span><strong>Password policy</strong><small>Review the latest security policy settings.</small></span></a>
+                        <p class="px-4 py-3 text-[10px] text-[#89949b]">Live notification delivery is not configured.</p>
                     </div>
                 </div>
 
@@ -120,6 +122,7 @@ if ($adminEmail !== '') {
                     Save Changes
                 </button>
             </section>
+            <p id="settingsPageFeedback" class="mt-4 hidden rounded-lg border px-4 py-3 text-[10px]" role="status" aria-live="polite"></p>
 
             <div class="mt-5 grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
                 <nav class="admin-settings-nav" aria-label="Settings sections">
@@ -134,14 +137,8 @@ if ($adminEmail !== '') {
                     <section class="admin-panel admin-settings-section" data-settings-panel="institution">
                         <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Institution Profile</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Basic details displayed across the institute portal</p></header>
                         <div class="border-t border-[#e2e8ec] p-4 sm:p-5">
-                            <div class="grid gap-4 sm:grid-cols-2">
-                                <label class="admin-settings-field"><span>Institution Name</span><input type="text" value="Yorkshire Institute of Management"></label>
-                                <label class="admin-settings-field"><span>Institution Code</span><input type="text" value="YIOM-2026"></label>
-                                <label class="admin-settings-field"><span>Contact Email</span><input type="email" value="admin@yorkshire.edu"></label>
-                                <label class="admin-settings-field"><span>Phone Number</span><input type="tel" value="+94 72 123 4567"></label>
-                                <label class="admin-settings-field sm:col-span-2"><span>Address</span><input type="text" value="123 Management Avenue, Colombo"></label>
-                                <label class="admin-settings-field"><span>Academic Year</span><select><option>2026/2027</option><option>2025/2026</option></select></label>
-                                <label class="admin-settings-field"><span>Time Zone</span><select><option>Asia/Colombo (GMT+5:30)</option><option>UTC</option></select></label>
+                            <div class="rounded-lg border border-[#dbe6ec] bg-[#f1f6f9] px-4 py-3 text-[10px] leading-relaxed text-[#536d7c]">
+                                Institution-wide name, contact, address, academic-year, and time-zone settings are not stored in the current database. They are read-only here so changes are not shown as saved when they cannot persist.
                             </div>
                         </div>
                     </section>
@@ -151,56 +148,66 @@ if ($adminEmail !== '') {
                         <div class="border-t border-[#e2e8ec] p-4 sm:p-5">
                             <div class="mb-5 flex items-center gap-3">
                                 <span class="grid size-14 place-items-center rounded-full bg-[#0a3d61] text-[13px] font-bold text-white">AD</span>
-                                <div><strong class="block text-[12px]"><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><p class="mt-1 text-[9px] text-[#89949b]"><?= htmlspecialchars($adminEmail ?: 'admin@yorkshire.edu', ENT_QUOTES, 'UTF-8') ?></p></div>
+                                <div><strong id="settingsAccountDisplayName" class="block text-[12px]"><?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?></strong><p id="settingsAccountEmailPreview" class="mt-1 text-[9px] text-[#89949b]"><?= htmlspecialchars($adminEmail ?: 'Administrator account', ENT_QUOTES, 'UTF-8') ?></p></div>
                             </div>
-                            <div class="grid gap-4 sm:grid-cols-2">
-                                <label class="admin-settings-field"><span>Display Name</span><input type="text" value="<?= htmlspecialchars($adminName, ENT_QUOTES, 'UTF-8') ?>"></label>
-                                <label class="admin-settings-field"><span>Email Address</span><input type="email" value="<?= htmlspecialchars($adminEmail ?: 'admin@yorkshire.edu', ENT_QUOTES, 'UTF-8') ?>"></label>
-                                <label class="admin-settings-field"><span>Current Password</span><input type="password" placeholder="••••••••"></label>
-                                <label class="admin-settings-field"><span>New Password</span><input type="password" placeholder="••••••••"></label>
-                            </div>
+                            <form id="settingsAccountForm" novalidate>
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <label class="admin-settings-field"><span>First Name</span><input id="settingsFirstName" name="first_name" type="text" maxlength="50" autocomplete="given-name" required></label>
+                                    <label class="admin-settings-field"><span>Last Name</span><input id="settingsLastName" name="last_name" type="text" maxlength="50" autocomplete="family-name" required></label>
+                                    <label class="admin-settings-field"><span>Email Address</span><input id="settingsEmail" name="email" type="email" maxlength="150" autocomplete="email" required></label>
+                                    <label class="admin-settings-field"><span>Phone Number</span><input id="settingsPhone" name="phone" type="tel" maxlength="20" autocomplete="tel"></label>
+                                    <label class="admin-settings-field sm:col-span-2"><span>Current Password (required only when changing email)</span><input id="settingsProfileCurrentPassword" name="current_password" type="password" autocomplete="current-password"></label>
+                                </div>
+                                <p id="settingsAccountFeedback" class="mt-3 hidden text-[10px]" role="status" aria-live="polite"></p>
+                            </form>
                         </div>
                     </section>
 
                     <section class="admin-panel admin-settings-section hidden" data-settings-panel="notifications">
-                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Notification Preferences</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Choose the alerts and updates you receive</p></header>
+                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Notification Preferences</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Choose which notification categories you prefer</p></header>
                         <div class="divide-y divide-[#e2e8ec] border-t border-[#e2e8ec]">
-                            <label class="admin-toggle-row"><span><strong>Admissions</strong><small>Notify when a new student application is submitted</small></span><input type="checkbox" checked><i></i></label>
-                            <label class="admin-toggle-row"><span><strong>Financial Alerts</strong><small>Notify when payments are overdue or reconciliation is due</small></span><input type="checkbox" checked><i></i></label>
-                            <label class="admin-toggle-row"><span><strong>Academic Updates</strong><small>Notify for attendance, examination, and course changes</small></span><input type="checkbox" checked><i></i></label>
-                            <label class="admin-toggle-row"><span><strong>Weekly Summary</strong><small>Receive a weekly institutional activity summary</small></span><input type="checkbox"><i></i></label>
+                            <label class="admin-toggle-row"><span><strong>Admissions</strong><small>Preference for new student application alerts</small></span><input type="checkbox" data-notification-setting="admissions" checked><i></i></label>
+                            <label class="admin-toggle-row"><span><strong>Financial Alerts</strong><small>Preference for overdue payment and reconciliation alerts</small></span><input type="checkbox" data-notification-setting="financialAlerts" checked><i></i></label>
+                            <label class="admin-toggle-row"><span><strong>Academic Updates</strong><small>Preference for attendance, examination, and course updates</small></span><input type="checkbox" data-notification-setting="academicUpdates" checked><i></i></label>
+                            <label class="admin-toggle-row"><span><strong>Weekly Summary</strong><small>Preference for a weekly institutional activity summary</small></span><input type="checkbox" data-notification-setting="weeklySummary"><i></i></label>
                         </div>
+                        <p class="border-t border-[#e2e8ec] px-4 py-3 text-[9px] text-[#75818a]">These preferences are saved in this browser. The current system does not have a notification delivery service.</p>
                     </section>
 
                     <section class="admin-panel admin-settings-section hidden" data-settings-panel="security">
-                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Security Settings</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Access controls and administrator protection</p></header>
-                        <div class="divide-y divide-[#e2e8ec] border-t border-[#e2e8ec]">
-                            <label class="admin-toggle-row"><span><strong>Two-factor Authentication</strong><small>Require a verification code for administrator sign-in</small></span><input type="checkbox" checked><i></i></label>
-                            <label class="admin-toggle-row"><span><strong>Login Activity Alerts</strong><small>Notify after a new device signs in</small></span><input type="checkbox" checked><i></i></label>
-                            <label class="admin-toggle-row"><span><strong>Automatic Session Timeout</strong><small>End inactive administrator sessions after 30 minutes</small></span><input type="checkbox" checked><i></i></label>
-                            <div class="px-4 py-4 sm:px-5"><button class="admin-outline-button px-4" type="button">View Active Sessions</button></div>
+                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">Security Settings</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Change your administrator password</p></header>
+                        <div class="border-t border-[#e2e8ec] p-4 sm:p-5">
+                            <form id="settingsPasswordForm" novalidate>
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <label class="admin-settings-field"><span>Current Password</span><input id="settingsCurrentPassword" name="current_password" type="password" autocomplete="current-password" required></label>
+                                    <label class="admin-settings-field"><span>New Password</span><input id="settingsNewPassword" name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+                                    <label class="admin-settings-field"><span>Confirm New Password</span><input id="settingsConfirmPassword" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+                                </div>
+                                <p class="mt-2 text-[9px] text-[#75818a]">Use 8–72 characters, including an uppercase letter and a number or symbol.</p>
+                                <p id="settingsSecurityFeedback" class="mt-3 hidden text-[10px]" role="status" aria-live="polite"></p>
+                            </form>
+                            <p class="mt-4 rounded-lg border border-[#dbe6ec] bg-[#f1f6f9] px-3 py-2 text-[9px] leading-relaxed text-[#536d7c]">Two-factor authentication and active-session management are not available in the current sign-in system.</p>
                         </div>
                     </section>
 
                     <section class="admin-panel admin-settings-section hidden" data-settings-panel="system">
-                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">System Configuration</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Operational status and platform preferences</p></header>
+                        <header class="px-4 py-3.5"><h3 class="text-[15px] font-semibold">System Status</h3><p class="mt-0.5 text-[10px] text-[#89949b]">Live application and database information</p></header>
                         <div class="border-t border-[#e2e8ec] p-4 sm:p-5">
                             <div class="grid gap-3 sm:grid-cols-2">
-                                <div class="admin-system-status"><span>Portal Status</span><strong class="text-[#397050]">Operational</strong></div>
+                                <div class="admin-system-status"><span>Portal Status</span><strong id="settingsPortalStatus">Checking</strong></div>
                                 <div class="admin-system-status"><span>System Version</span><strong>v1.0</strong></div>
-                                <div class="admin-system-status"><span>Last Backup</span><strong>Today, 02:00 AM</strong></div>
-                                <div class="admin-system-status"><span>Database Status</span><strong class="text-[#397050]">Healthy</strong></div>
+                                <div class="admin-system-status"><span>Server Time Zone</span><strong id="settingsServerTimezone">Checking</strong></div>
+                                <div class="admin-system-status"><span>Database Status</span><strong id="settingsDatabaseStatus">Checking</strong></div>
                             </div>
-                            <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                                <label class="admin-settings-field"><span>Default Language</span><select><option>English</option><option>Sinhala</option></select></label>
-                                <label class="admin-settings-field"><span>Records Per Page</span><select><option>25 records</option><option>50 records</option><option>100 records</option></select></label>
-                            </div>
+                            <p class="mt-4 text-[9px] text-[#75818a]">Institution-wide configuration and backup scheduling need dedicated storage and service support, which are not present in the current schema.</p>
                         </div>
                     </section>
 
                     <section class="admin-attention-panel">
                         <span class="admin-attention-icon"><img src="../icons/tick-circle.svg" alt="" aria-hidden="true"></span>
-                        <div><strong>Configuration Status</strong><p>Your latest saved settings are applied across the administration portal.</p></div>
+                        <div><strong>Settings Scope</strong><p>Account details and password are saved to your administrator account. Notification preferences are stored in this browser.</p></div>
                     </section>
                 </div>
             </div>

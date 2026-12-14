@@ -90,13 +90,22 @@ body.dashboard-page #profileButton .student-profile-shared-avatar-image[hidden] 
     color: #b33d47;
 }
 
+#profileMenu button.profile-menu-signout {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
 #profileMenu a.profile-menu-item:hover,
 #profileMenu a.profile-menu-item:focus-visible {
     background-color: #b6d3ec !important;
 }
 
 #profileMenu a.profile-menu-signout:hover,
-#profileMenu a.profile-menu-signout:focus-visible {
+#profileMenu a.profile-menu-signout:focus-visible,
+#profileMenu button.profile-menu-signout:hover,
+#profileMenu button.profile-menu-signout:focus-visible {
     background-color: #f7c7c7 !important;
 }
 
@@ -3827,6 +3836,21 @@ html.lecturer-portal-html body::-webkit-scrollbar {
     color: #397050;
 }
 
+.admin-status.status-present {
+    background: #eaf4ee;
+    color: #397050;
+}
+
+.admin-status.status-absent {
+    background: #f8e9e9;
+    color: #a94f55;
+}
+
+.admin-status.status-late {
+    background: #fff4d8;
+    color: #9a710b;
+}
+
 .admin-status.status-pending {
     background: #fff4d8;
     color: #9a710b;
@@ -4221,13 +4245,23 @@ html.lecturer-portal-html body::-webkit-scrollbar {
 }
 
 .admin-donut {
+    --attendance-present-stop: 0%;
+    --attendance-absent-stop: 0%;
     display: grid;
     width: 150px;
     height: 150px;
     margin: 4px auto 0;
     place-items: center;
     border-radius: 50%;
-    background: conic-gradient(#397050 0 87.6%, #b25e62 87.6% 95.6%, #d8ae4a 95.6% 100%);
+    background: conic-gradient(
+        #397050 0 var(--attendance-present-stop),
+        #b25e62 var(--attendance-present-stop) var(--attendance-absent-stop),
+        #d8ae4a var(--attendance-absent-stop) 100%
+    );
+}
+
+.admin-donut.is-empty {
+    background: conic-gradient(#dfe6ea 0 100%);
 }
 
 .admin-donut::before {
@@ -4421,6 +4455,12 @@ html.lecturer-portal-html body::-webkit-scrollbar {
 }
 
 .admin-status.status-archived {
+    background: #f1f2f3;
+    color: #777f84;
+}
+
+.admin-status.status-expired,
+.admin-status.status-unscheduled {
     background: #f1f2f3;
     color: #777f84;
 }
@@ -5398,6 +5438,15 @@ html.lecturer-portal-html body::-webkit-scrollbar {
     color: #a94f55;
 }
 
+.schedule-feedback.is-info {
+    border: 1px solid #d5e5ef;
+    border-radius: 7px;
+    background: #edf5fa;
+    color: #315d78;
+    padding: 8px 10px;
+    text-align: left;
+}
+
 .schedule-actions {
     display: flex;
     justify-content: flex-end;
@@ -6273,6 +6322,12 @@ html[data-theme="dark"] .admin-status.status-refunded {
     color: #FCA5A5 !important;
 }
 
+html[data-theme="dark"] .admin-status.status-expired,
+html[data-theme="dark"] .admin-status.status-unscheduled {
+    background: #334155 !important;
+    color: #CBD5E1 !important;
+}
+
 html[data-theme="dark"] .admin-theme-toggle {
     background: #1E293B !important;
     border: 1px solid #334155 !important;
@@ -6484,6 +6539,12 @@ html[data-theme="dark"] .student-details-grid span {
     color: var(--dark-muted) !important;
 }
 
+html[data-theme="dark"] .schedule-feedback.is-info {
+    border-color: #31566d !important;
+    background: #1d3443 !important;
+    color: #b6d6e8 !important;
+}
+
 html[data-theme="dark"] .admin-calendar-day,
 html[data-theme="dark"] .schedule-month-cell,
 html[data-theme="dark"] .schedule-week-cell,
@@ -6623,7 +6684,15 @@ html[data-theme="dark"] .admin-donut::before {
 }
 
 html[data-theme="dark"] .admin-donut {
-    background: conic-gradient(#4ADE80 0 87.6%, #F87171 87.6% 95.6%, #FACC15 95.6% 100%) !important;
+    background: conic-gradient(
+        #4ADE80 0 var(--attendance-present-stop),
+        #F87171 var(--attendance-present-stop) var(--attendance-absent-stop),
+        #FACC15 var(--attendance-absent-stop) 100%
+    ) !important;
+}
+
+html[data-theme="dark"] .admin-donut.is-empty {
+    background: conic-gradient(var(--dark-border) 0 100%) !important;
 }
 
 html[data-theme="dark"] .admin-announcement-donut {
